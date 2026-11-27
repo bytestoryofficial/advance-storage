@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 // ============================================ CONSTANTS ============================================
 
 const TOKEN_BYTES: number = 32;
+const TOKEN_PATTERN: RegExp = /^[A-Za-z0-9_-]{43}$/;
 
 // ============================================ PUBLIC API ============================================
 
@@ -19,3 +20,9 @@ export const generateToken = (): string => randomBytes(TOKEN_BYTES).toString('ba
 export const hashToken = (token: string): string => {
   return createHash('sha256').update(token).digest('hex');
 };
+
+/**
+ * Cheap pre-check before hashing or a DB lookup.
+ * Not a security check (the DB lookup decides)
+ */
+export const isWellFormedToken = (token: string): boolean => TOKEN_PATTERN.test(token);

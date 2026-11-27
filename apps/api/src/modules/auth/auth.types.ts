@@ -17,3 +17,6 @@ export interface IValidSession {
   expiresAt: Date;
   renewed: boolean;
 }
+
+export type TRegisterResult =
+  { ok: true; user: IAuthUser } | { ok: false; reason: 'invalid_invite' | 'username_taken' };

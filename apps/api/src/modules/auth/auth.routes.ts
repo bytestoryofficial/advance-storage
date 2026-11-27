@@ -3,8 +3,8 @@ import { Hono } from 'hono';
 
 import { requireUser } from '../../middleware/session.js';
 
-import { checkCredentials } from './auth.service.js';
-import { loginBodySchema } from './auth.schemas.js';
+import { checkCredentials, registerWithInvite } from './auth.service.js';
+import { loginBodySchema, registerBodySchema } from './auth.schemas.js';
 
 import { createSession, revokeSession } from './session.service.js';
 
@@ -12,7 +12,7 @@ import { clearSessionCookie, readSessionCookie, setSessionCookie } from './helpe
 
 import { validate } from '../../lib/validate.js';
 
-import type { IAuthUser, INewSession } from './auth.types.js';
+import type { IAuthUser, INewSession, TRegisterResult } from './auth.types.js';
 import { type IAppEnv } from '../../types.js';
 
 /**
@@ -38,6 +38,22 @@ export const authRoutes = new Hono<IAppEnv>()
     setSessionCookie(context, session.token, session.expiresAt);
 
     return context.json({ user });
+  })
+  .post('/register', validate('json', registerBodySchema), async (context) => {
+    const validJson = context.req.valid('json');
+    const result: TRegisterResult = await registerWithInvite(validJson);
+
+    if (!result.ok) {
+      if (result.reason === 'username_taken')
+        throw new HTTPException(409, { message: 'This username is already taken' });
+
+      throw new HTTPException(400, { message: 'Invite code is invalid, used or expired' });
+    }
+
+    const session: INewSession = await createSession(result.user.id);
+    setSessionCookie(context, session.token, session.expiresAt);
+
+    return context.json({ user: result.user }, 201);
   })
   .post('/logout', async (context) => {
     const token: string | undefined = readSessionCookie(context);
