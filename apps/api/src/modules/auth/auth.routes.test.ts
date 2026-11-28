@@ -9,6 +9,7 @@ import { generateToken, hashToken } from './helpers/token.js';
 import { hashPassword } from './helpers/password.js';
 import { createApp } from '../../create-app.js';
 
+import { createInviteCode, DAY_MS } from '../../../test/auth.js';
 import type { IAuthUser } from './auth.types.js';
 
 import { resetDb } from '../../../test/reset-db.js';
@@ -17,9 +18,10 @@ import { resetDb } from '../../../test/reset-db.js';
 
 const BASE: string = '/api/v1/auth';
 const PASSWORD: string = 'correct horse battery staple';
-const DAY_MS: number = 24 * 60 * 60 * 1000;
 
 const downStore: IRateLimitStore = { hit: (): Promise<null> => Promise.resolve(null) };
+
+const register = (app: ReturnType<typeof createApp>, body: unknown) => post(app, '/register', body);
 
 const createUser = async (username: string = 'Maks_Pro'): Promise<string> => {
   const user = await prisma.user.create({
@@ -231,5 +233,86 @@ describe('GET /auth/me', () => {
 
     expect(me.status).toBe(401);
     expect(me.headers.get('set-cookie')).toContain('Max-Age=0');
+  });
+});
+
+describe('POST /auth/register', () => {
+  const valid = (code: string) => ({
+    code,
+    username: 'New_Member',
+    password: 'long enough passphrase',
+  });
+
+  it('creates a member, logs them in and marks the invite as used', async () => {
+    const adminId: string = await createUser('Admin');
+    const code: string = await createInviteCode(adminId);
+    const app = newApp();
+
+    const res: Response = await register(app, valid(code));
+
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as { user: IAuthUser }).user).toMatchObject({
+      username: 'New_Member',
+      role: 'member',
+    });
+
+    const me: Response = await getMe(app, cookieFrom(res));
+    expect(me.status).toBe(200);
+
+    const invite = await prisma.invite.findFirstOrThrow({ include: { usedBy: true } });
+    expect(invite.usedBy?.username).toBe('New_Member');
+  });
+
+  it('rejects a code that was already used', async () => {
+    const code: string = await createInviteCode(await createUser('Admin'));
+    const app = newApp();
+
+    await register(app, valid(code));
+    const second: Response = await register(app, { ...valid(code), username: 'Other_One' });
+
+    expect(second.status).toBe(400);
+  });
+
+  it('rejects an expired code with the same message as an unknown one', async () => {
+    const code: string = await createInviteCode(await createUser('Admin'), -DAY_MS);
+    const app = newApp();
+
+    const expired = (await (await register(app, valid(code))).json()) as IErrorBody;
+    const unknown = (await (await register(app, valid('no-such-code'))).json()) as IErrorBody;
+
+    expect(expired.error.message).toBe(unknown.error.message);
+  });
+
+  it('answers 409 for a taken username, case-insensitive, and keeps the invite usable', async () => {
+    const adminId: string = await createUser('Admin');
+    await createUser('New_Member');
+    const code: string = await createInviteCode(adminId);
+
+    const res: Response = await register(newApp(), { ...valid(code), username: 'new_member' });
+
+    expect(res.status).toBe(409);
+    expect((await prisma.invite.findFirstOrThrow()).usedAt).toBeNull();
+  });
+
+  it('rejects a short password with a per-field error', async () => {
+    const code: string = await createInviteCode(await createUser('Admin'));
+    const res: Response = await register(newApp(), { ...valid(code), password: 'short' });
+
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as IErrorBody).error.details?.[0]?.path).toBe('password');
+  });
+
+  it('lets only one of two simultaneous registrations use the same code', async () => {
+    const code: string = await createInviteCode(await createUser('Admin'));
+    const app = newApp();
+
+    const results: Response[] = await Promise.all([
+      register(app, { ...valid(code), username: 'Racer_One' }),
+      register(app, { ...valid(code), username: 'Racer_Two' }),
+    ]);
+
+    const statuses: number[] = results.map((res: Response): number => res.status).sort();
+    expect(statuses).toEqual([201, 400]);
+    expect(await prisma.user.count({ where: { username: { startsWith: 'Racer' } } })).toBe(1);
   });
 });

@@ -20,6 +20,7 @@ import {
 } from './lib/rate-limit.js';
 
 import { collectionRoutes } from './modules/collections/collections.routes.js';
+import { inviteRoutes } from './modules/invites/invites.routes.js';
 import { itemRoutes } from './modules/items/items.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { healthRoutes } from './routes/health.js';
@@ -115,8 +116,19 @@ export const createApp = (options: ICreateAppOptions = {}): Hono<IAppEnv> => {
     }),
   );
 
+  app.use(
+    `${API_V1}/auth/register`,
+    rateLimit({
+      name: 'register',
+      limit: options.loginRateLimitMax ?? 10,
+      windowSeconds: 15 * 60,
+      store: rateLimitStore,
+      failClosed: true,
+    }),
+  );
   app.use(API_BASE_ALL, loadSession);
 
+  app.route(`${API_V1}/invites`, inviteRoutes);
   app.route(`${API_V1}/auth`, authRoutes);
   app.route(`${API_V1}/items`, itemRoutes);
   app.route(`${API_V1}/collections`, collectionRoutes);
