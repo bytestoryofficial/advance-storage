@@ -1,0 +1,38 @@
+import type { Prisma } from '@advance-storage/db';
+
+// ============================================ SELECTS ============================================
+
+export const INVENTORY_SELECT = {
+  id: true,
+  source: true,
+  boughtSapphires: true,
+  boughtMatix: true,
+  forSale: true,
+  askSapphires: true,
+  askMatix: true,
+  note: true,
+  acquiredAt: true,
+  item: { select: { id: true, nexoId: true, nameRu: true, kind: true } },
+  edition: { select: { editionNo: true, collection: { select: { slug: true, nameRu: true } } } },
+} as const satisfies Prisma.InventoryItemSelect;
+
+export const MARKET_SELECT = {
+  ...INVENTORY_SELECT,
+  owner: { select: { username: true } },
+} as const satisfies Prisma.InventoryItemSelect;
+
+// ============================================ TYPES ============================================
+
+export type IInventoryItem = Prisma.InventoryItemGetPayload<{ select: typeof INVENTORY_SELECT }>;
+export type IMarketListing = Prisma.InventoryItemGetPayload<{ select: typeof MARKET_SELECT }>;
+
+export interface IPage<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+export type TAddResult =
+  { ok: true; items: IInventoryItem[] } | { ok: false; reason: 'unknown_item' | 'not_in_edition' };
+
+export type TUpdateResult =
+  { ok: true; item: IInventoryItem } | { ok: false; reason: 'not_found' | 'price_required' };

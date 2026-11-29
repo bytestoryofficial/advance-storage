@@ -1,0 +1,148 @@
+import { Prisma, prisma } from '@advance-storage/db';
+
+import type {
+  IAddInventoryItemsBody,
+  IListInventoryQuery,
+  IUpdateInventoryItemBody,
+} from './inventory.schemas.js';
+
+import {
+  INVENTORY_SELECT,
+  MARKET_SELECT,
+  type IInventoryItem,
+  type IMarketListing,
+  type IPage,
+  type TAddResult,
+  type TUpdateResult,
+} from './inventory.types.js';
+
+// ============================================ HELPERS ============================================
+
+const toPage = <T extends { id: string }>(rows: T[], limit: number): IPage<T> => {
+  const hasMore: boolean = rows.length > limit;
+  const items: T[] = hasMore ? rows.slice(0, limit) : rows;
+
+  return { items, nextCursor: hasMore ? (items.at(-1)?.id ?? null) : null };
+};
+
+const isForeignKeyViolation = (error: unknown): boolean =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003';
+
+// ============================================ QUERIES ============================================
+
+/** The owner's items, oldest first (UUIDv7 order). */
+export const listInventory = async (
+  ownerId: string,
+  query: IListInventoryQuery,
+): Promise<IPage<IInventoryItem>> => {
+  const rows: IInventoryItem[] = await prisma.inventoryItem.findMany({
+    where: { ownerId, id: query.cursor ? { gt: query.cursor } : undefined },
+    orderBy: { id: 'asc' },
+    take: query.limit + 1,
+    select: INVENTORY_SELECT,
+  });
+
+  return toPage(rows, query.limit);
+};
+
+/** Every listed item in the clan. Served by the partial index `WHERE for_sale`. */
+export const listMarket = async (query: IListInventoryQuery): Promise<IPage<IMarketListing>> => {
+  const rows: IMarketListing[] = await prisma.inventoryItem.findMany({
+    where: { forSale: true, id: query.cursor ? { gt: query.cursor } : undefined },
+    orderBy: { id: 'asc' },
+    take: query.limit + 1,
+    select: MARKET_SELECT,
+  });
+
+  return toPage(rows, query.limit);
+};
+
+// ============================================ COMMANDS ============================================
+
+/**
+ * Adds `quantity` identical copies of an item to the owner's inventory.
+ *
+ * Checks first that the item exists and, if an edition is given, that the item
+ * actually drops from it.
+ */
+export const addInventoryItems = async (
+  ownerId: string,
+  input: IAddInventoryItemsBody,
+): Promise<TAddResult> => {
+  const item = await prisma.item.findUnique({ where: { id: input.itemId }, select: { id: true } });
+
+  if (!item) return { ok: false, reason: 'unknown_item' };
+
+  if (input.editionId) {
+    const slot = await prisma.editionItem.findUnique({
+      where: { editionId_itemId: { editionId: input.editionId, itemId: input.itemId } },
+      select: { editionId: true },
+    });
+
+    if (!slot) return { ok: false, reason: 'not_in_edition' };
+  }
+
+  const { quantity, ...fields } = input;
+
+  try {
+    const items: IInventoryItem[] = await prisma.inventoryItem.createManyAndReturn({
+      data: Array.from({ length: quantity }, () => ({ ...fields, ownerId })),
+      select: INVENTORY_SELECT,
+    });
+
+    return { ok: true, items };
+  } catch (error: unknown) {
+    // If the item was deleted between the check above and this insert.
+    if (isForeignKeyViolation(error)) return { ok: false, reason: 'unknown_item' };
+    throw error;
+  }
+};
+
+/**
+ * Updates one of the owner's items.
+ *
+ * Reads the current row first to check the merged result: `{ forSale: true }` alone is
+ * fine if an asking price is already stored, and an error if it isn't.
+ * Filtering by `{ id, ownerId }`.
+ */
+export const updateInventoryItem = async (
+  ownerId: string,
+  id: string,
+  patch: IUpdateInventoryItemBody,
+): Promise<TUpdateResult> => {
+  const current = await prisma.inventoryItem.findFirst({
+    where: { id, ownerId },
+    select: { forSale: true, askSapphires: true, askMatix: true },
+  });
+
+  if (!current) return { ok: false, reason: 'not_found' };
+
+  const forSale: boolean = patch.forSale ?? current.forSale;
+  const askSapphires: number | null =
+    patch.askSapphires === undefined ? current.askSapphires : patch.askSapphires;
+  const askMatix: number | null = patch.askMatix === undefined ? current.askMatix : patch.askMatix;
+
+  if (forSale && askSapphires === null && askMatix === null)
+    return { ok: false, reason: 'price_required' };
+
+  const [item] = await prisma.inventoryItem.updateManyAndReturn({
+    where: { id, ownerId },
+    data: {
+      forSale: patch.forSale,
+      askSapphires: patch.askSapphires,
+      askMatix: patch.askMatix,
+    },
+    select: INVENTORY_SELECT,
+  });
+
+  if (!item) return { ok: false, reason: 'not_found' };
+
+  return { ok: true, item };
+};
+
+/** Deletes one of the owner's items; `false` if it doesn't exist or belongs to someone else. */
+export const deleteInventoryItem = async (ownerId: string, id: string): Promise<boolean> => {
+  const { count } = await prisma.inventoryItem.deleteMany({ where: { id, ownerId } });
+
+  return count === 1;
+};

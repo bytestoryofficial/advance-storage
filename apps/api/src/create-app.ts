@@ -19,6 +19,7 @@ import {
   type IRateLimitStore,
 } from './lib/rate-limit.js';
 
+import { inventoryRoutes, marketRoutes } from './modules/inventory/inventory.routes.js';
 import { collectionRoutes } from './modules/collections/collections.routes.js';
 import { inviteRoutes } from './modules/invites/invites.routes.js';
 import { itemRoutes } from './modules/items/items.routes.js';
@@ -132,6 +133,8 @@ export const createApp = (options: ICreateAppOptions = {}): Hono<IAppEnv> => {
   app.route(`${API_V1}/auth`, authRoutes);
   app.route(`${API_V1}/items`, itemRoutes);
   app.route(`${API_V1}/collections`, collectionRoutes);
+  app.route(`${API_V1}/inventory`, inventoryRoutes);
+  app.route(`${API_V1}/market`, marketRoutes);
   app.route('/health', healthRoutes);
 
   app.notFound(notFound);
