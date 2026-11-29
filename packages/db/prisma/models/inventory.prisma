@@ -1,0 +1,40 @@
+// =========================== INVENTORY ENUMS =========================== //
+
+enum InventorySource {
+  case_opening
+  purchase
+  trade
+  gift
+  event
+  other
+}
+
+// =========================== INVENTORY MODELS =========================== //
+
+model InventoryItem {
+  id        String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  ownerId   String  @map("owner_id") @db.Uuid
+  itemId    String  @map("item_id") @db.Uuid
+  editionId String? @map("edition_id") @db.Uuid
+
+  source          InventorySource @default(other)
+  boughtSapphires Int?            @map("bought_sapphires")
+  boughtMatix     Int?            @map("bought_matix")
+
+  forSale      Boolean @default(false) @map("for_sale")
+  askSapphires Int?    @map("ask_sapphires")
+  askMatix     Int?    @map("ask_matix")
+
+  note       String?
+  acquiredAt DateTime @default(now()) @map("acquired_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner   User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  item    Item               @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  edition CollectionEdition? @relation(fields: [editionId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, id])
+  @@index([itemId])
+  @@map("inventory_item")
+}

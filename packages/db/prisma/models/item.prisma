@@ -34,8 +34,9 @@ model Item {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
-  aliases  ItemAlias[]
-  editions EditionItem[]
+  aliases        ItemAlias[]
+  editions       EditionItem[]
+  inventoryItems InventoryItem[]
 
   @@map("item")
 }

@@ -33,8 +33,9 @@ model CollectionEdition {
   status       EditionStatus @default(active)
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
 
-  collection Collection    @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  items      EditionItem[]
+  collection     Collection      @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  items          EditionItem[]
+  inventoryItems InventoryItem[]
 
   @@unique([collectionId, editionNo])
   @@map("collection_edition")
