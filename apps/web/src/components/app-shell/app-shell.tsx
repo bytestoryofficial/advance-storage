@@ -5,6 +5,7 @@ import { type ReactNode } from 'react';
 import { List } from '@mui/material';
 
 import { Brand, Main, ShellRoot, Sidebar, TagLine } from './app-shell.styles';
+import { UserPanel } from './user-panel';
 import { NavItem } from './nav-item';
 
 import { INavLink, NAV_LINKS } from './app-shell.constants';
@@ -36,6 +37,8 @@ export const AppShell = ({ children }: IAppShellProps) => {
         <List disablePadding component="nav" aria-label="Main">
           {navItems}
         </List>
+
+        <UserPanel />
       </Sidebar>
 
       <Main>{children}</Main>

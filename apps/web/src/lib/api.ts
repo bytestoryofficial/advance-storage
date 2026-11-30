@@ -46,6 +46,9 @@ export class ApiError extends Error {
 const isAbortError = (error: unknown): boolean =>
   error instanceof Error && error.name === 'AbortError';
 
+export const isUnauthorizedError = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 401;
+
 /**
  * Returns the body of a successful response, or throws an `ApiError`.
  * `hc` never throws on 4xx/5xx, so every query and mutation must go through this.

@@ -16,6 +16,8 @@ export const ShellRoot = styled('div')({
 });
 
 export const Sidebar = styled('aside')(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
   backgroundColor: tokens.panel,
   borderRight: `1px solid ${tokens.line}`,
   padding: theme.spacing(2),

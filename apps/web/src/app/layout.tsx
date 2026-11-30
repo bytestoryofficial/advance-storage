@@ -5,8 +5,6 @@ import type { Metadata } from 'next';
 
 import { Providers } from '@/providers/providers';
 
-import { AppShell } from '@/components/app-shell';
-
 // Cyrillic subset: item and collection names are in Russian
 const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter' });
 
@@ -23,9 +21,7 @@ const RootLayout = ({ children }: IRootLayoutProps) => (
   <html lang="ru" className={inter.variable}>
     <body>
       <AppRouterCacheProvider>
-        <Providers>
-          <AppShell>{children}</AppShell>
-        </Providers>
+        <Providers>{children}</Providers>
       </AppRouterCacheProvider>
     </body>
   </html>

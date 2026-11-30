@@ -1,12 +1,20 @@
 'use client';
 
-import { isServer, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  isServer,
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { type ReactNode } from 'react';
 
-import { ApiError } from '@/lib/api';
+import { authQueries } from '@/features/auth/auth.queries';
+
+import { ApiError, isUnauthorizedError } from '@/lib/api';
 
 import { theme } from '@/theme/theme';
 
@@ -31,7 +39,17 @@ const shouldRetry = (failureCount: number, error: unknown): boolean => {
 const loadMotionFeatures = () => import('@/lib/motion-features').then((module) => module.default);
 
 const createQueryClient = (): QueryClient => {
-  return new QueryClient({
+  /**
+   * Any 401, from any query or mutation, means the session is gone (expired, revoked,
+   * logged out on another device): mark the user as logged out everywhere at once.
+   */
+  const onError = (error: unknown): void => {
+    if (isUnauthorizedError(error)) client.setQueryData(authQueries.me().queryKey, null);
+  };
+
+  const client: QueryClient = new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       queries: {
         staleTime: STALE_TIME_MS,
@@ -39,6 +57,8 @@ const createQueryClient = (): QueryClient => {
       },
     },
   });
+
+  return client;
 };
 
 // ============================================ QUERY CLIENT ============================================
