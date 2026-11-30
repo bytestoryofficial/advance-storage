@@ -27,5 +27,8 @@
     "typescript": "catalog:",
     "vite": "^8.3.8",
     "vitest": "catalog:"
+  },
+  "exports": {
+    "./app-type": "./src/create-app.ts"
   }
 }

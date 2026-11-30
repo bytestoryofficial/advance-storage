@@ -129,16 +129,19 @@ export const createApp = (options: ICreateAppOptions = {}): Hono<IAppEnv> => {
   );
   app.use(API_BASE_ALL, loadSession);
 
-  app.route(`${API_V1}/invites`, inviteRoutes);
-  app.route(`${API_V1}/auth`, authRoutes);
-  app.route(`${API_V1}/items`, itemRoutes);
-  app.route(`${API_V1}/collections`, collectionRoutes);
-  app.route(`${API_V1}/inventory`, inventoryRoutes);
-  app.route(`${API_V1}/market`, marketRoutes);
-  app.route('/health', healthRoutes);
+  const routes = app
+    .route(`${API_V1}/invites`, inviteRoutes)
+    .route(`${API_V1}/auth`, authRoutes)
+    .route(`${API_V1}/items`, itemRoutes)
+    .route(`${API_V1}/collections`, collectionRoutes)
+    .route(`${API_V1}/inventory`, inventoryRoutes)
+    .route(`${API_V1}/market`, marketRoutes)
+    .route('/health', healthRoutes);
 
   app.notFound(notFound);
   app.onError(onError);
 
-  return app;
+  return routes;
 };
+
+export type TAppType = ReturnType<typeof createApp>;
