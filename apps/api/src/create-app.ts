@@ -56,7 +56,7 @@ const API_BASE_ALL = '/api/*';
  * 3. `bodyLimit`: rejects oversized bodies before anything reads them.
  * 4. `rateLimit`: only on `/api/*`; health checks must never be throttled.
  */
-export const createApp = (options: ICreateAppOptions = {}): Hono<IAppEnv> => {
+export const createApp = (options: ICreateAppOptions = {}) => {
   const app: Hono<IAppEnv> = new Hono<IAppEnv>();
 
   app.use(requestId());
