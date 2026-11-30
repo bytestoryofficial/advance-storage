@@ -1,0 +1,14 @@
+import type { NextConfig } from 'next';
+
+const API_ORIGIN: string = process.env.API_ORIGIN ?? 'http://localhost:3001';
+
+const nextConfig: NextConfig = {
+  /* config options here */
+  reactCompiler: true,
+
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${API_ORIGIN}/api/:path*` }];
+  },
+};
+
+export default nextConfig;

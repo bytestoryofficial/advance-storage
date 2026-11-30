@@ -1,0 +1,83 @@
+'use client';
+
+import { isServer, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { CssBaseline, ThemeProvider } from '@mui/material';
+import { LazyMotion, MotionConfig } from 'motion/react';
+import { type ReactNode } from 'react';
+
+import { ApiError } from '@/lib/api';
+
+import { theme } from '@/theme/theme';
+
+// ============================================ CONSTANTS ============================================
+
+const STALE_TIME_MS: number = 60_000;
+const MAX_RETRIES: number = 2;
+
+// ============================================ HELPERS ============================================
+
+/** 4xx: the request itself is wrong (bad id, not logged in). Retrying won't change the answer. */
+const isClientError = (error: unknown): boolean =>
+  error instanceof ApiError && error.status >= 400 && error.status < 500;
+
+/** Retries only failures that can pass: network errors and 5xx. */
+const shouldRetry = (failureCount: number, error: unknown): boolean => {
+  if (isClientError(error)) return false;
+  return failureCount < MAX_RETRIES;
+};
+
+/** Animations + gestures + layout (`layoutId`), loaded after the first render. */
+const loadMotionFeatures = () => import('@/lib/motion-features').then((module) => module.default);
+
+const createQueryClient = (): QueryClient => {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: STALE_TIME_MS,
+        retry: shouldRetry,
+      },
+    },
+  });
+};
+
+// ============================================ QUERY CLIENT ============================================
+
+let browserQueryClient: QueryClient | undefined;
+
+/**
+ * Server: a new client per request, so cached data is never shared between users.
+ * Browser: one client for the app's lifetime. Not `useState`: if a child suspends on the
+ * first render without a Suspense boundary, React discards that state and the cache with it.
+ */
+const getQueryClient = (): QueryClient => {
+  if (isServer) return createQueryClient();
+
+  browserQueryClient ??= createQueryClient();
+  return browserQueryClient;
+};
+
+// ============================================ COMPONENT ============================================
+
+interface IProvidersProps {
+  children: ReactNode;
+}
+
+export const Providers = ({ children }: IProvidersProps) => {
+  const queryClient: QueryClient = getQueryClient();
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <LazyMotion features={loadMotionFeatures} strict>
+        <MotionConfig reducedMotion="user">
+          <ThemeProvider theme={theme}>
+            <CssBaseline />
+            {children}
+          </ThemeProvider>
+        </MotionConfig>
+      </LazyMotion>
+
+      <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-right" />
+    </QueryClientProvider>
+  );
+};

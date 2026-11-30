@@ -4,7 +4,16 @@ import tseslint from 'typescript-eslint';
 import js from '@eslint/js';
 
 export default defineConfig(
-  { ignores: ['**/dist/**', '**/.next/**', '**/generated/**', 'packs/**', 'coverage/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/.next/**',
+      '**/generated/**',
+      'packs/**',
+      'coverage/**',
+      'apps/web/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

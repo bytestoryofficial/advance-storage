@@ -15,7 +15,7 @@
     "@hono/node-server": "^2.1.9",
     "@hono/zod-validator": "^0.9.1",
     "@node-rs/argon2": "^2.2.2",
-    "hono": "^4.13.19",
+    "hono": "catalog:",
     "pino": "^10.4.0",
     "redis": "^6.4.0",
     "zod": "catalog:"
@@ -29,6 +29,7 @@
     "vitest": "catalog:"
   },
   "exports": {
-    "./app-type": "./src/create-app.ts"
+    "./app-type": "./src/create-app.ts",
+    "./public-types": "./src/public-types.ts"
   }
 }
