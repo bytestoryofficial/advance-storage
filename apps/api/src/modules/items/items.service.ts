@@ -1,6 +1,7 @@
 import { prisma } from '@advance-storage/db';
 
 import { cached, invalidate } from '../../lib/cache.js';
+import { bpToPercent } from '../../lib/drop-chance.js';
 
 import {
   LIST_SELECT,
@@ -23,8 +24,6 @@ const itemKeys = {
 } as const;
 
 // ============================================ HELPERS ============================================
-
-const bpToPercent = (bp: number | null): number | null => (bp === null ? null : bp / 100);
 
 const getMore = (items: IItemListEntry[], hasMore: boolean): string | null =>
   hasMore ? (items.at(-1)?.id ?? null) : null;

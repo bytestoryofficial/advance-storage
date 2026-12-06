@@ -4,12 +4,18 @@ export interface INavLink {
   href: string;
   label: string;
   hint: string;
+  matches?: readonly string[];
 }
 
 // ============================================ CONSTANTS ============================================
 
 export const NAV_LINKS: readonly INavLink[] = [
-  { href: '/', label: 'Catalog', hint: 'Cases, bundles, items' },
+  {
+    href: '/',
+    label: 'Catalog',
+    hint: 'Cases, bundles, items',
+    matches: ['/collections', '/items'],
+  },
   { href: '/inventory', label: 'My Inventory', hint: 'Items and purchase prices' },
   { href: '/market', label: 'Clan Market', hint: 'What clanmates are selling' },
 ];

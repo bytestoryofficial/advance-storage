@@ -1,5 +1,6 @@
 import { CollectionKind, prisma } from '@advance-storage/db';
 
+import { bpToPercent } from '../../lib/drop-chance.js';
 import { cached, invalidate } from '../../lib/cache.js';
 
 import type { IListCollectionsQuery } from './collections.schemas.js';
@@ -10,6 +11,7 @@ import {
   COLLECTIONS_SELECT,
   type ICollectionDetails,
   type ICollectionEdition,
+  type ICollectionSlot,
 } from './collections.types.js';
 
 // ============================================ CONSTANTS ============================================
@@ -19,7 +21,7 @@ const CATALOG_TTL_SECONDS: number = 300;
 /** Single source of truth for cache keys; bump `v1` when a collection DTO changes shape. */
 const collectionKeys = {
   list: (kind: CollectionKind | 'all'): string => `catalog:collections:v1:${kind}`,
-  detail: (slug: string): string => `catalog:collection:v1:${slug}`,
+  detail: (slug: string): string => `catalog:collection:v2:${slug}`,
 };
 
 // ============================================ HELPERS ============================================
@@ -78,6 +80,14 @@ const loadCollectionBySlug = async (slug: string): Promise<ICollectionDetails | 
           _count: {
             select: { items: true },
           },
+          items: {
+            orderBy: { slotOrder: 'asc' },
+            select: {
+              slotOrder: true,
+              dropChanceBp: true,
+              item: { select: { id: true, nexoId: true, nameRu: true, kind: true } },
+            },
+          },
         },
         orderBy: { editionNo: 'desc' },
       },
@@ -95,6 +105,11 @@ const loadCollectionBySlug = async (slug: string): Promise<ICollectionDetails | 
       editionNo: entry.editionNo,
       status: entry.status,
       itemCount: entry._count.items,
+      slots: entry.items.map((slot: (typeof entry.items)[number]): ICollectionSlot => ({
+        slotOrder: slot.slotOrder,
+        dropChancePercent: bpToPercent(slot.dropChanceBp),
+        item: slot.item,
+      })),
     })),
   };
 };

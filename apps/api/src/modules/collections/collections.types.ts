@@ -1,4 +1,4 @@
-import type { CollectionKind, EditionStatus } from '@advance-storage/db';
+import type { CollectionKind, EditionStatus, ItemKind } from '@advance-storage/db';
 
 export interface IListCollectionEntry {
   id: string;
@@ -28,3 +28,16 @@ export const COLLECTIONS_SELECT = {
   nameRu: true,
   kind: true,
 } as const;
+
+export interface ICollectionSlot {
+  slotOrder: number;
+  dropChancePercent: number | null;
+  item: { id: string; nexoId: string | null; nameRu: string | null; kind: ItemKind };
+}
+
+export interface ICollectionEdition {
+  editionNo: number;
+  status: EditionStatus;
+  itemCount: number;
+  slots: ICollectionSlot[];
+}

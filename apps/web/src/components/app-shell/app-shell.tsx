@@ -12,8 +12,15 @@ import { INavLink, NAV_LINKS } from './app-shell.constants';
 
 // ============================================ HELPERS ============================================
 
-const isActiveLink = (href: string, pathname: string): boolean =>
-  href === '/' ? pathname === '/' : pathname.startsWith(href);
+const isActiveLink = (link: INavLink, pathname: string): boolean => {
+  const prefixes: readonly string[] = link.href === '/' ? [] : [link.href];
+  const isOwnPage: boolean = link.href === '/' ? pathname === '/' : false;
+
+  return (
+    isOwnPage ||
+    [...prefixes, ...(link.matches ?? [])].some((prefix: string) => pathname.startsWith(prefix))
+  );
+};
 
 // ============================================ COMPONENT ============================================
 
@@ -25,7 +32,7 @@ export const AppShell = ({ children }: IAppShellProps) => {
   const pathname: string = usePathname();
 
   const navItems = NAV_LINKS.map((link: INavLink) => (
-    <NavItem key={link.href} link={link} active={isActiveLink(link.href, pathname)} />
+    <NavItem key={link.href} link={link} active={isActiveLink(link, pathname)} />
   ));
 
   return (

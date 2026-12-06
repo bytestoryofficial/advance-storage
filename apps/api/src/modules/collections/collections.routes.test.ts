@@ -52,7 +52,9 @@ describe('GET /collections/:slug', () => {
 
     expect(status).toBe(200);
     expect(body.slug).toBe('winter-case');
-    expect(body.editions).toEqual([{ editionNo: 1, status: 'active', itemCount: 2 }]);
+    expect(body.editions).toMatchObject([{ editionNo: 1, status: 'active', itemCount: 2 }]);
+    expect(body.editions[0]?.slots.map((slot) => slot.item.nexoId)).toEqual(['sword', 'helmet']);
+    expect(body.editions[0]?.slots[0]?.dropChancePercent).toBe(2.5);
   });
 
   it('answers 404 for an unknown slug', async () => {

@@ -1,11 +1,16 @@
 import Typography from '@mui/material/Typography';
 
-import { CollectionList } from '@/features/collections';
+import { CollectionGrid } from '@/features/collections';
+import { Suspense } from 'react';
 
 const HomePage = () => (
   <>
-    <Typography variant="h1">Catalog</Typography>
-    <CollectionList />
+    <Typography variant="h1" gutterBottom>
+      Catalog
+    </Typography>
+    <Suspense>
+      <CollectionGrid />
+    </Suspense>
   </>
 );
 

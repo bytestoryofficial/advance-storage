@@ -16,8 +16,8 @@ import { type IAppEnv } from '../../types.js';
  */
 export const collectionRoutes = new Hono<IAppEnv>()
   .get('/', validate('query', listCollectionsQuerySchema), async (context) => {
-    const page: ICollectionsPage = await listCollections(context.req.valid('query'));
-    return context.json(page);
+    const collections: ICollectionsPage = await listCollections(context.req.valid('query'));
+    return context.json(collections, 200);
   })
   .get('/:slug', validate('param', collectionSlugParamsSchema), async (context) => {
     const { slug } = context.req.valid('param');
@@ -25,5 +25,5 @@ export const collectionRoutes = new Hono<IAppEnv>()
 
     if (!collection) throw new HTTPException(404, { message: `Collection ${slug} not found` });
 
-    return context.json(collection);
+    return context.json(collection, 200);
   });
