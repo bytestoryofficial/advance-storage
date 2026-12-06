@@ -9,31 +9,20 @@ import Link from 'next/link';
 
 import { type ILoginBody, loginBodySchema } from '@advance-storage/shared/schemas/auth';
 
-import { Form, Hint } from './login-form.styles';
+import { Form, Hint } from '../auth-form.styles';
 
 import { useLogin } from '../../use-auth-mutations';
 
 import { safeRedirectPath } from '@/lib/safe-redirect';
-import { ApiError } from '@/lib/api';
+import { errorMessage } from '../../lib/error-message';
 
-// ============================================ HELPERS ============================================
+// ============================================ СONSTANTS ============================================
 
-/** Turns an API error into a message for a person */
-const loginErrorMessage = (error: unknown): string => {
-  if (!(error instanceof ApiError)) return 'Something went wrong. Please try again.';
-  if (error.code === 'NETWORK_ERROR') return error.message;
-
-  switch (error.status) {
-    case 401:
-      return 'Wrong username or password.';
-    case 429:
-      return 'Too many attempts. Try again in a few minutes.';
-    case 503:
-      return 'Login is temporarily unavailable. Try again later.';
-    default:
-      return 'Something went wrong. Please try again.';
-  }
+const LOGIN_MESSAGES: Readonly<Record<number, string>> = {
+  503: 'Login is temporarily unvailable. Try again later.',
 };
+
+const DEFAULT_VALUES: ILoginBody = { username: '', password: '' };
 
 // ============================================ COMPONENT ============================================
 
@@ -51,7 +40,7 @@ export const LoginForm = () => {
     formState: { errors },
   } = useForm<ILoginBody>({
     resolver: zodResolver(loginBodySchema),
-    defaultValues: { username: '', password: '' },
+    defaultValues: DEFAULT_VALUES,
   });
 
   const onSubmit = (values: ILoginBody): void => {
@@ -60,14 +49,14 @@ export const LoginForm = () => {
     login.mutate(values, {
       onSuccess: () => router.replace(safeRedirectPath(searchParams.get('next'))),
       onError: (error: unknown): void => {
-        setError('root.server', { message: loginErrorMessage(error) });
+        setError('root.server', { message: errorMessage(error, LOGIN_MESSAGES) });
         resetField('password');
         setFocus('password');
       },
     });
   };
 
-  // MUI's TextField puts `ref` on its wrapper; react-hook-form needs the real <input>
+  // REFS -------------------
   const { ref: usernameRef, ...usernameField } = register('username');
   const { ref: passwordRef, ...passwordField } = register('password');
 

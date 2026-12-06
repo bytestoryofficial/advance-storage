@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
+import { IRegisterBody } from '@advance-storage/shared/schemas/auth';
+
+import { apiRouter, request } from '@/lib/api';
 import { LOGIN_ROUTE } from '@/lib/routes';
-import { api, request } from '@/lib/api';
 
 import { authQueries } from './auth.queries';
 
@@ -20,11 +22,22 @@ export const useLogin = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: ILoginInput) => request(() => api.api.v1.auth.login.$post({ json: input })),
+    mutationFn: (input: ILoginInput) => request(() => apiRouter.auth.login.$post({ json: input })),
     onSuccess: ({ user }) => {
       queryClient.clear();
       queryClient.setQueryData(authQueries.me().queryKey, user);
     },
+  });
+};
+
+/** Registers with an invite code; the API logs the new member in right away. */
+export const useRegister = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: IRegisterBody) =>
+      request(() => apiRouter.auth.register.$post({ json: input })),
+    onSuccess: ({ user }) => queryClient.setQueryData(authQueries.me().queryKey, user),
   });
 };
 
@@ -37,7 +50,7 @@ export const useLogout = () => {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: () => request(() => api.api.v1.auth.logout.$post()),
+    mutationFn: () => request(() => apiRouter.auth.logout.$post()),
     onSettled: () => {
       queryClient.clear();
       router.replace(LOGIN_ROUTE);

@@ -14,6 +14,8 @@ import type { TAppType } from '@advance-storage/api/app-type';
  */
 export const api = hc<TAppType>('/');
 
+export const apiRouter = api.api.v1;
+
 // ============================================ TYPES ============================================
 
 /** The body type of the 2xx members of an `hc` response union. */
