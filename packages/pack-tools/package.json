@@ -1,0 +1,23 @@
+{
+  "name": "@advance-storage/pack-tools",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "inspect": "bun src/cli/inspect.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@types/node": "catalog:"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3",
+    "zod": "catalog:"
+  }
+}
