@@ -1,4 +1,9 @@
 {
   "files": [],
-  "references": [{ "path": "packages/shared" }, { "path": "packages/pack-tools" }, { "path": "packages/db" }, { "path": "apps/api" }]
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "packages/pack-tools" },
+    { "path": "packages/db" },
+    { "path": "apps/api" }
+  ]
 }
