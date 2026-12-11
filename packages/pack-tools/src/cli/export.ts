@@ -9,7 +9,7 @@ import { exportPack } from '../export/export-pack';
 
 // ============================================ CONSTANTS ============================================
 
-/** pnpm/npm set this to the directory the command was run FROM (`--filter` changes cwd). */
+/** pnpm/npm set this to the directory the command was run FROM. */
 const INIT_CWD_ENV: string = 'INIT_CWD';
 
 /** Files written at once: well below the usual open-file limit (often 1024). */

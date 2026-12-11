@@ -6,8 +6,8 @@ import { AssetImportError } from '../../lib/errors';
 import type { IAssetImportResult } from './assets.types';
 
 // ============================================ CONSTANTS ============================================
-/** Interactive transactions default to 5s. */
 
+/** Interactive transactions default to 5s. */
 const IMPORT_TIMEOUT_MS: number = 30_000;
 
 // ============================================ PUBLIC API ============================================
@@ -27,7 +27,6 @@ const IMPORT_TIMEOUT_MS: number = 30_000;
  * @returns – How many were inserted or changed, removed and linked -> {upserted, removed, linked}
  * @throws {AssetImportError} – If the manifest has no items
  */
-
 export const importAssets = async (manifest: TManifest): Promise<IAssetImportResult> => {
   const items = Object.entries(manifest.items);
 
@@ -79,10 +78,20 @@ export const importAssets = async (manifest: TManifest): Promise<IAssetImportRes
       // 3. Link items w/o an asset. Asset keys for Nexo items are `nexo:<nexo_id>`.
       // Items that already have an asset are left alone, so a manual override survives re-imports.
       const linked: number = await tx.$executeRaw`
-      UPDATE "item" SET "asset_key" = 'nexo:' || "nexo_id"
-      WHERE "asset_key" IS NULL
-              AND "nexo_id" IS NOT NULL
-              AND EXISTS (SELECT 1 FROM "item_asset" WHERE "item_asset"."key" = 'nexo:' || "item"."nexo_id")
+      UPDATE "item" AS i
+      SET "asset_key" = m."key"
+      FROM (
+        SELECT candidate."id", min(a."key") AS "key"
+        FROM "item" AS candidate
+        JOIN "item_asset" AS a
+          ON a."key" LIKE 'nexo:%'
+          AND regexp_replace(a."key", '^.*[:/]', '') = candidate."nexo_id"
+          WHERE candidate."asset_key" IS NULL
+          AND candidate."nexo_id" IS NOT NULL
+        GROUP BY candidate."id"
+        HAVING count(*) = 1
+      ) AS m
+      WHERE i."id" = m."id"
     `;
 
       return { upserted, removed, linked };
