@@ -7,6 +7,7 @@
   },
   "scripts": {
     "inspect": "bun src/cli/inspect.ts",
+    "export": "bun src/cli/export.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."

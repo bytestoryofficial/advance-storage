@@ -14,7 +14,7 @@
  * CPU-heavy and synchronous, only for worker
  */
 
-import { PNG, type PNGWithMetadata } from 'pngjs';
+import { PNG } from 'pngjs';
 
 import { PackError } from '../libs/errors';
 
@@ -53,6 +53,8 @@ const MAX_SIDE: number = 4096;
 
 const BYTES_PER_PIXEL: number = 4;
 
+const IEND_TYPE: number = 0x49454e44;
+
 // ============================================ HELPERS ============================================
 
 const startsWith = (bytes: Uint8Array, expected: readonly number[], offset: number = 0): boolean =>
@@ -73,6 +75,29 @@ const isInvalidRegion = (width: number, height: number, x: number, y: number): b
 /** True if both sides are whole pixels in 1..{@link MAX_SIDE}. */
 const isValidSize = (width: number, height: number): boolean =>
   width > 0 && height > 0 && width <= MAX_SIDE && height <= MAX_SIDE;
+
+/**
+ * Returns the PNG up to the end of its IEND chunk. Bytes after IEND aren't part of the image:
+ * the game ignores them, pngjs rejects them, and we don't want to serve unknown data.
+ */
+export const trimPng = (bytes: Uint8Array): Uint8Array => {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  let offset: number = PNG_SIGNATURE.length;
+
+  while (offset + 12 <= bytes.length) {
+    const length: number = view.getUint32(offset);
+    const type: number = view.getUint32(offset + 4);
+    const end: number = offset + 12 + length;
+
+    if (end > bytes.length) break;
+    if (type === IEND_TYPE) return bytes.subarray(0, end);
+
+    offset = end;
+  }
+
+  throw new PackError('PNG has no IEND chunk');
+};
 
 // ============================================ API: Read PNG ============================================
 
@@ -114,9 +139,16 @@ export const readPngSize = (bytes: Uint8Array): IPngSize => {
 export const decodePng = (bytes: Uint8Array): IRgbaImage => {
   // Just for throw an error if the file is invalid
   readPngSize(bytes);
+  const clean: Uint8Array = trimPng(bytes);
 
-  const buffer: Buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const png: PNGWithMetadata = PNG.sync.read(buffer);
+  let png: PNG;
+
+  try {
+    png = PNG.sync.read(Buffer.from(clean.buffer, clean.byteOffset, clean.byteLength));
+  } catch (error: unknown) {
+    const reason: string = error instanceof Error ? error.message : String(error);
+    throw new PackError(`Broken PNG: ${reason}`);
+  }
 
   return { width: png.width, height: png.height, data: new Uint8Array(png.data) };
 };

@@ -10,9 +10,13 @@
  * CPU-heavy and synchronous, only for worker
  */
 
+import { strToU8 } from 'fflate';
+
 import { frameImage, readAnimation, type IAnimation } from '../animations/animation';
 
 import { assetPath, parseLocation } from '../libs/resource-location';
+import type { TResolvedModel } from '../libs/model-resolver';
+import type { IPackEntry } from '../libs/resolve-pack';
 import type { IPackFiles } from '../libs/pack-files';
 import { PackError } from '../libs/errors';
 
@@ -22,12 +26,10 @@ import {
   encodePng,
   readPngSize,
   scaleNearest,
+  trimPng,
   type IRgbaImage,
 } from '../helpers/png';
-import type { IPackEntry } from '../libs/resolve-pack';
 import { contentName } from '../helpers/hash';
-import type { TResolvedModel } from '../libs/model-resolver';
-import { strToU8 } from 'fflate';
 
 // ============================================ TYPES ============================================
 
@@ -196,7 +198,7 @@ export const exportPack = (
       }
 
       // Only the header is validated here: full decoding of every 3D texture is too expensive
-      const bytes: Uint8Array = readTexture(files, location);
+      const bytes: Uint8Array = trimPng(readTexture(files, location));
       const animation: IAnimation | null = readAnimation(files, location, readPngSize(bytes));
 
       animated ||= animation !== null;
