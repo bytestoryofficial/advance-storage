@@ -10,6 +10,8 @@
  * - Cropping
  * - Scaling
  * - Compositing
+ *
+ * CPU-heavy and synchronous, only for worker
  */
 
 import { PNG, type PNGWithMetadata } from 'pngjs';
