@@ -31,12 +31,14 @@ model Item {
   modelRef  String?   @map("model_ref")
   modelKind ModelKind @default(unknown) @map("model_kind")
   animated  Boolean   @default(false)
+  assetKey  String?   @unique @map("asset_key")
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   aliases        ItemAlias[]
   editions       EditionItem[]
   inventoryItems InventoryItem[]
+  asset          ItemAsset?      @relation(fields: [assetKey], references: [key], onDelete: SetNull, onUpdate: Cascade)
 
   @@map("item")
 }
@@ -49,4 +51,18 @@ model ItemAlias {
 
   @@index([itemId])
   @@map("item_alias")
+}
+
+model ItemAsset {
+  key             String    @id
+  kind            ModelKind
+  iconFile        String?   @map("icon_file")
+  modelFile       String?   @map("model_file")
+  animated        Boolean   @default(false)
+  customModelData Int?      @map("custom_model_data")
+  updatedAt       DateTime  @default(now()) @map("updated_at")
+
+  item Item?
+
+  @@map("item_asset")
 }
