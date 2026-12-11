@@ -24,7 +24,7 @@ const IMPORT_TIMEOUT_MS: number = 30_000;
  * Legacy items with no `nexo_id` are not linked here
  *
  * @param manifest - An already validated manifest
- * @returns – How many were inserted or changed, removed and linked -> {inseted, removed, linked}
+ * @returns – How many were inserted or changed, removed and linked -> {upserted, removed, linked}
  * @throws {AssetImportError} – If the manifest has no items
  */
 
