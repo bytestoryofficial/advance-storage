@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@advance-storage/db": "workspace:*",
+    "@advance-storage/pack-tools": "workspace:*",
     "@advance-storage/shared": "workspace:*",
     "@hono/node-server": "^2.1.9",
     "@hono/zod-validator": "^0.9.1",

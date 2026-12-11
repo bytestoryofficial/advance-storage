@@ -31,6 +31,8 @@ import {
 } from '../helpers/png';
 import { contentName } from '../helpers/hash';
 
+import type { TManifest, TManifestEntry } from './manifest';
+
 // ============================================ TYPES ============================================
 
 export type Kind = 'flat' | '3d';
@@ -38,31 +40,17 @@ export type ExportFailure = { key: string; reason: string };
 export type TextureValue = { file: string; animation: IAnimation | null };
 export type FlatIcon = { png: Uint8Array; animated: boolean };
 export type LayerImage = { image: IRgbaImage; animated: boolean };
-export type ExportModel = Omit<IManifestEntry, 'itemId' | 'customModelData'>;
+export type ExportModel = Omit<TManifestEntry, 'itemId' | 'customModelData'>;
 
 /**
  * - itemId and customModelData -> match the entry to an Item row in the DB
    - kind -> lets the frontend decide between showing an icon and the 3D viewer
    - icon and model -> are file names inside files/
  */
-export interface IManifestEntry {
-  itemId: string;
-  customModelData: number | null;
-  kind: Kind;
-  icon: string | null;
-  model: string | null;
-  animated: boolean;
-}
-
-export interface IManifest {
-  formatVersion: number;
-  packHash: string;
-  items: Record<string, IManifestEntry>;
-}
 
 export interface IExportResult {
   files: Map<string, Uint8Array>;
-  manifest: IManifest;
+  manifest: TManifest;
   failures: ExportFailure[];
   warnings: IExportWarning[];
 }
@@ -173,7 +161,7 @@ export const exportPack = (
 ): IExportResult => {
   const output = new Map<string, Uint8Array>();
   // No prototype: keys come from pack data, and `__proto__` must stay an ordinary key
-  const items = Object.create(null) as Record<string, IManifestEntry>;
+  const items = Object.create(null) as Record<string, TManifestEntry>;
   const failures: ExportFailure[] = [];
   const warnings: IExportWarning[] = [];
 

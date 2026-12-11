@@ -211,6 +211,9 @@ importers:
       '@advance-storage/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@advance-storage/pack-tools':
+        specifier: workspace:*
+        version: link:../../packages/pack-tools
       '@advance-storage/shared':
         specifier: workspace:*
         version: link:../../packages/shared
