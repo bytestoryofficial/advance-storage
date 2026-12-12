@@ -13,7 +13,7 @@ const QUIET_PATHS: ReadonlySet<string> = new Set(['/health/live', '/health/ready
 
 // ============================================ HELPERS ============================================
 
-/** 5xx → error, 4xx → warn, the rest → info (or debug for health checks). */
+/** 5xx -> error, 4xx -> warn, the rest -> info (or debug for health checks). */
 const levelFor = (status: number, path: string): Level => {
   if (status >= 500) return 'error';
   if (status >= 400) return 'warn';

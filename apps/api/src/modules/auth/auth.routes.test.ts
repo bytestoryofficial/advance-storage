@@ -59,7 +59,7 @@ const post = (app: ReturnType<typeof createApp>, path: string, body?: unknown, c
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-/** `session=abc; Path=/; HttpOnly…` → `session=abc` */
+/** `session=abc; Path=/; HttpOnly…` -> `session=abc` */
 const cookieFrom = (res: Response): string =>
   (res.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
 

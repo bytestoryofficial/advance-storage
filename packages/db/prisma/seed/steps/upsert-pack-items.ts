@@ -24,7 +24,7 @@ type TNexoIdToItemId = Map<string, string>;
  *
  * @param tx - Prisma interactive transaction client.
  * @param items - Items parsed from a resource pack.
- * @returns Map of `nexoId` → item `id` for every upserted item.
+ * @returns Map of `nexoId` -> item `id` for every upserted item.
  */
 export const upsertPackItems = async (tx: TTx, items: IPackItem[]): Promise<TNexoIdToItemId> => {
   if (items.length === 0) return new Map();

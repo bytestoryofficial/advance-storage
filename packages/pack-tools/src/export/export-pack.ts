@@ -12,6 +12,8 @@
 
 import { strToU8 } from 'fflate';
 
+import { modelBundleSchema, type TModelBundle } from '@advance-storage/shared/model/model-bundle';
+
 import { frameImage, readAnimation, type IAnimation } from '../animations/animation';
 
 import { assetPath, parseLocation } from '../libs/resource-location';
@@ -58,15 +60,6 @@ export interface IExportResult {
 export interface IExportWarning {
   key: string;
   reason: string;
-}
-
-/** Bundle format read by the 3D viewer */
-export interface IModelBundle {
-  formatVersion: number;
-  textureSize: [number, number] | null;
-  elements: unknown[];
-  display: Record<string, unknown>;
-  textures: Record<string, TextureValue>;
 }
 
 // ============================================ CONSTANTS ============================================
@@ -176,7 +169,7 @@ export const exportPack = (
       return { kind: 'flat', icon: storeFile(png, PNG_EXTENSION, staged), model: null, animated };
     }
 
-    const textures: IModelBundle['textures'] = {};
+    const textures: TModelBundle['textures'] = {};
     let animated: boolean = false;
 
     for (const [variable, location] of Object.entries(model.textures)) {
@@ -193,13 +186,22 @@ export const exportPack = (
       textures[variable] = { file: storeFile(bytes, PNG_EXTENSION, staged), animation };
     }
 
-    const bundle: IModelBundle = {
+    const parsed = modelBundleSchema.safeParse({
       formatVersion: MODEL_BUNDLE_FORMAT_VERSION,
       textureSize: model.textureSize,
       elements: model.elements,
       display: model.display,
       textures,
-    };
+    });
+
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      throw new PackError(
+        `Unsupported model format at ${issue?.path.join('.') ?? '?'}: ${issue?.message ?? 'invalid'}`,
+      );
+    }
+
+    const bundle: TModelBundle = parsed.data;
 
     const modelFile: string = storeFile(strToU8(JSON.stringify(bundle)), 'json', staged);
     return { kind: '3d', icon: null, model: modelFile, animated };

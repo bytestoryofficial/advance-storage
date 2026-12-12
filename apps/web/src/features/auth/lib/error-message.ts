@@ -15,8 +15,8 @@ const DEFAULT_MESSAGES: Readonly<Record<number, string>> = {
 /**
  * A message for a person, from any error a query or mutation can throw.
  *
- * Order: the form's own message for this status → a shared default →
- * the API's own message for 4xx (written for people) → a generic fallback.
+ * Order: the form's own message for this status -> a shared default ->
+ * the API's own message for 4xx (written for people) -> a generic fallback.
  * 5xx never shows the API's text: those are bugs, not something the user can fix.
  *
  * @example errorMessage(error, { 503: 'Login is temporarily unavailable. Try again later.' })

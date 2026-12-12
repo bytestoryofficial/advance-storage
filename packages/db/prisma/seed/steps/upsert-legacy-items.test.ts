@@ -60,7 +60,7 @@ describe('legacyKind', () => {
     ['minecraft:shears', 'tool'],
     ['diamond_sword', 'other'],
     ['stone', 'other'],
-  ])('%s → %s', (baseItem: string, expected: string) => {
+  ])('%s -> %s', (baseItem: string, expected: string) => {
     expect(legacyKind(baseItem)).toBe(expected);
   });
 });

@@ -7,7 +7,7 @@
  * The `.mcmeta` rules this file implements:
  *
  * - Frame size: `width` / `height` from the `.mcmeta`. If omitted, both default to the
- *   texture's width, i.e. square frames (16×48 → three 16×16 frames).
+ *   texture's width, i.e. square frames (16×48 -> three 16×16 frames).
  *
  * - `frametime`: how long each frame is shown, in game ticks (20 ticks = 1 second). Default 1.
  *
@@ -38,7 +38,7 @@ const frameSchema = z.union([
 
 const mcmetaSchema = z.looseObject({
   animation: z.looseObject({
-    frametime: z.number().positive().optional(),
+    frametime: z.number().int().positive().optional(),
     interpolate: z.boolean().optional(),
     width: z.number().int().positive().optional(),
     height: z.number().int().positive().optional(),

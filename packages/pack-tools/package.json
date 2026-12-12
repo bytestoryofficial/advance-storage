@@ -20,6 +20,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@advance-storage/shared": "workspace:*",
     "fflate": "^0.8.3",
     "pngjs": "^7.0.0",
     "zod": "catalog:"

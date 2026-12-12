@@ -1,6 +1,6 @@
 const percentFormat: Intl.NumberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
-/** `2.5`-> `2.5%`; unknown chance → an em dash. */
+/** `2.5`-> `2.5%`; unknown chance -> an em dash. */
 export const formatChance = (percent: number | null): string =>
   percent === null ? '—' : `${percentFormat.format(percent)}%`;
 
