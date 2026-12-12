@@ -42,6 +42,8 @@ export interface IMeshData {
   indices: Uint32Array;
   /** Index runs per texture, contiguous and in order of first use. */
   groups: IMeshGroup[];
+  /** One 0–1 brightness per vertex (Minecraft's face shading). */
+  brightness: Float32Array;
 }
 
 /** Per axis: `0` takes the coordinate from the element's `from`, `1` from its `to`. */
@@ -65,6 +67,8 @@ interface IFaceQuad {
   normal: TVec3;
   /** Model-space UVs (0–16, V down), one per corner. */
   uvs: TVec2[];
+  /** 0–1 multiplier for the texture colour; 1 when the element has `shade: false`. */
+  brightness: number;
 }
 
 /** Moves points and turns directions the way an element's `rotation` asks. */
@@ -151,6 +155,14 @@ const pickCorner = (corner: TCorner, from: TVec3, to: TVec3): TVec3 => [
   corner[1] === 0 ? from[1] : to[1],
   corner[2] === 0 ? from[2] : to[2],
 ];
+
+/**
+ * Minecraft's fixed face shading: up 1.0, north/south 0.8, east/west 0.6, down 0.5.
+ */
+const faceBrightness = (normal: TVec3): number => {
+  const [x, y, z] = normal;
+  return x * x * 0.6 + z * z * 0.8 + y * y * (y > 0 ? 1 : 0.5);
+};
 
 // ============================================ MATRICES ============================================
 
@@ -277,16 +289,15 @@ const collectFaces = (elements: readonly TModelElement[]): IFaceQuad[] => {
         [u1, v2],
       ];
       const steps: number = (face.rotation ?? 0) / 90;
+      const normal: TVec3 = direction(spec.normal);
 
       quads.push({
-        // The schema guarantees the leading `#`
         texture: face.texture.slice(1),
         corners: spec.corners.map((corner: TCorner) =>
           point(pickCorner(corner, element.from, element.to)),
         ),
-        normal: direction(spec.normal),
-        // A clockwise texture rotation moves the texture's top-left to the face's top-right, and so on.
-        // `+ 4` keeps the index positive: in JavaScript, -1 % 4 is -1, not 3.
+        normal,
+        brightness: element.shade === false ? 1 : faceBrightness(normal),
         uvs: uvCorners.map((_, index: number) => uvCorners[(index - steps + 4) % 4]!),
       });
     }
@@ -320,6 +331,7 @@ export const buildMesh = (bundle: Pick<TModelBundle, 'elements'>): IMeshData => 
   const normals = new Float32Array(ordered.length * 4 * 3);
   const uvs = new Float32Array(ordered.length * 4 * 2);
   const indices = new Uint32Array(ordered.length * 6);
+  const brightness = new Float32Array(ordered.length * 4);
   const groups: IMeshGroup[] = [];
 
   ordered.forEach((quad: IFaceQuad, quadIndex: number) => {
@@ -329,6 +341,7 @@ export const buildMesh = (bundle: Pick<TModelBundle, 'elements'>): IMeshData => 
       const vertex: number = firstVertex + cornerIndex;
       positions.set(toBlockUnits(corner), vertex * 3);
       normals.set(quad.normal, vertex * 3);
+      brightness[vertex] = quad.brightness;
 
       // 0–16 with V down -> 0–1 with V up
       const [u, v] = quad.uvs[cornerIndex]!;
@@ -345,5 +358,5 @@ export const buildMesh = (bundle: Pick<TModelBundle, 'elements'>): IMeshData => 
     else groups.push({ texture: quad.texture, start: quadIndex * 6, count: 6 });
   });
 
-  return { positions, normals, uvs, indices, groups };
+  return { positions, normals, uvs, brightness, indices, groups };
 };

@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Skeleton from '@mui/material/Skeleton';
 import Chip from '@mui/material/Chip';
+import dynamic from 'next/dynamic';
 
 import { ErrorState } from '@/components/error-state/error-state';
 import { ItemIcon } from '@/components/item-icon/item-icon';
@@ -15,6 +16,7 @@ import {
   MutedText,
   SectionTitle,
   Title,
+  ViewerPlaceholder,
 } from './item-details.styles';
 
 import { ITEM_KIND_LABELS, itemDisplayName, RENDER_LABELS } from '../../constants/items.constants';
@@ -22,6 +24,14 @@ import { ITEM_KIND_LABELS, itemDisplayName, RENDER_LABELS } from '../../constant
 import { itemQueries } from '../../items.queries';
 
 import { TItemDetails } from '../../items.types';
+
+// ============================================ DYNAMIC IMPORTS ============================================
+
+/** Three.js is large: load the viewer only on pages that show a 3D model, and only in the browser. */
+const ModelViewer = dynamic(
+  () => import('@/features/mode-viewer/index').then((module) => module.ModelViewer),
+  { ssr: false, loading: () => <ViewerPlaceholder variant="rectangular" /> },
+);
 
 // ============================================ TYPES ============================================
 
@@ -84,6 +94,11 @@ export const ItemDetails = ({ id }: IItemDetailsProps) => {
       <MutedText>This item doesn&apos;t drop from any case.</MutedText>
     );
 
+  const modelFile: string | null = item.asset?.kind === 'three_d' ? item.asset.modelFile : null;
+  const viewer = modelFile ? (
+    <ModelViewer modelFile={modelFile} label={itemDisplayName(item)} />
+  ) : null;
+
   return (
     <>
       {backLink}
@@ -92,6 +107,8 @@ export const ItemDetails = ({ id }: IItemDetailsProps) => {
         <Title>{itemDisplayName(item)}</Title>
         <Chip label={ITEM_KIND_LABELS[item.kind]} size="small" variant="outlined" />
       </Header>
+
+      {viewer}
 
       <Facts>
         <dt>Nexo ID</dt>

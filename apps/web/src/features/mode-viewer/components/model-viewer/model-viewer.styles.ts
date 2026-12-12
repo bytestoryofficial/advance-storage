@@ -1,0 +1,42 @@
+import Skeleton from '@mui/material/Skeleton';
+import { styled } from '@mui/material/styles';
+
+import { tokens } from '@/theme/theme';
+
+export const Stage = styled('div')(({ theme }) => ({
+  position: 'relative',
+  width: '100%',
+  maxWidth: 360,
+  aspectRatio: '1 / 1',
+  marginBottom: theme.spacing(4),
+  border: `1px solid ${tokens.line}`,
+  borderRadius: 8,
+  backgroundColor: tokens.panel,
+  overflow: 'hidden',
+}));
+
+export const CanvasHost = styled('div')({
+  position: 'absolute',
+  inset: 0,
+
+  '& canvas': {
+    display: 'block',
+    width: '100%',
+    height: '100%',
+    cursor: 'grab',
+  },
+
+  '& canvas:active': { cursor: 'grabbing' },
+});
+
+export const StageSkeleton = styled(Skeleton)({
+  position: 'absolute',
+  inset: 0,
+  height: '100%',
+  transform: 'none',
+});
+
+export const Fallback = styled('p')(({ theme }) => ({
+  margin: theme.spacing(0, 0, 4),
+  color: tokens.muted,
+}));

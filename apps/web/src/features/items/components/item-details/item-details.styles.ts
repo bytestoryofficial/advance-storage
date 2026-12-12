@@ -1,4 +1,5 @@
 import { styled } from '@mui/material/styles';
+import { Skeleton } from '@mui/material';
 import Link from 'next/link';
 
 import { tokens } from '@/theme/theme';
@@ -59,3 +60,13 @@ export const TableLink = styled(Link)({
 
   '&:hover': { color: tokens.accent },
 });
+
+export const ViewerPlaceholder = styled(Skeleton)(({ theme }) => ({
+  width: '100%',
+  maxWidth: 360,
+  height: 'auto',
+  aspectRatio: '1 / 1',
+  marginBottom: theme.spacing(4),
+  borderRadius: 8,
+  transform: 'none',
+}));
