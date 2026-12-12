@@ -10,7 +10,8 @@ import { ITEM_KIND_LABELS, itemDisplayName } from '@/features/items/constants/it
 
 import { formatChance } from '@/lib/format';
 
-import { ItemLink, MutedCell } from './slot-table.styles';
+import { ItemCell, ItemLink, MutedCell } from './slot-table.styles';
+import { ItemIcon } from '@/components/item-icon/item-icon';
 
 import type { TCollectionSlot } from '../../collections.types';
 
@@ -25,10 +26,16 @@ export const SlotTable = ({ slots }: ISlotTableProps) => {
       <TableCell>
         <MutedCell>{slot.slotOrder}</MutedCell>
       </TableCell>
+
       <TableCell>
-        <ItemLink href={`/items/${slot.item.id}`}>{itemDisplayName(slot.item)}</ItemLink>
+        <ItemCell>
+          <ItemIcon file={slot.item.iconFile} />
+          <ItemLink href={`/items/${slot.item.id}`}>{itemDisplayName(slot.item)}</ItemLink>
+        </ItemCell>
       </TableCell>
+
       <TableCell>{ITEM_KIND_LABELS[slot.item.kind]}</TableCell>
+
       <TableCell align="right">{formatChance(slot.dropChancePercent)}</TableCell>
     </TableRow>
   ));
@@ -44,6 +51,7 @@ export const SlotTable = ({ slots }: ISlotTableProps) => {
             <TableCell align="right">Drop chance</TableCell>
           </TableRow>
         </TableHead>
+
         <TableBody>{rows}</TableBody>
       </Table>
     </TableContainer>

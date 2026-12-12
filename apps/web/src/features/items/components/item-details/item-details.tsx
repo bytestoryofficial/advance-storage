@@ -5,6 +5,7 @@ import Skeleton from '@mui/material/Skeleton';
 import Chip from '@mui/material/Chip';
 
 import { ErrorState } from '@/components/error-state/error-state';
+import { ItemIcon } from '@/components/item-icon/item-icon';
 import { DropsTable } from './drops-table';
 import {
   BackLink,
@@ -16,12 +17,29 @@ import {
   Title,
 } from './item-details.styles';
 
-import { ITEM_KIND_LABELS, itemDisplayName } from '../../constants/items.constants';
+import { ITEM_KIND_LABELS, itemDisplayName, RENDER_LABELS } from '../../constants/items.constants';
+
 import { itemQueries } from '../../items.queries';
+
+import { TItemDetails } from '../../items.types';
+
+// ============================================ TYPES ============================================
 
 interface IItemDetailsProps {
   id: string;
 }
+
+// ============================================ HELPER ============================================
+
+/** How the item is drawn, in words: shown in the item's facts. */
+const describeRender = (asset: TItemDetails['asset']): string => {
+  if (asset === null) return 'Not in the current pack';
+
+  const label: string = RENDER_LABELS[asset.kind];
+  return asset.animated ? `${label} · animated` : label;
+};
+
+// ============================================ COMPONENT ============================================
 
 export const ItemDetails = ({ id }: IItemDetailsProps) => {
   const { data: item, error, refetch } = useQuery(itemQueries.detail(id));
@@ -70,6 +88,7 @@ export const ItemDetails = ({ id }: IItemDetailsProps) => {
     <>
       {backLink}
       <Header>
+        <ItemIcon file={item.asset?.iconFile ?? null} size={64} />
         <Title>{itemDisplayName(item)}</Title>
         <Chip label={ITEM_KIND_LABELS[item.kind]} size="small" variant="outlined" />
       </Header>
@@ -79,6 +98,8 @@ export const ItemDetails = ({ id }: IItemDetailsProps) => {
         <dd>{item.nexoId ? <Code>{item.nexoId}</Code> : <MutedText>—</MutedText>}</dd>
         <dt>EI ID</dt>
         <dd>{item.eiId ? <Code>{item.eiId}</Code> : <MutedText>—</MutedText>}</dd>
+        <dt>Render</dt>
+        <dd>{describeRender(item.asset)}</dd>
         <dt>Aliases</dt>
         <dd>{aliases}</dd>
       </Facts>

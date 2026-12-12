@@ -14,3 +14,9 @@ export const ItemLink = styled(Link)({
 export const MutedCell = styled('span')({
   color: tokens.muted,
 });
+
+export const ItemCell = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1.5),
+}));
