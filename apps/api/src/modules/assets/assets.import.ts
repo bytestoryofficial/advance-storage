@@ -1,9 +1,9 @@
 import type { TManifest, TManifestEntry } from '@advance-storage/pack-tools/manifest';
 import { prisma } from '@advance-storage/db';
 
-import { AssetImportError } from '../../lib/errors';
+import { AssetImportError } from '../../lib/errors.js';
 
-import type { IAssetImportResult } from './assets.types';
+import type { IAssetImportResult } from './assets.types.js';
 
 // ============================================ CONSTANTS ============================================
 

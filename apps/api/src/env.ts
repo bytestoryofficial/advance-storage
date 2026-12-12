@@ -15,6 +15,8 @@ const envSchema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(100),
   /** `true` only behind our Nginx, which overwrites `X-Real-IP` with the real client IP. */
   TRUST_PROXY: z.stringbool().default(false),
+  /** Folder with the exported pack files (pack-tools `export`). Relative paths resolve from the API's working directory. */
+  ASSETS_DIR: z.string().min(1).default('../../storage/pack/files'),
 });
 
 export type TEnv = z.infer<typeof envSchema>;

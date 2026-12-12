@@ -21,6 +21,7 @@ import {
 
 import { inventoryRoutes, marketRoutes } from './modules/inventory/inventory.routes.js';
 import { collectionRoutes } from './modules/collections/collections.routes.js';
+import { createAssetRoutes } from './modules/assets/assets.routes.js';
 import { inviteRoutes } from './modules/invites/invites.routes.js';
 import { itemRoutes } from './modules/items/items.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
@@ -28,6 +29,7 @@ import { healthRoutes } from './routes/health.js';
 
 import type { IAppEnv } from './types.js';
 import { env } from './env.js';
+import { resolve } from 'node:path';
 
 // ============================================ TYPES ============================================
 
@@ -35,6 +37,7 @@ export interface ICreateAppOptions {
   rateLimitStore?: IRateLimitStore;
   rateLimitMax?: number;
   loginRateLimitMax?: number;
+  assetsDir?: string;
 }
 
 // ============================================ CONSTANTS ============================================
@@ -95,6 +98,7 @@ export const createApp = (options: ICreateAppOptions = {}) => {
   );
 
   const rateLimitStore: IRateLimitStore = options.rateLimitStore ?? redisRateLimitStore;
+  const assetsDir: string = resolve(options.assetsDir ?? env.ASSETS_DIR);
 
   app.use(
     API_BASE_ALL,
@@ -136,6 +140,7 @@ export const createApp = (options: ICreateAppOptions = {}) => {
     .route(`${API_V1}/collections`, collectionRoutes)
     .route(`${API_V1}/inventory`, inventoryRoutes)
     .route(`${API_V1}/market`, marketRoutes)
+    .route('/assets', createAssetRoutes(assetsDir))
     .route('/health', healthRoutes);
 
   app.notFound(notFound);
