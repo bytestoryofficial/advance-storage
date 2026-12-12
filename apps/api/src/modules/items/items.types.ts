@@ -26,6 +26,12 @@ export interface IItemDetails extends IItemListEntry {
   eiId: string | null;
   aliases: string[];
   drops: IItemDrop[];
+  asset: {
+    kind: ModelKind;
+    iconFile: string | null;
+    modelFile: string | null;
+    animated: boolean;
+  } | null;
 }
 
 export const LIST_SELECT = {

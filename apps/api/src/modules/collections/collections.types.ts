@@ -29,10 +29,18 @@ export const COLLECTIONS_SELECT = {
   kind: true,
 } as const;
 
+interface ICollectionItem {
+  id: string;
+  nexoId: string | null;
+  nameRu: string | null;
+  kind: ItemKind;
+  iconFile: string | null;
+}
+
 export interface ICollectionSlot {
   slotOrder: number;
   dropChancePercent: number | null;
-  item: { id: string; nexoId: string | null; nameRu: string | null; kind: ItemKind };
+  item: ICollectionItem;
 }
 
 export interface ICollectionEdition {

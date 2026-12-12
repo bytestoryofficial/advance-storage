@@ -7,7 +7,10 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   transpilePackages: ['@advance-storage/shared'],
   async rewrites() {
-    return [{ source: '/api/:path*', destination: `${API_ORIGIN}/api/:path*` }];
+    return [
+      { source: '/api/:path*', destination: `${API_ORIGIN}/api/:path*` },
+      { source: '/assets/:path*', destination: `${API_ORIGIN}/assets/:path*` },
+    ];
   },
 };
 

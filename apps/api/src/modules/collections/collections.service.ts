@@ -21,7 +21,7 @@ const CATALOG_TTL_SECONDS: number = 300;
 /** Single source of truth for cache keys; bump `v1` when a collection DTO changes shape. */
 const collectionKeys = {
   list: (kind: CollectionKind | 'all'): string => `catalog:collections:v1:${kind}`,
-  detail: (slug: string): string => `catalog:collection:v2:${slug}`,
+  detail: (slug: string): string => `catalog:collection:v3:${slug}`,
 };
 
 // ============================================ HELPERS ============================================
@@ -85,7 +85,15 @@ const loadCollectionBySlug = async (slug: string): Promise<ICollectionDetails | 
             select: {
               slotOrder: true,
               dropChanceBp: true,
-              item: { select: { id: true, nexoId: true, nameRu: true, kind: true } },
+              item: {
+                select: {
+                  id: true,
+                  nexoId: true,
+                  nameRu: true,
+                  kind: true,
+                  asset: { select: { iconFile: true } },
+                },
+              },
             },
           },
         },
@@ -108,7 +116,13 @@ const loadCollectionBySlug = async (slug: string): Promise<ICollectionDetails | 
       slots: entry.items.map((slot: (typeof entry.items)[number]): ICollectionSlot => ({
         slotOrder: slot.slotOrder,
         dropChancePercent: bpToPercent(slot.dropChanceBp),
-        item: slot.item,
+        item: {
+          id: slot.item.id,
+          nexoId: slot.item.nexoId,
+          nameRu: slot.item.nameRu,
+          kind: slot.item.kind,
+          iconFile: slot.item.asset?.iconFile ?? null,
+        },
       })),
     })),
   };

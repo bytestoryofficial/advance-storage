@@ -20,7 +20,7 @@ const CATALOG_TTL_SECONDS: number = 300;
 
 /** Single source of truth for item cache keys; bump `v1` when the item DTO changes shape. */
 const itemKeys = {
-  detail: (id: string): string => `catalog:item:v1:${id}`,
+  detail: (id: string): string => `catalog:item:v3:${id}`,
 } as const;
 
 // ============================================ HELPERS ============================================
@@ -53,6 +53,7 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
           },
         },
       },
+      asset: { select: { kind: true, iconFile: true, modelFile: true, animated: true } },
     },
   });
 
@@ -70,6 +71,7 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
       slotOrder: entry.slotOrder,
       dropChancePercent: bpToPercent(entry.dropChanceBp),
     })),
+    asset: item.asset,
   };
 };
 

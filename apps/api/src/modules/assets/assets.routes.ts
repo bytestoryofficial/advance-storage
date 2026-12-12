@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { Hono } from 'hono';
+import { Context, Hono } from 'hono';
+
+import { errorBody } from '../../lib/http-error.js';
 
 import type { IAppEnv } from '../../types.js';
 
@@ -24,6 +26,11 @@ const isNotFound = (error: unknown): boolean => {
   return error instanceof Error && 'code' in error && error.code === 'ENOENT';
 };
 
+const assetNotFound = (context: Context) => {
+  const requestId: string = context.get('requestId');
+  return context.json(errorBody('404', 'Asset not found', requestId), 404);
+};
+
 // ============================================ ROUTE FACTORY ============================================
 
 /**
@@ -38,14 +45,14 @@ export const createAssetRoutes = (assetsDir: string) => {
   return new Hono<IAppEnv>().get('/:file', async (context) => {
     const file: string = context.req.param('file');
 
-    if (!ASSET_FILE.test(file)) return context.notFound();
+    if (!ASSET_FILE.test(file)) return assetNotFound(context);
 
     let bytes: Buffer;
 
     try {
       bytes = await readFile(join(assetsDir, file));
     } catch (error: unknown) {
-      if (isNotFound(error)) return context.notFound();
+      if (isNotFound(error)) return assetNotFound(context);
       throw error;
     }
 
