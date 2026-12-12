@@ -23,7 +23,8 @@
     "db:test:up": "docker compose -f infra/docker-compose.dev.yaml up -d --wait postgres-test",
     "db:test:down": "docker compose -f infra/docker-compose.dev.yaml stop postgres-test",
     "test:api": "pnpm --filter @advance-storage/api test",
-    "create-admin": "pnpm --filter @advance-storage/api create-admin"
+    "create-admin": "pnpm --filter @advance-storage/api create-admin",
+    "pack:build": "pnpm --filter @advance-storage/pack-tools export packs/advance-2026-12-03 && pnpm --filter @advance-storage/pack-tools bake && pnpm --filter @advance-storage/api assets:import"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

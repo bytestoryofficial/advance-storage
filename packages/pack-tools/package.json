@@ -9,17 +9,21 @@
   "scripts": {
     "inspect": "bun src/cli/inspect.ts",
     "export": "bun src/cli/export.ts",
+    "bake": "bun src/cli/bake.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },
   "devDependencies": {
+    "@types/bun": "^1.4.5",
     "@types/node": "catalog:",
     "@types/pngjs": "^6.0.5",
+    "playwright": "^1.66.0",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@advance-storage/model-render": "workspace:*",
     "@advance-storage/shared": "workspace:*",
     "fflate": "^0.8.3",
     "pngjs": "^7.0.0",

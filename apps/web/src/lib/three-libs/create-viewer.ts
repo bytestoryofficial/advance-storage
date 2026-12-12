@@ -9,7 +9,6 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
-  type Object3D,
   OrthographicCamera,
   Scene,
   Sphere,
@@ -22,11 +21,18 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildMesh, type IMeshData } from '@advance-storage/shared/model/build-mesh';
 import type { TModelBundle } from '@advance-storage/shared/model/model-bundle';
 
-import { assetUrl } from '@/lib/assets';
+import { createGeometry } from '@advance-storage/model-render/create-geometry';
+import {
+  createMissingTexture,
+  loadPixelTexture,
+} from '@advance-storage/model-render/pixel-textures';
+import { applyDisplay, guiPose } from '@advance-storage/model-render/pose';
+import {
+  createTextureAnimator,
+  type ITextureAnimator,
+} from '@advance-storage/model-render/texture-animator';
 
-import { createTextureAnimator, type ITextureAnimator } from './texture-animator';
-import { createMissingTexture, loadPixelTexture } from './pixel-textures';
-import { createGeometry } from './create-geometry';
+import { assetUrl } from '@/lib/assets';
 
 // ============================================ TYPES ============================================
 
@@ -39,33 +45,6 @@ export interface IViewer {
   /** Stops rendering and frees everything the viewer created, GPU memory included. */
   dispose: () => void;
 }
-
-type TDisplayTransform = TModelBundle['display'][string];
-
-// ============================================ POSE ============================================
-
-/** Vanilla's inventory pose for 3D models, used when a model defines no `gui` transform. */
-const DEFAULT_GUI: TDisplayTransform = {
-  rotation: [30, 225, 0],
-  translation: [0, 0, 0],
-  scale: [0.625, 0.625, 0.625],
-};
-
-const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
-
-/**
- * Applies a display transform: translation in 1/16 blocks, rotation in degrees, scale.
- * Rotation order X -> Y -> Z is assumed to match the game; if poses look wrong, check it first.
- */
-const applyDisplay = (object: Object3D, display: TDisplayTransform): void => {
-  const [tx, ty, tz] = display.translation ?? [0, 0, 0];
-  const [rx, ry, rz] = display.rotation ?? [0, 0, 0];
-  const [sx, sy, sz] = display.scale ?? [1, 1, 1];
-
-  object.position.set(tx / 16, ty / 16, tz / 16);
-  object.rotation.set(toRadians(rx), toRadians(ry), toRadians(rz), 'XYZ');
-  object.scale.set(sx, sy, sz);
-};
 
 // ============================================ CAMERA ============================================
 
@@ -132,7 +111,7 @@ export const createViewer = (
   // The pose lives on a parent group, so the mesh itself stays untouched
   const pose = new Group();
   pose.add(new Mesh(geometry, materials));
-  applyDisplay(pose, bundle.display['gui'] ?? DEFAULT_GUI);
+  applyDisplay(pose, guiPose(bundle));
   scene.add(pose);
 
   // Measured after posing: a translated pose moves the model away from the origin
