@@ -1,7 +1,13 @@
 import { InventorySource } from '@advance-storage/db';
+import {
+  addInventoryItemsBodySchema,
+  MAX_NOTE_LENGTH,
+  priceSchema,
+} from '@advance-storage/shared/schemas/inventory';
 import { z } from 'zod';
 
-const priceSchema = z.number().int().min(0).max(2_147_483_647);
+// Shared with the web form: one set of rules for both sides
+export { addInventoryItemsBodySchema };
 
 export const listInventoryQuerySchema = z.object({
   cursor: z.uuid().optional(),
@@ -10,22 +16,12 @@ export const listInventoryQuerySchema = z.object({
 
 export const inventoryIdParamsSchema = z.object({ id: z.uuid() });
 
-export const addInventoryItemsBodySchema = z.object({
-  itemId: z.uuid(),
-  editionId: z.uuid().optional(),
-  source: z.enum(InventorySource).default('other'),
-  boughtSapphires: priceSchema.optional(),
-  boughtMatix: priceSchema.optional(),
-  note: z.string().trim().max(200).optional(),
-  quantity: z.number().int().min(1).max(64).default(1),
-});
-
 export const updateInventoryItemBodySchema = z
   .object({
     source: z.enum(InventorySource).optional(),
     boughtSapphires: priceSchema.nullable().optional(),
     boughtMatix: priceSchema.nullable().optional(),
-    note: z.string().trim().max(200).nullable().optional(),
+    note: z.string().trim().max(MAX_NOTE_LENGTH).nullable().optional(),
     forSale: z.boolean().optional(),
     askSapphires: priceSchema.nullable().optional(),
     askMatix: priceSchema.nullable().optional(),

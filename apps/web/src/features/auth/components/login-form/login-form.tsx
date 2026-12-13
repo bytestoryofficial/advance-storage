@@ -14,7 +14,7 @@ import { Form, Hint } from '../auth-form.styles';
 import { useLogin } from '../../use-auth-mutations';
 
 import { safeRedirectPath } from '@/lib/safe-redirect';
-import { errorMessage } from '../../lib/error-message';
+import { errorMessage } from '@/lib/error-message';
 
 // ============================================ СONSTANTS ============================================
 

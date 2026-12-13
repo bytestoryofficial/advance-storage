@@ -100,6 +100,25 @@ describe('inventory', () => {
     expect(page.items[0]?.item.nexoId).toBe('sword');
   });
 
+  it('lists newest first and pages backwards without overlap', async () => {
+    const [first] = await add(maks, { itemId: fixture.swordId });
+    const [second] = await add(maks, { itemId: fixture.axeId });
+    const [third] = await add(maks, { itemId: fixture.swordId });
+
+    const firstPage = (await (
+      await send('GET', '/inventory?limit=2', maks)
+    ).json()) as IPage<IInventoryItem>;
+    const nextPath: string = `/inventory?limit=2&cursor=${firstPage.nextCursor ?? ''}`;
+    const lastPage = (await (await send('GET', nextPath, maks)).json()) as IPage<IInventoryItem>;
+
+    expect(firstPage.items.map((entry: IInventoryItem) => entry.id)).toEqual([
+      third?.id,
+      second?.id,
+    ]);
+    expect(lastPage.items.map((entry: IInventoryItem) => entry.id)).toEqual([first?.id]);
+    expect(lastPage.nextCursor).toBeNull();
+  });
+
   it("answers 404 when editing or deleting someone else's item (IDOR)", async () => {
     const [vasyasItem] = await add(vasya, { itemId: fixture.axeId });
     const id: string = vasyasItem?.id ?? '';

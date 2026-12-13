@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { ReactNode, useEffect } from 'react';
 
-import { errorMessage } from '../../lib/error-message';
+import { errorMessage } from '@/lib/error-message';
 import { applyFieldErrors } from '@/lib/form-errors';
 import { REGISTER_ROUTE } from '@/lib/routes';
 import { ApiError } from '@/lib/api';

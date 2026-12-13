@@ -1,12 +1,9 @@
-import Typography from '@mui/material/Typography';
+import { InventoryHeader, InventoryTable } from '@/features/inventory';
 
-import { InventoryTable } from '@/features/inventory';
-
+/** A server component: only the header and the table need client-side state. */
 const InventoryPage = () => (
   <>
-    <Typography variant="h1" gutterBottom>
-      My inventory
-    </Typography>
+    <InventoryHeader />
     <InventoryTable />
   </>
 );

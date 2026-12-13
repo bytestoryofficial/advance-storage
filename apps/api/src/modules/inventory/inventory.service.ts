@@ -30,14 +30,17 @@ const isForeignKeyViolation = (error: unknown): boolean =>
 
 // ============================================ QUERIES ============================================
 
-/** The owner's items, oldest first (UUIDv7 order). */
+/**
+ * The owner's items, newest first. UUIDv7 IDs grow with time,
+ * so `desc` + `lt` pages backwards in time.
+ */
 export const listInventory = async (
   ownerId: string,
   query: IListInventoryQuery,
 ): Promise<IPage<IInventoryItem>> => {
   const rows: IInventoryItem[] = await prisma.inventoryItem.findMany({
-    where: { ownerId, id: query.cursor ? { gt: query.cursor } : undefined },
-    orderBy: { id: 'asc' },
+    where: { ownerId, id: query.cursor ? { lt: query.cursor } : undefined },
+    orderBy: { id: 'desc' },
     take: query.limit + 1,
     select: INVENTORY_SELECT,
   });
@@ -45,11 +48,11 @@ export const listInventory = async (
   return toPage(rows, query.limit);
 };
 
-/** Every listed item in the clan. Served by the partial index `WHERE for_sale`. */
+/** Every listed item in the clan, newest first. Served by the partial index `WHERE for_sale`. */
 export const listMarket = async (query: IListInventoryQuery): Promise<IPage<IMarketListing>> => {
   const rows: IMarketListing[] = await prisma.inventoryItem.findMany({
-    where: { forSale: true, id: query.cursor ? { gt: query.cursor } : undefined },
-    orderBy: { id: 'asc' },
+    where: { forSale: true, id: query.cursor ? { lt: query.cursor } : undefined },
+    orderBy: { id: 'desc' },
     take: query.limit + 1,
     select: MARKET_SELECT,
   });
