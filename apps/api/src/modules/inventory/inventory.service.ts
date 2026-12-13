@@ -39,7 +39,19 @@ export const listInventory = async (
   query: IListInventoryQuery,
 ): Promise<IPage<IInventoryItem>> => {
   const rows: IInventoryItem[] = await prisma.inventoryItem.findMany({
-    where: { ownerId, id: query.cursor ? { lt: query.cursor } : undefined },
+    where: {
+      ownerId,
+      id: query.cursor ? { lt: query.cursor } : undefined,
+      forSale: query.forSale,
+      item: query.q
+        ? {
+            OR: [
+              { nameRu: { contains: query.q, mode: 'insensitive' } },
+              { nexoId: { contains: query.q, mode: 'insensitive' } },
+            ],
+          }
+        : undefined,
+    },
     orderBy: { id: 'desc' },
     take: query.limit + 1,
     select: INVENTORY_SELECT,
@@ -130,11 +142,8 @@ export const updateInventoryItem = async (
 
   const [item] = await prisma.inventoryItem.updateManyAndReturn({
     where: { id, ownerId },
-    data: {
-      forSale: patch.forSale,
-      askSapphires: patch.askSapphires,
-      askMatix: patch.askMatix,
-    },
+    // Every field of the patch; Prisma skips the `undefined` ones
+    data: patch,
     select: INVENTORY_SELECT,
   });
 

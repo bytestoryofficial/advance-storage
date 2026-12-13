@@ -119,6 +119,57 @@ describe('inventory', () => {
     expect(lastPage.nextCursor).toBeNull();
   });
 
+  it('filters by item name or Nexo ID, case-insensitively', async () => {
+    await add(maks, { itemId: fixture.swordId });
+    await add(maks, { itemId: fixture.axeId });
+
+    const byName = (await (
+      await send('GET', `/inventory?q=${encodeURIComponent('МЕЧ')}`, maks)
+    ).json()) as IPage<IInventoryItem>;
+    const byNexoId = (await (
+      await send('GET', '/inventory?q=AXE', maks)
+    ).json()) as IPage<IInventoryItem>;
+
+    expect(byName.items.map((entry: IInventoryItem) => entry.item.nexoId)).toEqual(['sword']);
+    expect(byNexoId.items.map((entry: IInventoryItem) => entry.item.nexoId)).toEqual(['axe']);
+  });
+
+  it('filters by sale status', async () => {
+    const [listed] = await add(maks, { itemId: fixture.swordId, quantity: 2 });
+    await send('PATCH', `/inventory/${listed?.id ?? ''}`, maks, { forSale: true, askMatix: 5 });
+
+    const forSale = (await (
+      await send('GET', '/inventory?forSale=true', maks)
+    ).json()) as IPage<IInventoryItem>;
+    const kept = (await (
+      await send('GET', '/inventory?forSale=false', maks)
+    ).json()) as IPage<IInventoryItem>;
+
+    expect(forSale.items.map((entry: IInventoryItem) => entry.id)).toEqual([listed?.id]);
+    expect(kept.items).toHaveLength(1);
+    expect(kept.items[0]?.forSale).toBe(false);
+  });
+
+  it('saves every edited field, not only the sale fields', async () => {
+    const [entry] = await add(maks, { itemId: fixture.swordId, boughtSapphires: 100 });
+
+    const res: Response = await send('PATCH', `/inventory/${entry?.id ?? ''}`, maks, {
+      source: 'trade',
+      boughtSapphires: null,
+      boughtMatix: 7,
+      note: 'from Vasya',
+    });
+    const { item } = (await res.json()) as { item: IInventoryItem };
+
+    expect(res.status).toBe(200);
+    expect(item).toMatchObject({
+      source: 'trade',
+      boughtSapphires: null,
+      boughtMatix: 7,
+      note: 'from Vasya',
+    });
+  });
+
   it("answers 404 when editing or deleting someone else's item (IDOR)", async () => {
     const [vasyasItem] = await add(vasya, { itemId: fixture.axeId });
     const id: string = vasyasItem?.id ?? '';

@@ -39,3 +39,24 @@ export type TAddInventoryItemsInput = z.input<typeof addInventoryItemsBodySchema
 
 /** What the API works with after validation: defaults filled in. */
 export type TAddInventoryItemsBody = z.output<typeof addInventoryItemsBodySchema>;
+
+/**
+ * Every field a member can change on their own item, in its stored form
+ * (`null` = no value). Forms pick from it; the update body is its partial.
+ */
+export const inventoryItemFieldsSchema = z.object({
+  source: inventorySourceSchema,
+  boughtSapphires: priceSchema.nullable(),
+  boughtMatix: priceSchema.nullable(),
+  note: z.string().trim().max(MAX_NOTE_LENGTH).nullable(),
+  forSale: z.boolean(),
+  askSapphires: priceSchema.nullable(),
+  askMatix: priceSchema.nullable(),
+});
+
+/** Editing an item: any subset of its fields, but at least one. */
+export const updateInventoryItemBodySchema = inventoryItemFieldsSchema
+  .partial()
+  .refine((body): boolean => Object.keys(body).length > 0, 'Nothing to update');
+
+export type TUpdateInventoryItemInput = z.input<typeof updateInventoryItemBodySchema>;

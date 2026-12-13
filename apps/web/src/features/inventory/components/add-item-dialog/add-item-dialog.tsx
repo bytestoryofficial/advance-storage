@@ -18,8 +18,7 @@ import { ApiError } from '@/lib/api';
 import { errorMessage } from '@/lib/error-message';
 import { applyFieldErrors } from '@/lib/form-errors';
 
-import { SOURCE_LABELS } from '../../constants/inventory.constants';
-import type { TInventorySource } from '../../inventory.types';
+import { SOURCE_OPTIONS } from '../../constants/inventory.constants';
 import {
   ADD_ITEM_API_FIELDS,
   ADD_ITEM_DEFAULTS,
@@ -27,22 +26,10 @@ import {
   type TAddItemFormInput,
   type TAddItemFormValues,
 } from '../../schemas/add-item-form.schema';
-import { useAddInventoryItems } from '../../use-add-inventory-items';
+import { toOptionalNumber, toOptionalText } from '../../lib/form-values';
+import { useAddInventoryItems } from '../../use-inventory-mutations';
 
-import { Fields, PriceRow } from './add-item-dialog.styles';
-
-// ============================================ HELPERS ============================================
-
-/** Text input -> number. An empty field means "no price" (`undefined`), never 0. */
-const toOptionalNumber = (value: unknown): number | undefined =>
-  value === '' || value === null || value === undefined ? undefined : Number(value);
-
-/** An empty note is no note. */
-const toOptionalText = (value: unknown): string | undefined =>
-  typeof value === 'string' && value.trim() !== '' ? value : undefined;
-
-// `Object.entries` types keys as `string`; this object is ours, so its keys are known
-const SOURCES = Object.entries(SOURCE_LABELS) as [TInventorySource, string][];
+import { Fields, PriceRow } from '../inventory-form.styles';
 
 // ============================================ TYPES ============================================
 
@@ -139,7 +126,7 @@ export const AddItemDialog = ({ open, onClose, onAdded }: IAddItemDialogProps) =
               control={control}
               render={({ field }) => (
                 <TextField {...field} select label="Source">
-                  {SOURCES.map(([value, label]) => (
+                  {SOURCE_OPTIONS.map(([value, label]) => (
                     <MenuItem key={value} value={value}>
                       {label}
                     </MenuItem>

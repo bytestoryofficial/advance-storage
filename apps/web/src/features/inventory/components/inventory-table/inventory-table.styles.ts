@@ -26,3 +26,13 @@ export const Footer = styled('div')(({ theme }) => ({
   justifyContent: 'center',
   marginTop: theme.spacing(2),
 }));
+
+/** Readable by screen readers, invisible on screen: a label for the actions column. */
+export const VisuallyHidden = styled('span')({
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+});

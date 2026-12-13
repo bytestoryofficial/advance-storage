@@ -2,20 +2,32 @@ import { infiniteQueryOptions } from '@tanstack/react-query';
 
 import { apiRouter, request } from '@/lib/api';
 
-import type { TInventoryPage } from './inventory.types';
+import type { IInventoryFilters, TInventoryPage } from './inventory.types';
+
+// ============================================ HELPERS ============================================
+
+/** Filters -> API query parameters. Only what's set is sent; query values are strings. */
+const toQuery = (filters: IInventoryFilters, cursor: string | null) => ({
+  ...(cursor ? { cursor } : {}),
+  ...(filters.q ? { q: filters.q } : {}),
+  ...(filters.status === 'all' ? {} : { forSale: String(filters.status === 'for_sale') }),
+});
+
+// ============================================ QUERIES ============================================
 
 export const inventoryQueries = {
   all: ['inventory'] as const,
 
-  list: () =>
+  /**
+   * The member's own items, newest first, page by page. Each filter combination is its own
+   * cache entry, and `invalidateQueries({ queryKey: inventoryQueries.all })` refreshes them all.
+   */
+  list: (filters: IInventoryFilters) =>
     infiniteQueryOptions({
-      queryKey: [...inventoryQueries.all, 'list'] as const,
+      queryKey: [...inventoryQueries.all, 'list', filters] as const,
       queryFn: ({ pageParam, signal }) =>
         request(() =>
-          apiRouter.inventory.$get(
-            { query: pageParam ? { cursor: pageParam } : {} },
-            { init: { signal } },
-          ),
+          apiRouter.inventory.$get({ query: toQuery(filters, pageParam) }, { init: { signal } }),
         ),
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage: TInventoryPage) => lastPage.nextCursor,
