@@ -1,0 +1,61 @@
+import type { IColorTokens } from './theme.types';
+
+export const darkTokens: IColorTokens = {
+  bg: '#0F1013',
+  panel: '#17181C',
+  card: '#1F2026',
+  hover: '#272830',
+  line: '#2E3038',
+  fieldLine: '#6E6F7B',
+  text: '#ECECF1',
+  muted: '#9B9CA8',
+  subtle: '#6E6F7B',
+  accent: '#F2B63C',
+  accentText: '#F2B63C',
+  onAccent: '#0B0C0E',
+  danger: '#F0524F',
+  sapphire: '#5B8DEF',
+  matix: '#FF9F43',
+  rarity: {
+    common: '#9B9CA8',
+    rare: '#38BDF8',
+    epic: '#A78BFA',
+    legendary: '#F59E0B',
+    mythic: '#F0524F',
+  },
+};
+
+export const lightTokens: IColorTokens = {
+  bg: '#F4F5F7',
+  panel: '#FFFFFF',
+  card: '#FFFFFF',
+  hover: '#E4E6EA',
+  line: '#CDD0D6',
+  fieldLine: '#82848F',
+  text: '#16171B',
+  muted: '#5B5D68',
+  subtle: '#82848F',
+  accent: '#F2B63C',
+  accentText: '#A16207',
+  onAccent: '#0B0C0E',
+  danger: '#C62828',
+  sapphire: '#2557C9',
+  matix: '#C2410C',
+  rarity: {
+    common: '#5B5D68',
+    rare: '#0369A1',
+    epic: '#7C3AED',
+    legendary: '#B45309',
+    mythic: '#C62828',
+  },
+};
+
+export interface ISurfaceTokens {
+  panel: string;
+  hover: string;
+}
+
+export interface ICurrencyTokens {
+  sapphire: string;
+  matix: string;
+}

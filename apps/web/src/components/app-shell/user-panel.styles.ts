@@ -1,14 +1,12 @@
 import { styled } from '@mui/material/styles';
 
-import { tokens } from '@/theme/theme';
-
 export const PanelRoot = styled('div')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: theme.spacing(1),
   marginTop: 'auto',
   paddingTop: theme.spacing(2),
-  borderTop: `1px solid ${tokens.line}`,
+  borderTop: `1px solid ${theme.vars.palette.divider}`,
 }));
 
 export const UserName = styled('span')({

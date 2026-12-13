@@ -1,18 +1,16 @@
 import { styled } from '@mui/material/styles';
 
-import { tokens } from '@/theme/theme';
-
 export const Form = styled('form')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   gap: theme.spacing(2),
 }));
 
-export const Hint = styled('p')({
+export const Hint = styled('p')(({ theme }) => ({
   margin: 0,
-  color: tokens.muted,
+  color: theme.vars.palette.text.secondary,
   fontSize: 13,
   textAlign: 'center',
 
-  '& a': { color: tokens.accent },
-});
+  '& a': { color: theme.vars.palette.accentText },
+}));

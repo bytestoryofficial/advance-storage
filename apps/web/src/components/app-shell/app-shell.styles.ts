@@ -2,8 +2,6 @@ import { styled } from '@mui/material/styles';
 
 import { MOBILE_QUERY, SIDEBAR_WIDTH } from './app-shell.constants';
 
-import { tokens } from '@/theme/theme';
-
 export const ShellRoot = styled('div')({
   display: 'grid',
   gridTemplateColumns: `${SIDEBAR_WIDTH}px 1fr`,
@@ -18,14 +16,14 @@ export const ShellRoot = styled('div')({
 export const Sidebar = styled('aside')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  backgroundColor: tokens.panel,
-  borderRight: `1px solid ${tokens.line}`,
+  backgroundColor: theme.vars.palette.surface.panel,
+  borderRight: `1px solid ${theme.vars.palette.divider}`,
   padding: theme.spacing(2),
   overflow: 'auto',
 
   [MOBILE_QUERY]: {
     borderRight: 0,
-    borderBottom: `1px solid ${tokens.line}`,
+    borderBottom: `1px solid ${theme.vars.palette.divider}`,
   },
 }));
 
@@ -36,7 +34,7 @@ export const Brand = styled('p')(({ theme }) => ({
 
 export const TagLine = styled('p')(({ theme }) => ({
   margin: theme.spacing(0, 0, 2),
-  color: tokens.muted,
+  color: theme.vars.palette.text.secondary,
   fontSize: 12,
 }));
 

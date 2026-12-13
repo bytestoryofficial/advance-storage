@@ -2,16 +2,14 @@ import { styled } from '@mui/material/styles';
 import { Skeleton } from '@mui/material';
 import Link from 'next/link';
 
-import { tokens } from '@/theme/theme';
-
 export const BackLink = styled(Link)(({ theme }) => ({
   display: 'inline-block',
   marginBottom: theme.spacing(2),
-  color: tokens.muted,
+  color: theme.vars.palette.text.secondary,
   fontSize: 13,
   textDecoration: 'none',
 
-  '&:hover': { color: tokens.accent },
+  '&:hover': { color: theme.vars.palette.accentText },
 }));
 
 export const Header = styled('header')(({ theme }) => ({
@@ -34,7 +32,7 @@ export const Facts = styled('dl')(({ theme }) => ({
   gap: theme.spacing(1, 3),
   margin: theme.spacing(0, 0, 4),
 
-  '& dt': { color: tokens.muted },
+  '& dt': { color: theme.vars.palette.text.secondary },
   '& dd': { margin: 0, display: 'flex', flexWrap: 'wrap', gap: theme.spacing(0.5) },
 }));
 
@@ -48,18 +46,18 @@ export const SectionTitle = styled('h2')(({ theme }) => ({
   margin: theme.spacing(0, 0, 1.5),
 }));
 
-export const MutedText = styled('p')({
+export const MutedText = styled('p')(({ theme }) => ({
   margin: 0,
-  color: tokens.muted,
-});
+  color: theme.vars.palette.text.secondary,
+}));
 
-export const TableLink = styled(Link)({
-  color: tokens.text,
+export const TableLink = styled(Link)(({ theme }) => ({
+  color: theme.vars.palette.text.primary,
   textDecoration: 'none',
   fontWeight: 600,
 
-  '&:hover': { color: tokens.accent },
-});
+  '&:hover': { color: theme.vars.palette.accentText },
+}));
 
 export const ViewerPlaceholder = styled(Skeleton)(({ theme }) => ({
   width: '100%',

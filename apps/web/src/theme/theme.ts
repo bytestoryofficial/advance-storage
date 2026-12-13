@@ -1,42 +1,59 @@
 'use client';
 
-import { createTheme } from '@mui/material';
+import { PaletteOptions } from '@mui/material/styles';
+import { createTheme } from '@mui/material/styles';
 
-// ============================================ TOKENS ============================================
+import { darkTokens, lightTokens } from './theme.modes';
+import { IColorTokens } from './theme.types';
 
-/** The 3D viewer prototype's palette: dark neutral surfaces with a gold accent. */
-export const tokens = {
-  bg: '#16161c',
-  panel: '#22222b',
-  panelHover: '#2c2c36',
-  line: '#34343f',
-  text: '#ecebf2',
-  muted: '#9a99a8',
-  accent: '#ffd36e',
-  accentSoft: '#2c2a22',
-} as const;
+// ============================================ PALETTE ============================================
+
+/** Maps our tokens onto MUI's slots, so MUI components pick them up without extra styling. */
+const toPalette = (tokens: IColorTokens): PaletteOptions => ({
+  primary: { main: tokens.accent, contrastText: tokens.onAccent },
+  error: { main: tokens.danger },
+  background: { default: tokens.bg, paper: tokens.card },
+  text: { primary: tokens.text, secondary: tokens.muted, disabled: tokens.subtle },
+  divider: tokens.line,
+  action: { hover: tokens.hover },
+  surface: { panel: tokens.panel, hover: tokens.hover },
+  fieldLine: tokens.fieldLine,
+  accentText: tokens.accentText,
+  currency: { sapphire: tokens.sapphire, matix: tokens.matix },
+  rarity: tokens.rarity,
+});
 
 // ============================================ THEME ============================================
 
 export const theme = createTheme({
-  cssVariables: true,
-  palette: {
-    mode: 'dark',
-    primary: { main: tokens.accent, contrastText: tokens.bg },
-    background: { default: tokens.bg, paper: tokens.panel },
-    text: { primary: tokens.text, secondary: tokens.muted },
-    divider: tokens.line,
+  cssVariables: { colorSchemeSelector: 'data' },
+  colorSchemes: {
+    light: { palette: toPalette(lightTokens) },
+    dark: { palette: toPalette(darkTokens) },
   },
-  shape: { borderRadius: 8 },
+  shape: { borderRadius: 10 },
   typography: {
-    fontFamily: 'var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    fontFamily: 'var(--font-dm-sans), var(--font-onest), system-ui, sans-serif',
     fontSize: 14,
-    h1: { fontSize: '1.5rem', fontWeight: 600 },
-    h2: { fontSize: '1.125rem', fontWeight: 600 },
+    h1: {
+      fontSize: 'clamp(2.5rem, 4.4vw, 3.75rem)',
+      fontWeight: 700,
+      letterSpacing: '-0.04em',
+      lineHeight: 1,
+    },
+    h2: { fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.05 },
+    h3: { fontSize: '1.125rem', fontWeight: 600, letterSpacing: '-0.01em' },
+    overline: { fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.16em', lineHeight: 1.4 },
+    button: { textTransform: 'none', fontWeight: 600, letterSpacing: '-0.01em' },
   },
   components: {
     MuiPaper: {
-      styleOverrides: { root: { backgroundImage: 'none', border: `1px solid ${tokens.line}` } },
+      styleOverrides: {
+        root: ({ theme }) => ({
+          backgroundImage: 'none',
+          border: `1px solid ${theme.vars.palette.divider}`,
+        }),
+      },
     },
     MuiButton: {
       defaultProps: { disableElevation: true },
@@ -44,15 +61,17 @@ export const theme = createTheme({
     },
     MuiListItemButton: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           position: 'relative',
-          border: `1px solid ${tokens.line}`,
+          border: `1px solid ${theme.vars.palette.divider}`,
           borderRadius: 8,
           marginBottom: 8,
           '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: 'transparent' },
-        },
+        }),
       },
     },
-    MuiDivider: { styleOverrides: { root: { borderColor: tokens.line } } },
+    MuiCssBaseline: {
+      styleOverrides: { body: { fontVariantNumeric: 'tabular-nums' } },
+    },
   },
 });

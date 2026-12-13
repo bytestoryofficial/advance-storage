@@ -1,19 +1,17 @@
 import { styled } from '@mui/material/styles';
 import Link from 'next/link';
 
-import { tokens } from '@/theme/theme';
-
-export const ItemLink = styled(Link)({
-  color: tokens.text,
+export const ItemLink = styled(Link)(({ theme }) => ({
+  color: theme.vars.palette.text.primary,
   textDecoration: 'none',
   fontWeight: 600,
 
-  '&:hover': { color: tokens.accent },
-});
+  '&:hover': { color: theme.vars.palette.accentText },
+}));
 
-export const MutedCell = styled('span')({
-  color: tokens.muted,
-});
+export const MutedCell = styled('span')(({ theme }) => ({
+  color: theme.vars.palette.text.secondary,
+}));
 
 export const ItemCell = styled('div')(({ theme }) => ({
   display: 'flex',

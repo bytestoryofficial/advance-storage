@@ -2,16 +2,14 @@ import Chip from '@mui/material/Chip';
 import { styled } from '@mui/material/styles';
 import Link from 'next/link';
 
-import { tokens } from '@/theme/theme';
-
 export const BackLink = styled(Link)(({ theme }) => ({
   display: 'inline-block',
   marginBottom: theme.spacing(2),
-  color: tokens.muted,
+  color: theme.vars.palette.text.secondary,
   fontSize: 13,
   textDecoration: 'none',
 
-  '&:hover': { color: tokens.accent },
+  '&:hover': { color: theme.vars.palette.accentText },
 }));
 
 export const Header = styled('header')(({ theme }) => ({
@@ -31,11 +29,11 @@ export const KindChip = styled(Chip)({});
 
 export const Subtitle = styled('p')(({ theme }) => ({
   margin: theme.spacing(0, 0, 3),
-  color: tokens.muted,
+  color: theme.vars.palette.text.secondary,
   fontSize: 13,
 }));
 
 export const EditionTabsWrap = styled('div')(({ theme }) => ({
   marginBottom: theme.spacing(2),
-  borderBottom: `1px solid ${tokens.line}`,
+  borderBottom: `1px solid ${theme.vars.palette.divider}`,
 }));

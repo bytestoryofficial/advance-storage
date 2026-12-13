@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { LOGIN_ROUTE, REGISTER_ROUTE } from './routes';
+import { LOGIN_ROUTE, REGISTER_ROUTE } from '@/lib/routes';
 
 // ============================================ CONSTANTS ============================================
 

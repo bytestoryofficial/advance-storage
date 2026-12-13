@@ -1,14 +1,12 @@
 import { styled } from '@mui/material/styles';
 import Paper from '@mui/material/Paper';
 
-import { tokens } from '@/theme/theme';
-
 export const AuthRoot = styled('div')(({ theme }) => ({
   display: 'grid',
   placeItems: 'center',
   minHeight: '100vh',
   padding: theme.spacing(2),
-  backgroundColor: tokens.bg,
+  backgroundColor: theme.vars.palette.background.default,
 }));
 
 export const AuthCard = styled(Paper)(({ theme }) => ({
@@ -24,5 +22,5 @@ export const AuthTitle = styled('h1')(({ theme }) => ({
 
 export const AuthSubtitle = styled('p')(({ theme }) => ({
   margin: theme.spacing(0, 0, 3),
-  color: tokens.muted,
+  color: theme.vars.palette.text.secondary,
 }));
