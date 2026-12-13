@@ -8,7 +8,7 @@ import { ItemKind } from '@advance-storage/db';
  * cursor: Id of the last item of the previous page (keyset pagination).
  */
 export const listItemsQuerySchema = z.object({
-  q: z.string().trim().min(1).max(100).optional(),
+  q: z.string().trim().min(2).max(64).optional(),
   kind: z.enum(ItemKind).optional(),
   collection: z.string().trim().min(1).max(100).optional(),
   cursor: z.uuid().optional(),

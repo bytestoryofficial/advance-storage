@@ -17,7 +17,7 @@ export const NAV_LINKS: readonly INavLink[] = [
     matches: ['/collections', '/items'],
   },
   { href: '/inventory', label: 'My Inventory', hint: 'Items and purchase prices' },
-  { href: '/market', label: 'Clan Market', hint: 'What clanmates are selling' },
+  // { href: '/market', label: 'Clan Market', hint: 'What clanmates are selling' },
 ];
 
 export const MOBILE_QUERY: string = '@media (max-width: 700px)';

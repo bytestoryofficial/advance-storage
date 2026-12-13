@@ -10,3 +10,31 @@ export const pluralize = (
   singular: string,
   plural: string = `${singular}s`,
 ): string => `${count} ${count === 1 ? singular : plural}`;
+
+// ============================= FORMAT: PRICE ================================/
+
+const amountFormat: Intl.NumberFormat = new Intl.NumberFormat('en');
+
+/** A price in two currencies; either part may be missing. */
+export interface IPrice {
+  sapphires: number | null;
+  matix: number | null;
+}
+
+/** `{ 120, 3 }` -> `120 sapphires + 3 matix`; nothing -> an em dash. */
+export const formatPrice = ({ sapphires, matix }: IPrice): string => {
+  const parts: string[] = [];
+
+  if (sapphires !== null)
+    parts.push(`${amountFormat.format(sapphires)} ${sapphires === 1 ? 'sapphire' : 'sapphires'}`);
+  if (matix !== null) parts.push(`${amountFormat.format(matix)} matix`);
+
+  return parts.length > 0 ? parts.join(' + ') : '—';
+};
+
+// ============================= FORMAT: DATES ================================/
+
+const dateFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
+
+/** An ISO date string from the API -> `Dec 12, 2026`. */
+export const formatDate = (iso: string): string => dateFormat.format(new Date(iso));

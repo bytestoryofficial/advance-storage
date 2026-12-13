@@ -3,13 +3,17 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '@advance-storage/db';
 
 import { seedCatalog, type ICatalogFixture } from '../../../test/fixtures.js';
+import { createMemoryRateLimitStore } from '../../lib/rate-limit.js';
 import type { IErrorBody } from '../../lib/http-error.js';
 import { resetDb } from '../../../test/reset-db.js';
 import { getJson } from '../../../test/http.js';
+import { createApp } from '../../create-app.js';
 
 import type { IItemDetails, IItemListEntry, IItemsPage } from './items.types.js';
 
 const BASE: string = '/api/v1/items';
+
+const app = createApp({ rateLimitStore: createMemoryRateLimitStore() });
 
 let fixture: ICatalogFixture;
 
@@ -76,6 +80,38 @@ describe('GET /items', () => {
     expect(status).toBe(400);
     expect(body.error.code).toBe('VALIDATION_ERROR');
     expect(body.error.details?.[0]?.path).toBe('cursor');
+  });
+
+  it('finds items by part of the name, case-insensitively', async () => {
+    await prisma.item.create({
+      data: { nexoId: 'snow_sword', nameRu: 'Меч снежного стража', kind: 'weapon' },
+    });
+    await prisma.item.create({
+      data: { nexoId: 'santa_jacket', nameRu: 'Куртка Санты', kind: 'armor' },
+    });
+
+    const response = await app.request(`${BASE}?q=${encodeURIComponent('СНЕЖ')}`);
+    const body = (await response.json()) as { items: { nameRu: string | null }[] };
+
+    expect(response.status).toBe(200);
+    expect(body.items.map((item) => item.nameRu)).toEqual(['Меч снежного стража']);
+  });
+
+  it('finds items by Nexo ID', async () => {
+    await prisma.item.create({
+      data: { nexoId: 'snow_sword', nameRu: 'Меч снежного стража', kind: 'weapon' },
+    });
+
+    const response = await app.request(`${BASE}?q=SNOW_SW`);
+    const body = (await response.json()) as { items: { nexoId: string | null }[] };
+
+    expect(body.items.map((item) => item.nexoId)).toEqual(['snow_sword']);
+  });
+
+  it('rejects a search shorter than two characters', async () => {
+    const response = await app.request(`${BASE}?q=a`);
+
+    expect(response.status).toBe(400);
   });
 });
 

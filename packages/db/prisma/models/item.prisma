@@ -40,6 +40,8 @@ model Item {
   inventoryItems InventoryItem[]
   asset          ItemAsset?      @relation(fields: [assetKey], references: [key], onDelete: SetNull, onUpdate: Cascade)
 
+  @@index([nameRu(ops: raw("gin_trgm_ops"))], type: Gin, map: "item_name_ru_trgm_idx")
+  @@index([nexoId(ops: raw("gin_trgm_ops"))], type: Gin, map: "item_nexo_id_trgm_idx")
   @@map("item")
 }
 

@@ -33,7 +33,7 @@ export const inventoryRoutes = new Hono<IAppEnv>()
     const query = context.req.valid('query');
     const list = await listInventory(userId, query);
 
-    return context.json(list);
+    return context.json(list, 200);
   })
   .post('/', requireUser, validate('json', addInventoryItemsBodySchema), async (context) => {
     const userId: string = context.get('user').id;

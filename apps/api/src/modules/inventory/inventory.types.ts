@@ -12,7 +12,15 @@ export const INVENTORY_SELECT = {
   askMatix: true,
   note: true,
   acquiredAt: true,
-  item: { select: { id: true, nexoId: true, nameRu: true, kind: true } },
+  item: {
+    select: {
+      id: true,
+      nexoId: true,
+      nameRu: true,
+      kind: true,
+      asset: { select: { iconFile: true } },
+    },
+  },
   edition: { select: { editionNo: true, collection: { select: { slug: true, nameRu: true } } } },
 } as const satisfies Prisma.InventoryItemSelect;
 

@@ -7,6 +7,7 @@ export interface IItemListEntry {
   kind: ItemKind;
   modelKind: ModelKind;
   animated: boolean;
+  asset: { iconFile: string | null } | null;
 }
 
 export interface IItemsPage {
@@ -41,4 +42,5 @@ export const LIST_SELECT = {
   kind: true,
   modelKind: true,
   animated: true,
+  asset: { select: { iconFile: true } },
 } as const;
