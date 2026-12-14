@@ -16,6 +16,7 @@ import { authQueries } from '@/features/auth/auth.queries';
 
 import { ApiError, isUnauthorizedError } from '@/lib/api';
 
+import { DEFAULT_MODE, MODE_STORAGE_KEY } from '@/theme/theme.constants';
 import { theme } from '@/theme/theme';
 
 // ============================================ CONSTANTS ============================================
@@ -90,7 +91,12 @@ export const Providers = ({ children }: IProvidersProps) => {
     <QueryClientProvider client={queryClient}>
       <LazyMotion features={loadMotionFeatures} strict>
         <MotionConfig reducedMotion="user">
-          <ThemeProvider theme={theme}>
+          <ThemeProvider
+            theme={theme}
+            defaultMode={DEFAULT_MODE}
+            modeStorageKey={MODE_STORAGE_KEY}
+            disableTransitionOnChange
+          >
             <CssBaseline />
             {children}
           </ThemeProvider>

@@ -3,6 +3,7 @@
 import { PaletteOptions } from '@mui/material/styles';
 import { createTheme } from '@mui/material/styles';
 
+import { COLOR_SCHEME_ATTRIBUTE } from './theme.constants';
 import { darkTokens, lightTokens } from './theme.modes';
 import { IColorTokens } from './theme.types';
 
@@ -26,7 +27,7 @@ const toPalette = (tokens: IColorTokens): PaletteOptions => ({
 // ============================================ THEME ============================================
 
 export const theme = createTheme({
-  cssVariables: { colorSchemeSelector: 'data' },
+  cssVariables: { colorSchemeSelector: COLOR_SCHEME_ATTRIBUTE },
   colorSchemes: {
     light: { palette: toPalette(lightTokens) },
     dark: { palette: toPalette(darkTokens) },
