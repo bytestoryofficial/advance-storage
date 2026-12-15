@@ -6,6 +6,8 @@ import { type MouseEvent, useTransition } from 'react';
 
 import { LOCALES, TLocale } from '@advance-storage/shared/schemas/settings';
 
+import { useSavePreference } from '@/features/settings';
+
 import { LOCALE_META } from '@/i18n/config';
 import { setLocale } from '@/i18n/actions';
 
@@ -20,12 +22,14 @@ import { setLocale } from '@/i18n/actions';
 export const LocaleSwitcher = () => {
   const locale: TLocale = useLocale();
   const t = useTranslations('language');
+  const savePreference = useSavePreference();
   const [isPending, startTransition] = useTransition();
 
   const handleChange = (_event: MouseEvent<HTMLElement>, next: TLocale | null): void => {
     if (!next || next === locale) return;
 
     startTransition(() => setLocale(next));
+    savePreference({ locale: next });
   };
 
   const buttons = LOCALES.map((code: TLocale) => (

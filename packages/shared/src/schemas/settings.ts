@@ -14,13 +14,20 @@ export type TAcceptLanguage = string | null | undefined;
 
 // ============================================ LOCALES ============================================
 
+/** Theme choices. Same values as `useColorSheme()` in MUI */
+export const THEME_MODES = ['light', 'dark', 'system'] as const;
+
+/** Validates for: cookie, requests, database */
+export const themeModeSchema = z.enum(THEME_MODES);
+
+/** `'light' | 'dark' | 'system'`. */
+export type TThemeMode = z.infer<typeof themeModeSchema>;
+
 /** ISO 639-1 codes for languages supports */
 export const LOCALES = ['en', 'ru', 'uk'] as const;
 
 /** Fallback when the cookie is missing or invalid */
 export const DEFAULT_LOCALE: TLocale = LOCALES[0];
-
-// ============================================ SCHEMAS ============================================
 
 /** Validates for: cookie, requests, database */
 export const localeSchema = z.enum(LOCALES);
@@ -90,3 +97,22 @@ export const matchLocale = (acceptLanguage: TAcceptLanguage): TLocale => {
 
   return match ?? DEFAULT_LOCALE;
 };
+
+// ============================================ USER SETTINGS ============================================
+
+/** A user's saved preferences, as the API returns them. */
+export const userSettingsSchema = z.object({
+  theme: themeModeSchema.nullable(),
+  locale: localeSchema.nullable(),
+});
+
+/** Body of `PATCH /settings`. */
+export const updateUserSettingsBodySchema = z
+  .strictObject({
+    theme: themeModeSchema.nullable().optional(),
+    locale: localeSchema.nullable().optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to update' });
+
+export type TUserSettings = z.infer<typeof userSettingsSchema>;
+export type TUpdateUserSettingsBody = z.infer<typeof updateUserSettingsBodySchema>;

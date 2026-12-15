@@ -9,8 +9,8 @@ export type TResolveMode = 'light' | 'dark';
 interface IThemeMode {
   // `undefined` until the first client render
   resolvedMode: TResolveMode | undefined;
-  // switch function for saves mode choice
-  toggle: () => void;
+  // Switches to the opposite of what's on screen, saves it locally, and returns the new mode.
+  toggle: () => TResolveMode;
 }
 
 // ============================================ HOOK ============================================
@@ -35,7 +35,12 @@ export const useThemeMode = (): IThemeMode => {
 
   const resolvedMode: TResolveMode | undefined = mode === 'system' ? systemMode : mode;
 
-  const toggle = (): void => setMode(resolvedMode === 'dark' ? 'light' : 'dark');
+  const toggle = (): TResolveMode => {
+    const next: TResolveMode = resolvedMode === 'dark' ? 'light' : 'dark';
+    setMode(next);
+
+    return next;
+  };
 
   return { resolvedMode, toggle };
 };

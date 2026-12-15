@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_LOCALE, isLocale, matchLocale } from '../schemas/settings';
+import {
+  DEFAULT_LOCALE,
+  isLocale,
+  matchLocale,
+  updateUserSettingsBodySchema,
+} from '../schemas/settings';
 
 describe('isLocale', () => {
   it('accepts only supported codes', () => {
@@ -35,5 +40,18 @@ describe('matchLocale', () => {
 
   it('ignores the wildcard', () => {
     expect(matchLocale('*')).toBe(DEFAULT_LOCALE);
+  });
+});
+
+describe('updateUserSettingsBodySchema', () => {
+  it('accept a partial update and an explicit reset', () => {
+    expect(updateUserSettingsBodySchema.safeParse({ locale: 'uk' }).success).toBe(true);
+    expect(updateUserSettingsBodySchema.safeParse({ theme: null }).success).toBe(true);
+  });
+
+  it('rejects an empty body, unknown keys and bad values', () => {
+    expect(updateUserSettingsBodySchema.safeParse({}).success).toBe(false);
+    expect(updateUserSettingsBodySchema.safeParse({ role: 'admin' }).success).toBe(false);
+    expect(updateUserSettingsBodySchema.safeParse({ locale: 'ua' }).success).toBe(false);
   });
 });

@@ -1,0 +1,27 @@
+// =========================== SETTINGS ENUMS =========================== //
+
+enum ThemeMode {
+  light
+  dark
+  system
+}
+
+enum Locale {
+  en
+  ru
+  uk
+}
+
+// =========================== SETTINGS MODELS =========================== //
+
+model UserSettings {
+  userId    String     @id @map("user_id") @db.Uuid
+  theme     ThemeMode?
+  locale    Locale?
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}

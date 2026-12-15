@@ -5,6 +5,8 @@ import { IconButton, Tooltip } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { useSavePreference } from '@/features/settings';
+
 import { type TResolveMode, useThemeMode } from '@/hooks/use-theme-mode';
 
 // ============================================ TYPES ============================================
@@ -31,7 +33,10 @@ const MODE_TOGGLE: Record<TResolveMode, IModeToggleView> = {
  */
 export const ThemeModeToggle = () => {
   const { resolvedMode, toggle } = useThemeMode();
+  const savePreference = useSavePreference();
   const t = useTranslations('theme');
+
+  const handleClick = (): void => savePreference({ theme: toggle() });
 
   if (!resolvedMode)
     return (
@@ -45,7 +50,7 @@ export const ThemeModeToggle = () => {
 
   return (
     <Tooltip title={label}>
-      <IconButton size="small" onClick={toggle} aria-label={label}>
+      <IconButton size="small" onClick={handleClick} aria-label={label}>
         {icon}
       </IconButton>
     </Tooltip>

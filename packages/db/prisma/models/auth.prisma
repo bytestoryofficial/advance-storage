@@ -18,9 +18,11 @@ model User {
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   sessions       Session[]
-  invitesCreated Invite[]        @relation("InviteCreatedBy")
-  inviteUsed     Invite?         @relation("InviteUsedBy")
-  inventory      InventoryItem[]
+  invitesCreated Invite[]  @relation("InviteCreatedBy")
+  inviteUsed     Invite?   @relation("InviteUsedBy")
+
+  inventory InventoryItem[]
+  settings  UserSettings?
 
   @@map("user")
 }

@@ -21,6 +21,7 @@ import {
 
 import { inventoryRoutes, marketRoutes } from './modules/inventory/inventory.routes.js';
 import { collectionRoutes } from './modules/collections/collections.routes.js';
+import { settingsRoutes } from './modules/settings/settings.routes.js';
 import { createAssetRoutes } from './modules/assets/assets.routes.js';
 import { inviteRoutes } from './modules/invites/invites.routes.js';
 import { itemRoutes } from './modules/items/items.routes.js';
@@ -136,6 +137,7 @@ export const createApp = (options: ICreateAppOptions = {}) => {
   const routes = app
     .route(`${API_V1}/invites`, inviteRoutes)
     .route(`${API_V1}/auth`, authRoutes)
+    .route(`${API_V1}/settings`, settingsRoutes)
     .route(`${API_V1}/items`, itemRoutes)
     .route(`${API_V1}/collections`, collectionRoutes)
     .route(`${API_V1}/inventory`, inventoryRoutes)
