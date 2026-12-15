@@ -1,8 +1,8 @@
 'use client';
-
 import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
 import { IconButton, Tooltip } from '@mui/material';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { type TResolveMode, useThemeMode } from '@/hooks/use-theme-mode';
@@ -10,15 +10,15 @@ import { type TResolveMode, useThemeMode } from '@/hooks/use-theme-mode';
 // ============================================ TYPES ============================================
 
 interface IModeToggleView {
-  label: string;
+  labelKey: 'toLight' | 'toDark';
   icon: ReactNode;
 }
 
 // ============================================ CONSTANTS ============================================
 
 const MODE_TOGGLE: Record<TResolveMode, IModeToggleView> = {
-  dark: { label: 'Switch to light theme', icon: <LightModeOutlined fontSize="small" /> },
-  light: { label: 'Switch to dark theme', icon: <DarkModeOutlined fontSize="small" /> },
+  dark: { labelKey: 'toLight', icon: <LightModeOutlined fontSize="small" /> },
+  light: { labelKey: 'toDark', icon: <DarkModeOutlined fontSize="small" /> },
 };
 
 // ============================================ COMPONENT ============================================
@@ -31,6 +31,7 @@ const MODE_TOGGLE: Record<TResolveMode, IModeToggleView> = {
  */
 export const ThemeModeToggle = () => {
   const { resolvedMode, toggle } = useThemeMode();
+  const t = useTranslations('theme');
 
   if (!resolvedMode)
     return (
@@ -39,7 +40,8 @@ export const ThemeModeToggle = () => {
       </IconButton>
     );
 
-  const { label, icon } = MODE_TOGGLE[resolvedMode];
+  const { labelKey, icon } = MODE_TOGGLE[resolvedMode];
+  const label = t(labelKey);
 
   return (
     <Tooltip title={label}>

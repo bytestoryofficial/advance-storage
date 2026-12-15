@@ -3,6 +3,8 @@ import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 
 import { ThemeModeToggle } from '../theme-mode-toggle/theme-mode-toggle';
+import { LocaleSwitcher } from '../locale-switcher/locale-switcher';
+
 import { useLogout } from '@/features/auth/use-auth-mutations';
 import { authQueries } from '@/features/auth/auth.queries';
 
@@ -21,6 +23,7 @@ export const UserPanel = () => {
     <PanelRoot>
       <UserName title={user.username}>{user.username}</UserName>
       {adminBadge}
+      <LocaleSwitcher />
       <ThemeModeToggle />
       <Button size="small" onClick={() => logout.mutate()} loading={logout.isPending}>
         Log out

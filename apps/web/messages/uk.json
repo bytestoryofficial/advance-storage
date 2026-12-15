@@ -1,1 +1,20 @@
-{ "common": { "appName": "Advance Storage" } }
+{
+  "common": {
+    "appName": "Advance Storage",
+    "loading": "Завантаження…",
+    "retry": "Повторити"
+  },
+  "nav": {
+    "catalog": "Каталог",
+    "inventory": "Інвентар",
+    "collections": "Колекції",
+    "logout": "Вийти"
+  },
+  "theme": {
+    "toLight": "Увімкнути світлу тему",
+    "toDark": "Увімкнути темну тему"
+  },
+  "language": {
+    "label": "Мова"
+  }
+}
