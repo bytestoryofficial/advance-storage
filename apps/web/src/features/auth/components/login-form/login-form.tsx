@@ -1,40 +1,62 @@
 'use client';
 
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Alert, Button, TextField } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
+import TextField from '@mui/material/TextField';
+import { useTranslations } from 'next-intl';
+import Button from '@mui/material/Button';
 import { useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 
 import { type ILoginBody, loginBodySchema } from '@advance-storage/shared/schemas/auth';
 
-import { Form, Hint } from '../auth-form.styles';
+import { PasswordField } from '@/components/password-field/password-field';
 
-import { useLogin } from '../../use-auth-mutations';
+import { useCountdown } from '@/hooks/use-countdown';
 
 import { safeRedirectPath } from '@/lib/safe-redirect';
 import { errorMessage } from '@/lib/error-message';
+import { formatCountdown } from '@/lib/format';
+import { REGISTER_ROUTE } from '@/lib/routes';
+import { ApiError } from '@/lib/api';
 
-// ============================================ СONSTANTS ============================================
+import { PASSWORD_PLACEHOLDER, STATIC_LABEL_PROPS } from '../auth-form.constants';
+import { useLogin } from '../../use-auth-mutations';
+import { Form, Hint } from '../auth-form.styles';
 
-const LOGIN_MESSAGES: Readonly<Record<number, string>> = {
-  503: 'Login is temporarily unvailable. Try again later.',
-};
+// ============================================ CONSTANTS ============================================
 
 const DEFAULT_VALUES: ILoginBody = { username: '', password: '' };
 
+/** Used if the API rate-limits without a `Retry-After` header: better a guess than no lock at all. */
+const FALLBACK_LOCK_SECONDS: number = 60;
+
 // ============================================ COMPONENT ============================================
 
+/**
+ * The sign-in form.
+ *
+ * After a 429, the form locks until the API's `Retry-After` runs out: the submit button is
+ * disabled and a countdown shows. The lock is only a courtesy, the API enforces the real limit,
+ * so reloading the page doesn't get around it.
+ */
 export const LoginForm = () => {
+  const t = useTranslations('auth.login');
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useLogin();
+
+  const { secondsLeft, start: startLock } = useCountdown();
+  const isLocked: boolean = secondsLeft > 0;
 
   const {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     resetField,
     setFocus,
     formState: { errors },
@@ -43,16 +65,32 @@ export const LoginForm = () => {
     defaultValues: DEFAULT_VALUES,
   });
 
+  /** Turns a failed login into the right message, or into a lock for a 429. */
+  const handleLoginError = (error: unknown): void => {
+    resetField('password');
+    setFocus('password');
+
+    if (error instanceof ApiError && error.status === 429) {
+      clearErrors('root.server');
+      startLock(error.retryAfterSeconds ?? FALLBACK_LOCK_SECONDS);
+
+      return;
+    }
+
+    const message: string =
+      error instanceof ApiError && error.status === 401
+        ? t('invalidCredentials')
+        : errorMessage(error, { 503: t('unavailable') });
+
+    setError('root.server', { message });
+  };
+
   const onSubmit = (values: ILoginBody): void => {
-    if (login.isPending) return;
+    if (login.isPending || isLocked) return;
 
     login.mutate(values, {
       onSuccess: () => router.replace(safeRedirectPath(searchParams.get('next'))),
-      onError: (error: unknown): void => {
-        setError('root.server', { message: errorMessage(error, LOGIN_MESSAGES) });
-        resetField('password');
-        setFocus('password');
-      },
+      onError: handleLoginError,
     });
   };
 
@@ -60,35 +98,64 @@ export const LoginForm = () => {
   const { ref: usernameRef, ...usernameField } = register('username');
   const { ref: passwordRef, ...passwordField } = register('password');
 
+  // RENDER -----------------
   const serverError: string | undefined = errors.root?.server?.message;
-  const formError: ReactNode = serverError && <Alert severity="error">{serverError}</Alert>;
+
+  const formError: ReactNode = serverError && !isLocked && (
+    <Alert severity="error">{serverError}</Alert>
+  );
+
+  const lockNotice: ReactNode = isLocked && (
+    <Alert severity="error">
+      {t('locked')} <time aria-hidden>{formatCountdown(secondsLeft)}</time>
+    </Alert>
+  );
 
   return (
     <Form onSubmit={handleSubmit(onSubmit)} noValidate>
+      {formError}
+      {lockNotice}
+
       <TextField
         {...usernameField}
         inputRef={usernameRef}
-        label="Username"
+        variant="standard"
+        label={t('username')}
+        placeholder={t('usernamePlaceholder')}
+        slotProps={STATIC_LABEL_PROPS}
         autoComplete="username"
         autoFocus
+        fullWidth
         error={Boolean(errors.username)}
         helperText={errors.username?.message}
       />
-      <TextField
+
+      <PasswordField
         {...passwordField}
         inputRef={passwordRef}
-        type="password"
-        label="Password"
+        variant="standard"
+        label={t('password')}
+        placeholder={PASSWORD_PLACEHOLDER}
+        slotProps={STATIC_LABEL_PROPS}
         autoComplete="current-password"
+        fullWidth
         error={Boolean(errors.password)}
-        helperText={errors.password?.message}
+        helperText={errors.password?.message ?? t('forgotPassword')}
       />
-      {formError}
-      <Button type="submit" variant="contained" size="large" loading={login.isPending}>
-        Log in
+
+      <Button
+        type="submit"
+        variant="pill"
+        fullWidth
+        disabled={isLocked}
+        loading={login.isPending}
+        endIcon={<ArrowForwardRounded />}
+      >
+        {t('submit')}
       </Button>
+
       <Hint>
-        Have an invite code? <Link href="/register">Create an account</Link>
+        {t('noAccount')} <Link href={REGISTER_ROUTE}>{t('createAccount')}</Link>
       </Hint>
     </Form>
   );

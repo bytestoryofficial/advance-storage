@@ -4,6 +4,7 @@ import { PaletteOptions } from '@mui/material/styles';
 import { createTheme } from '@mui/material/styles';
 
 import { COLOR_SCHEME_ATTRIBUTE } from './theme.constants';
+import { DURATION_MS, EASE_OUT_CSS } from './theme.motion';
 import { darkTokens, lightTokens } from './theme.modes';
 import { IColorTokens } from './theme.types';
 
@@ -33,6 +34,7 @@ export const theme = createTheme({
     dark: { palette: toPalette(darkTokens) },
   },
   shape: { borderRadius: 10 },
+
   typography: {
     fontFamily: 'var(--font-dm-sans), var(--font-onest), system-ui, sans-serif',
     fontSize: 14,
@@ -47,6 +49,7 @@ export const theme = createTheme({
     overline: { fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.16em', lineHeight: 1.4 },
     button: { textTransform: 'none', fontWeight: 600, letterSpacing: '-0.01em' },
   },
+
   components: {
     MuiPaper: {
       styleOverrides: {
@@ -56,10 +59,97 @@ export const theme = createTheme({
         }),
       },
     },
+
     MuiButton: {
       defaultProps: { disableElevation: true },
-      styleOverrides: { root: { textTransform: 'none', fontWeight: 600 } },
+      styleOverrides: {
+        root: ({ theme }) => ({
+          fontWeight: 600,
+          variants: [
+            {
+              props: { variant: 'pill' },
+              style: {
+                minHeight: 52,
+                padding: theme.spacing(0, 0.75, 0, 2.75),
+                borderRadius: 999,
+                justifyContent: 'space-between',
+                gap: theme.spacing(2),
+                fontSize: '0.9375rem',
+                backgroundColor: theme.vars.palette.primary.main,
+                color: theme.vars.palette.primary.contrastText,
+
+                '& .MuiButton-endIcon': {
+                  margin: 0,
+                  width: 40,
+                  height: 40,
+                  borderRadius: '50%',
+                  display: 'grid',
+                  placeItems: 'center',
+                  backgroundColor: theme.vars.palette.primary.contrastText,
+                  color: theme.vars.palette.primary.main,
+                  transition: `transform ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
+                },
+
+                '&:hover': { backgroundColor: theme.vars.palette.primary.main },
+                '&:hover .MuiButton-endIcon': { transform: 'translateX(6px)' },
+
+                '&.Mui-focusVisible': {
+                  outline: `2px solid ${theme.vars.palette.accentText}`,
+                  outlineOffset: 3,
+                },
+
+                '&.Mui-disabled': {
+                  backgroundColor: theme.vars.palette.action.disabledBackground,
+                  color: theme.vars.palette.text.disabled,
+                },
+
+                '@media (prefers-reduced-motion: reduce)': {
+                  '& .MuiButton-endIcon': { transition: 'none' },
+                },
+              },
+            },
+          ],
+        }),
+      },
     },
+
+    MuiInput: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          fontSize: '1rem',
+          paddingBlock: theme.spacing(0.5),
+
+          '&::before': {
+            borderBottomColor: theme.vars.palette.fieldLine,
+            transition: `border-bottom-color ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
+          },
+          '&:hover:not(.Mui-disabled, .Mui-error)::before': {
+            borderBottom: `1px solid ${theme.vars.palette.text.primary}`,
+          },
+
+          '&::after': {
+            borderBottomColor: theme.vars.palette.accentText,
+            transition: `transform ${DURATION_MS.state + 100}ms ${EASE_OUT_CSS}`,
+          },
+
+          '& input::placeholder': {
+            color: theme.vars.palette.text.disabled,
+            opacity: 1,
+          },
+        }),
+      },
+    },
+
+    MuiInputLabel: {
+      styleOverrides: {
+        standard: ({ theme }) => ({
+          ...theme.typography.overline,
+          color: theme.vars.palette.text.secondary,
+          '&.Mui-focused': { color: theme.vars.palette.accentText },
+        }),
+      },
+    },
+
     MuiListItemButton: {
       styleOverrides: {
         root: ({ theme }) => ({
@@ -71,8 +161,19 @@ export const theme = createTheme({
         }),
       },
     },
+
     MuiCssBaseline: {
       styleOverrides: { body: { fontVariantNumeric: 'tabular-nums' } },
+    },
+  },
+
+  transitions: {
+    easing: { easeInOut: EASE_OUT_CSS, easeOut: EASE_OUT_CSS },
+    duration: {
+      shortest: DURATION_MS.hover,
+      shorter: DURATION_MS.hover,
+      short: DURATION_MS.state,
+      standard: DURATION_MS.state,
     },
   },
 });

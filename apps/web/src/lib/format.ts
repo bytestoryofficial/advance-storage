@@ -38,3 +38,19 @@ const dateFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat('en', { dateStyl
 
 /** An ISO date string from the API -> `Dec 12, 2026`. */
 export const formatDate = (iso: string): string => dateFormat.format(new Date(iso));
+
+// ============================= FORMAT: COUTNS ================================/
+
+/**
+ * Seconds as a short clock: `892` -> `"14:52"`, `45` -> `"0:45"`, `3700` ->`"1:01:40"`.
+ * Digits only, so it reads the same in every language.
+ */
+export const formatCountdown = (totalSeconds: number): string => {
+  const hours: number = Math.floor(totalSeconds / 3600);
+  const minutes: number = Math.floor((totalSeconds % 3600) / 60);
+  const seconds: string = String(totalSeconds % 60).padStart(2, '0');
+
+  return hours > 0
+    ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}`
+    : `${minutes}:${seconds}`;
+};

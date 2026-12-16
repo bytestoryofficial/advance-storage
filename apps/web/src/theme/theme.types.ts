@@ -49,3 +49,10 @@ declare module '@mui/material/styles' {
     rarity?: IRarityTokens;
   }
 }
+
+declare module '@mui/material/Button' {
+  interface ButtonPropsVariantOverrides {
+    /** Rounded gold call-to-action with a dark arrow circle (the `endIcon`). */
+    pill: true;
+  }
+}

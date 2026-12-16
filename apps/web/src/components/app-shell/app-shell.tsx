@@ -4,11 +4,12 @@ import { usePathname } from 'next/navigation';
 import { type ReactNode } from 'react';
 import { List } from '@mui/material';
 
-import { Brand, Main, ShellRoot, Sidebar, TagLine } from './app-shell.styles';
+import { Main, ShellRoot, Sidebar, TagLine } from './app-shell.styles';
 import { UserPanel } from './user-panel';
 import { NavItem } from './nav-item';
 
 import { INavLink, NAV_LINKS } from './app-shell.constants';
+import { Logo } from '../logo/logo';
 
 // ============================================ HELPERS ============================================
 
@@ -38,7 +39,7 @@ export const AppShell = ({ children }: IAppShellProps) => {
   return (
     <ShellRoot>
       <Sidebar>
-        <Brand>Advance Storage</Brand>
+        <Logo />
         <TagLine>Inventory & Clan Market</TagLine>
 
         <List disablePadding component="nav" aria-label="Main">

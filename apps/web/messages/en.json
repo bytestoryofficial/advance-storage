@@ -2,7 +2,9 @@
   "common": {
     "appName": "Advance Storage",
     "loading": "Loading…",
-    "retry": "Retry"
+    "retry": "Retry",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "nav": {
     "catalog": "Catalog",
@@ -16,5 +18,30 @@
   },
   "language": {
     "label": "Language"
+  },
+  "auth": {
+    "footer": "Invite only - Item Storage",
+    "login": {
+      "eyebrow": "( 01 ) — Sign in",
+      "title": "Welcome",
+      "titleAccent": "back.",
+      "subtitle": "Sign in to your storage.",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Sign in",
+      "noAccount": "Got an invite?",
+      "createAccount": "Create an account",
+      "invalidCredentials": "Wrong username or password.",
+      "locked": "Too many attempts. Try again in",
+      "unavailable": "Sign-in is temporarily unavailable. Try again later.",
+      "usernamePlaceholder": "Your nickname",
+      "forgotPassword": "Forgot it? Ask an admin."
+    },
+    "register": {
+      "eyebrow": "( 02 ) — Create account",
+      "title": "Join the",
+      "titleAccent": "clan.",
+      "subtitle": "You need an invite code from a clan admin."
+    }
   }
 }

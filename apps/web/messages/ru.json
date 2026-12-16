@@ -2,7 +2,9 @@
   "common": {
     "appName": "Advance Storage",
     "loading": "Загрузка…",
-    "retry": "Повторить"
+    "retry": "Повторить",
+    "showPassword": "Показать пароль",
+    "hidePassword": "Скрыть пароль"
   },
   "nav": {
     "catalog": "Каталог",
@@ -16,5 +18,30 @@
   },
   "language": {
     "label": "Язык"
+  },
+  "auth": {
+    "footer": "Только по приглашению · Хранилище вещей",
+    "login": {
+      "eyebrow": "( 01 ) — Вход",
+      "title": "С возвращением,",
+      "titleAccent": "игрок.",
+      "subtitle": "Войдите в ваше хранилище.",
+      "username": "Имя пользователя",
+      "password": "Пароль",
+      "submit": "Войти",
+      "noAccount": "Есть приглашение?",
+      "createAccount": "Создать аккаунт",
+      "invalidCredentials": "Неверное имя пользователя или пароль.",
+      "locked": "Слишком много попыток. Повторите через",
+      "unavailable": "Вход временно недоступен. Попробуйте позже.",
+      "usernamePlaceholder": "Ваш ник",
+      "forgotPassword": "Забыли? Обратитесь к администратору."
+    },
+    "register": {
+      "eyebrow": "( 02 ) — Регистрация",
+      "title": "Вступай",
+      "titleAccent": "в клан.",
+      "subtitle": "Нужен код приглашения от админа клана."
+    }
   }
 }
