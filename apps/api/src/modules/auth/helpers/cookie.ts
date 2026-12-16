@@ -20,7 +20,12 @@ export const SESSION_COOKIE: string = IS_PRODUCTION ? '__Host-session' : 'sessio
  * - `sameSite: Lax`: not sent on cross-site POSTs, the main CSRF defense.
  * - `secure`: HTTPS only (in production).
  */
-export const setSessionCookie = (context: Context, token: string, expiresAt: Date): void => {
+export const setSessionCookie = (
+  context: Context,
+  token: string,
+  expiresAt: Date,
+  persistent: boolean,
+): void => {
   setCookie(context, SESSION_COOKIE, token, {
     httpOnly: true,
     secure: IS_PRODUCTION,
@@ -28,6 +33,10 @@ export const setSessionCookie = (context: Context, token: string, expiresAt: Dat
     path: '/',
     expires: expiresAt,
     maxAge: 60 * 60 * 24 * 30,
+    ...(persistent && {
+      expires: expiresAt,
+      maxAge: Math.floor((expiresAt.getTime() - Date.now()) / 1000),
+    }),
   });
 };
 

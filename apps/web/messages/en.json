@@ -35,7 +35,8 @@
       "locked": "Too many attempts. Try again in",
       "unavailable": "Sign-in is temporarily unavailable. Try again later.",
       "usernamePlaceholder": "Your nickname",
-      "forgotPassword": "Forgot it? Ask an admin."
+      "forgotPassword": "Forgot it? Ask an admin.",
+      "rememberMe": "Keep me signed in"
     },
     "register": {
       "eyebrow": "( 02 ) — Create account",

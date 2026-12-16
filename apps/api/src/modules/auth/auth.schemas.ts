@@ -5,6 +5,7 @@ const USERNAME_PATTERN: RegExp = /^[A-Za-z0-9_]{3,16}$/;
 export const loginBodySchema = z.object({
   username: z.string().trim().min(1).max(64),
   password: z.string().min(1).max(128),
+  remember: z.boolean().default(false),
 });
 
 export const registerBodySchema = z.object({

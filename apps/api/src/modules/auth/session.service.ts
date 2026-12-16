@@ -1,6 +1,6 @@
 import { prisma } from '@advance-storage/db';
 
-import type { INewSession, IValidSession } from './auth.types.js';
+import type { INewSession, ISessionPolicy, IValidSession } from './auth.types.js';
 
 import { generateToken, hashToken } from './helpers/token.js';
 
@@ -15,16 +15,34 @@ const SESSION_TTL_MS: number = 30 * 24 * 60 * 60 * 1000;
  */
 const RENEW_WHEN_LEFT_MS: number = 15 * 24 * 60 * 60 * 1000;
 
+const HOUR_MS: number = 60 * 60 * 1000;
+const DAY_MS: number = 24 * HOUR_MS;
+
+/**
+ * - `persistent`: "Keep me signed in". Active users stay in indefinitely.
+ * - `browser`: not remembered. The cookie ends with the browser; this server-side limit also
+ *   ends it after 12 idle hours, even in browsers that restore old sessions on restart.
+ */
+const SESSION_POLICY = {
+  persistent: { ttlMs: 30 * DAY_MS, renewWhenLeftMs: 15 * DAY_MS },
+  browser: { ttlMs: 12 * HOUR_MS, renewWhenLeftMs: 6 * HOUR_MS },
+} as const satisfies Record<string, ISessionPolicy>;
+
+const policyFor = (persistent: boolean): ISessionPolicy =>
+  persistent ? SESSION_POLICY.persistent : SESSION_POLICY.browser;
+
 // ============================================ PUBLIC API ============================================
 
 /** Creates a session and returns the token for the cookie. Only its hash is stored. */
-export const createSession = async (userId: string): Promise<INewSession> => {
+export const createSession = async (userId: string, persistent: boolean): Promise<INewSession> => {
   const token: string = generateToken();
-  const expiresAt: Date = new Date(Date.now() + SESSION_TTL_MS);
+  const expiresAt: Date = new Date(Date.now() + policyFor(persistent).ttlMs);
 
-  await prisma.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt } });
+  await prisma.session.create({
+    data: { tokenHash: hashToken(token), userId, expiresAt, persistent },
+  });
 
-  return { token, expiresAt };
+  return { token, expiresAt, persistent };
 };
 
 /**

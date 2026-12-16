@@ -1,6 +1,7 @@
 'use client';
 
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
+import { Box, Checkbox, FormControlLabel } from '@mui/material';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import TextField from '@mui/material/TextField';
@@ -24,12 +25,12 @@ import { REGISTER_ROUTE } from '@/lib/routes';
 import { ApiError } from '@/lib/api';
 
 import { PASSWORD_PLACEHOLDER, STATIC_LABEL_PROPS } from '../auth-form.constants';
+import { Form, FormMeta, Hint } from '../auth-form.styles';
 import { useLogin } from '../../use-auth-mutations';
-import { Form, Hint } from '../auth-form.styles';
 
 // ============================================ CONSTANTS ============================================
 
-const DEFAULT_VALUES: ILoginBody = { username: '', password: '' };
+const DEFAULT_VALUES: ILoginBody = { username: '', password: '', remember: false };
 
 /** Used if the API rate-limits without a `Retry-After` header: better a guess than no lock at all. */
 const FALLBACK_LOCK_SECONDS: number = 60;
@@ -58,7 +59,6 @@ export const LoginForm = () => {
     setError,
     clearErrors,
     resetField,
-    setFocus,
     formState: { errors },
   } = useForm<ILoginBody>({
     resolver: zodResolver(loginBodySchema),
@@ -68,7 +68,6 @@ export const LoginForm = () => {
   /** Turns a failed login into the right message, or into a lock for a 429. */
   const handleLoginError = (error: unknown): void => {
     resetField('password');
-    setFocus('password');
 
     if (error instanceof ApiError && error.status === 429) {
       clearErrors('root.server');
@@ -97,6 +96,7 @@ export const LoginForm = () => {
   // REFS -------------------
   const { ref: usernameRef, ...usernameField } = register('username');
   const { ref: passwordRef, ...passwordField } = register('password');
+  const { ref: rememberRef, ...rememberField } = register('remember');
 
   // RENDER -----------------
   const serverError: string | undefined = errors.root?.server?.message;
@@ -124,7 +124,6 @@ export const LoginForm = () => {
         placeholder={t('usernamePlaceholder')}
         slotProps={STATIC_LABEL_PROPS}
         autoComplete="username"
-        autoFocus
         fullWidth
         error={Boolean(errors.username)}
         helperText={errors.username?.message}
@@ -140,23 +139,33 @@ export const LoginForm = () => {
         autoComplete="current-password"
         fullWidth
         error={Boolean(errors.password)}
-        helperText={errors.password?.message ?? t('forgotPassword')}
+        helperText={errors.password?.message}
       />
 
-      <Button
-        type="submit"
-        variant="pill"
-        fullWidth
-        disabled={isLocked}
-        loading={login.isPending}
-        endIcon={<ArrowForwardRounded />}
-      >
-        {t('submit')}
-      </Button>
+      <FormMeta>
+        <FormControlLabel
+          control={<Checkbox {...rememberField} slotProps={{ input: { ref: rememberRef } }} />}
+          label={t('rememberMe')}
+        />
+        <span>{t('forgotPassword')}</span>
+      </FormMeta>
 
-      <Hint>
-        {t('noAccount')} <Link href={REGISTER_ROUTE}>{t('createAccount')}</Link>
-      </Hint>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <Button
+          type="submit"
+          variant="pill"
+          fullWidth
+          disabled={isLocked}
+          loading={login.isPending}
+          endIcon={<ArrowForwardRounded />}
+        >
+          {t('submit')}
+        </Button>
+
+        <Hint>
+          {t('noAccount')} <Link href={REGISTER_ROUTE}>{t('createAccount')}</Link>
+        </Hint>
+      </Box>
     </Form>
   );
 };

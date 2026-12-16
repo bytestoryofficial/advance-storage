@@ -3,6 +3,7 @@
 import { PaletteOptions } from '@mui/material/styles';
 import { createTheme } from '@mui/material/styles';
 
+import { CHECKBOX_BOX_CLASS, CheckboxCheckedIcon, CheckboxIcon } from './theme.icons';
 import { COLOR_SCHEME_ATTRIBUTE } from './theme.constants';
 import { DURATION_MS, EASE_OUT_CSS } from './theme.motion';
 import { darkTokens, lightTokens } from './theme.modes';
@@ -145,6 +146,7 @@ export const theme = createTheme({
         standard: ({ theme }) => ({
           ...theme.typography.overline,
           color: theme.vars.palette.text.secondary,
+          fontSize: '0.75rem',
           '&.Mui-focused': { color: theme.vars.palette.accentText },
         }),
       },
@@ -164,6 +166,39 @@ export const theme = createTheme({
 
     MuiCssBaseline: {
       styleOverrides: { body: { fontVariantNumeric: 'tabular-nums' } },
+    },
+
+    MuiCheckbox: {
+      defaultProps: {
+        icon: <CheckboxIcon />,
+        checkedIcon: <CheckboxCheckedIcon />,
+        disableRipple: true,
+      },
+      styleOverrides: {
+        root: ({ theme }) => ({
+          '&:hover': { backgroundColor: 'transparent' },
+
+          [`&:hover:not(.Mui-checked) .${CHECKBOX_BOX_CLASS}`]: {
+            borderColor: theme.vars.palette.text.primary,
+          },
+
+          [`&.Mui-focusVisible .${CHECKBOX_BOX_CLASS}`]: {
+            outlineColor: theme.vars.palette.accentText,
+          },
+
+          [`&.Mui-disabled .${CHECKBOX_BOX_CLASS}`]: { opacity: 0.5 },
+        }),
+      },
+    },
+
+    MuiFormControlLabel: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          [`&:hover .MuiCheckbox-root:not(.Mui-checked) .${CHECKBOX_BOX_CLASS}`]: {
+            borderColor: theme.vars.palette.text.primary,
+          },
+        }),
+      },
     },
   },
 

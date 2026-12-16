@@ -20,6 +20,7 @@ export const loginBodySchema = z.object({
   username: z.string().trim().min(1, 'Enter your username').max(64),
   // Never trimmed: spaces are part of the password
   password: z.string().min(1, 'Enter your password').max(PASSWORD_MAX_LENGTH),
+  remember: z.boolean(),
 });
 
 export const registerBodySchema = z.object({
