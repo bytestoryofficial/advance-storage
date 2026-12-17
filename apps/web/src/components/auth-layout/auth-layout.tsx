@@ -1,98 +1,38 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-
-import { itemQueries } from '@/features/items/items.queries';
 
 import { LOGIN_ROUTE } from '@/lib/routes';
 
-import {
-  AuthFooter,
-  AuthHeader,
-  AuthMain,
-  AuthRoot,
-  AuthSubtitle,
-  AuthTitle,
-  Eyebrow,
-  FormSlot,
-  HeaderControls,
-  Hero,
-  TitleAccent,
-  TitleLine,
-} from './auth-layout.styles';
-import { ThemeModeToggle } from '../theme-mode-toggle/theme-mode-toggle';
-import { LocaleSwitcher } from '../locale-switcher/locale-switcher';
-import { Logo } from '../logo/logo';
-import { ItemMarquee } from '../item-marquee/item-marquee';
+import { PageShell } from '../page-shell/page-shell';
+import { PageHero } from '../page-hero/page-hero';
+
+import { FormSlot } from './auth-layout.styles';
 
 // ============================================ TYPES ============================================
 
 interface IAuthLayoutProps {
-  // small label above the title
+  /** Small label above the title. */
   eyebrow: string;
+  /** First title line. */
   title: string;
-  // second title line in another color
+  /** Second title line, in the accent colour. */
   titleAccent: string;
+  /** One sentence under the title. */
   subtitle: string;
+  /** The form. */
   children: ReactNode;
 }
 
 // ============================================ COMPONENT ============================================
 
 /**
- * The frame shared by the sign-in and registration pages: header with logo,
- * the language and theme switcher, title and a footer
- *
+ * Sign-in and registration: the standard page frame, the big title, and the form under it.
+ * The texts come already translated from the page, so the layout never decides what a page says.
  */
-export const AuthLayout = ({
-  eyebrow,
-  title,
-  titleAccent,
-  subtitle,
-  children,
-}: IAuthLayoutProps) => {
-  const t = useTranslations('auth');
-  const { data: showcase } = useQuery(itemQueries.showcase());
-
-  const reversedShowcase = showcase?.items ? [...showcase.items].reverse() : undefined;
-
-  return (
-    <AuthRoot>
-      <AuthHeader>
-        <Logo href={LOGIN_ROUTE} />
-        <HeaderControls>
-          <LocaleSwitcher />
-          <ThemeModeToggle />
-        </HeaderControls>
-      </AuthHeader>
-
-      <ItemMarquee items={showcase?.items} tilt={-1.5} />
-
-      <AuthMain>
-        <Hero>
-          <Eyebrow>{eyebrow}</Eyebrow>
-          <AuthTitle>
-            <TitleLine>
-              <span>{title}</span>
-            </TitleLine>
-            <TitleLine>
-              <TitleAccent>{titleAccent}</TitleAccent>
-            </TitleLine>
-          </AuthTitle>
-          <AuthSubtitle>{subtitle}</AuthSubtitle>
-        </Hero>
-
-        <FormSlot>{children}</FormSlot>
-      </AuthMain>
-
-      <ItemMarquee items={reversedShowcase} tilt={1.5} isReversed />
-
-      <AuthFooter>
-        <span>Advance Storage — v1.0</span>
-        <span>{t('footer')}</span>
-      </AuthFooter>
-    </AuthRoot>
-  );
-};
+export const AuthLayout = ({ children, ...hero }: IAuthLayoutProps) => (
+  <PageShell logoHref={LOGIN_ROUTE}>
+    <PageHero {...hero} />
+    <FormSlot>{children}</FormSlot>
+  </PageShell>
+);

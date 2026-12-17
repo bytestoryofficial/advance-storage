@@ -4,7 +4,15 @@
     "loading": "Loading…",
     "retry": "Retry",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "footer": "Invite only - Item Storage"
+  },
+  "notFound": {
+    "eyebrow": "( 404 ) — Page not found",
+    "title": "This page",
+    "titleAccent": "got lost.",
+    "subtitle": "The link may be wrong, or the page has moved. Your items are safe.",
+    "action": "Back to the catalog"
   },
   "nav": {
     "catalog": "Catalog",
@@ -20,7 +28,6 @@
     "label": "Language"
   },
   "auth": {
-    "footer": "Invite only - Item Storage",
     "login": {
       "eyebrow": "( 01 ) — Sign in",
       "title": "Welcome",
