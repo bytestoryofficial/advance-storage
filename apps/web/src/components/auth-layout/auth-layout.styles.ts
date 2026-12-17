@@ -65,7 +65,7 @@ export const AuthMain = styled('main')(({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'center',
   gap: theme.spacing(5),
-  padding: theme.spacing(6, 3, 5),
+  padding: theme.spacing(1, 3, 1),
 }));
 
 export const AuthFooter = styled('footer')(({ theme }) => ({

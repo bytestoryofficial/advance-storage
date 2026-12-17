@@ -5,13 +5,18 @@ import { bpToPercent } from '../../lib/drop-chance.js';
 
 import {
   LIST_SELECT,
+  SHOWCASE_SELECT,
+  SHOWCASE_SIZE,
   type IItemDetails,
   type IItemDrop,
   type IItemListEntry,
   type IItemsPage,
+  type IShowcase,
+  type IShowcaseItem,
 } from './items.types.js';
 
 import type { IListItemsQuery } from './items.schemas.js';
+import { shuffle } from '../../lib/shuffle.js';
 
 // ============================================ CONSTANTS ============================================
 
@@ -22,6 +27,11 @@ const CATALOG_TTL_SECONDS: number = 300;
 const itemKeys = {
   detail: (id: string): string => `catalog:item:v3:${id}`,
 } as const;
+
+/** One hour: the marquee is decoration, so a fresh mix every hour is plenty. */
+const SHOWCASE_TTL_SECONDS: number = 60 * 60;
+
+const SHOWCASE_CACHED_NAME: string = 'items:showcase';
 
 // ============================================ HELPERS ============================================
 
@@ -121,6 +131,28 @@ export const listItems = async (query: IListItemsQuery): Promise<IItemsPage> => 
  */
 export const getItemById = (id: string): Promise<IItemDetails | null> => {
   return cached(itemKeys.detail(id), CATALOG_TTL_SECONDS, () => loadItemById(id));
+};
+
+/**
+ * A random set of items with baked icons for guest pages
+ *
+ * Cashed for hour, so every visitor in that hour sees the same set
+ */
+export const getShowcase = (): Promise<IShowcase> => {
+  return cached(SHOWCASE_CACHED_NAME, SHOWCASE_TTL_SECONDS, async (): Promise<IShowcase> => {
+    const rows = await prisma.item.findMany({
+      where: { asset: { iconFile: { not: null } } },
+      select: SHOWCASE_SELECT,
+    });
+
+    const items: IShowcaseItem[] = shuffle(rows)
+      .slice(0, SHOWCASE_SIZE)
+      .flatMap((row): IShowcaseItem[] =>
+        row.asset?.iconFile ? [{ id: row.id, iconFile: row.asset.iconFile }] : [],
+      );
+
+    return { items };
+  });
 };
 
 // ============================================ INVALIDATION ============================================

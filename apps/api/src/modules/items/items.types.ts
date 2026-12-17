@@ -1,4 +1,4 @@
-import type { ItemKind, ModelKind } from '@advance-storage/db';
+import type { ItemKind, ModelKind, Prisma } from '@advance-storage/db';
 
 export interface IItemListEntry {
   id: string;
@@ -44,3 +44,23 @@ export const LIST_SELECT = {
   animated: true,
   asset: { select: { iconFile: true } },
 } as const;
+
+// ============================================ SHOWCASE ============================================
+
+/** How many items the guest pages shows */
+export const SHOWCASE_SIZE: number = 12;
+
+/** All what a decorative icon needs */
+export const SHOWCASE_SELECT = {
+  id: true,
+  asset: { select: { iconFile: true } },
+} as const satisfies Prisma.ItemSelect;
+
+export interface IShowcaseItem {
+  id: string;
+  iconFile: string;
+}
+
+export interface IShowcase {
+  items: IShowcaseItem[];
+}

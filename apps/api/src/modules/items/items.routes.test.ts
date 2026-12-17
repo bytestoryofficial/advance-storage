@@ -9,7 +9,13 @@ import { resetDb } from '../../../test/reset-db.js';
 import { getJson } from '../../../test/http.js';
 import { createApp } from '../../create-app.js';
 
-import type { IItemDetails, IItemListEntry, IItemsPage } from './items.types.js';
+import {
+  SHOWCASE_SIZE,
+  type IItemDetails,
+  type IItemListEntry,
+  type IItemsPage,
+  type IShowcase,
+} from './items.types.js';
 
 const BASE: string = '/api/v1/items';
 
@@ -151,5 +157,21 @@ describe('GET /items/:id', () => {
 
     expect(status).toBe(400);
     expect(body.error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('GET /items/showcase', () => {
+  it('returns only items with icons, at most SHOWCASE_SIZE, without a session', async () => {
+    const { status, body } = await getJson<IShowcase>('/api/v1/items/showcase');
+
+    expect(status).toBe(200);
+    expect(body.items.length).toBeLessThanOrEqual(SHOWCASE_SIZE);
+    for (const item of body.items) expect(item.iconFile).toEqual(expect.any(String));
+  });
+
+  it('is not mistaken for an item id', async () => {
+    const res: Response = await createApp().request('/api/v1/items/showcase');
+
+    expect(res.status).not.toBe(400);
   });
 });

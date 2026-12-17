@@ -1,7 +1,10 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+
+import { itemQueries } from '@/features/items/items.queries';
 
 import { LOGIN_ROUTE } from '@/lib/routes';
 
@@ -22,6 +25,7 @@ import {
 import { ThemeModeToggle } from '../theme-mode-toggle/theme-mode-toggle';
 import { LocaleSwitcher } from '../locale-switcher/locale-switcher';
 import { Logo } from '../logo/logo';
+import { ItemMarquee } from '../item-marquee/item-marquee';
 
 // ============================================ TYPES ============================================
 
@@ -50,6 +54,9 @@ export const AuthLayout = ({
   children,
 }: IAuthLayoutProps) => {
   const t = useTranslations('auth');
+  const { data: showcase } = useQuery(itemQueries.showcase());
+
+  const reversedShowcase = showcase?.items ? [...showcase.items].reverse() : undefined;
 
   return (
     <AuthRoot>
@@ -60,6 +67,8 @@ export const AuthLayout = ({
           <ThemeModeToggle />
         </HeaderControls>
       </AuthHeader>
+
+      <ItemMarquee items={showcase?.items} tilt={-1.5} />
 
       <AuthMain>
         <Hero>
@@ -77,6 +86,8 @@ export const AuthLayout = ({
 
         <FormSlot>{children}</FormSlot>
       </AuthMain>
+
+      <ItemMarquee items={reversedShowcase} tilt={1.5} isReversed />
 
       <AuthFooter>
         <span>Advance Storage — v1.0</span>
