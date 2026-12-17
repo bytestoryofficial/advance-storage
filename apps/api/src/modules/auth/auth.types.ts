@@ -16,6 +16,8 @@ export interface IValidSession {
   sessionId: string;
   user: IAuthUser;
   expiresAt: Date;
+  /** From the session row: decides the lifetime and whether the cookie survives a browser restart. */
+  persistent: boolean;
   renewed: boolean;
 }
 

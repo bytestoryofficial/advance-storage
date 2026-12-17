@@ -1,19 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
-import { IRegisterBody } from '@advance-storage/shared/schemas/auth';
+import type { ILoginBody, IRegisterBody } from '@advance-storage/shared/schemas/auth';
 
 import { apiRouter, request } from '@/lib/api';
 import { LOGIN_ROUTE } from '@/lib/routes';
 
 import { authQueries } from './auth.queries';
-
-// ============================================ TYPES ============================================
-
-export interface ILoginInput {
-  username: string;
-  password: string;
-}
 
 // ============================================ HOOKS ============================================
 
@@ -22,7 +15,7 @@ export const useLogin = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: ILoginInput) => request(() => apiRouter.auth.login.$post({ json: input })),
+    mutationFn: (input: ILoginBody) => request(() => apiRouter.auth.login.$post({ json: input })),
     onSuccess: ({ user }) => {
       queryClient.clear();
       queryClient.setQueryData(authQueries.me().queryKey, user);

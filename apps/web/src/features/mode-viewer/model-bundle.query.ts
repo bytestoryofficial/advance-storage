@@ -48,7 +48,11 @@ export const modelBundleQueries = {
         const response: Response = await fetch(assetUrl(file), { signal });
 
         if (!response.ok) {
-          throw new ApiError(response.status, 'UNKNOWN', `Model ${file}: HTTP ${response.status}`);
+          throw new ApiError({
+            status: response.status,
+            code: 'UNKNOWN',
+            message: `Model ${file}: HTTP ${response.status}`,
+          });
         }
 
         return modelBundleSchema.parse(await response.json());

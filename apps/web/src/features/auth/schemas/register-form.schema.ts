@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { registerBodySchema } from '@advance-storage/shared/schemas/auth';
+import { VALIDATION } from '@advance-storage/shared/schemas/validation';
 
 /**
  * The API's rules (from the shared schema) plus one browser-only check:
@@ -8,10 +9,10 @@ import { registerBodySchema } from '@advance-storage/shared/schemas/auth';
  */
 export const registerFormSchema = registerBodySchema
   .extend({
-    confirmPassword: z.string().min(1, 'Repeat your password'),
+    confirmPassword: z.string().min(1, VALIDATION.required),
   })
   .refine((values) => values.password === values.confirmPassword, {
-    message: 'Passwords do not match',
+    message: VALIDATION.passwordsMismatch,
     path: ['confirmPassword'],
   });
 

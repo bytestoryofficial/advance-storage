@@ -1,21 +1,11 @@
-import { z } from 'zod';
+import {
+  loginBodySchema,
+  registerBodySchema,
+  type ILoginBody,
+  type IRegisterBody,
+} from '@advance-storage/shared/schemas/auth';
 
-const USERNAME_PATTERN: RegExp = /^[A-Za-z0-9_]{3,16}$/;
-
-export const loginBodySchema = z.object({
-  username: z.string().trim().min(1).max(64),
-  password: z.string().min(1).max(128),
-  remember: z.boolean().default(false),
-});
-
-export const registerBodySchema = z.object({
-  code: z.string().trim().min(1).max(64),
-  username: z
-    .string()
-    .trim()
-    .regex(USERNAME_PATTERN, 'Use your Minecraft nickname: 3–16 letters, digits or _'),
-  password: z.string().min(12, 'Use at least 12 characters').max(64),
-});
-
-export type ILoginBody = z.infer<typeof loginBodySchema>;
-export type IRegisterBody = z.infer<typeof registerBodySchema>;
+// Shared with the web forms: one set of rules for both sides.
+// Before, this file had its own copy, and the two drifted apart (password 12+ here, 8+ on the web).
+export { loginBodySchema, registerBodySchema };
+export type { ILoginBody, IRegisterBody };

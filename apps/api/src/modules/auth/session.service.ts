@@ -6,15 +6,6 @@ import { generateToken, hashToken } from './helpers/token.js';
 
 // ============================================ CONSTANTS ============================================
 
-/** A session lives 30 days */
-const SESSION_TTL_MS: number = 30 * 24 * 60 * 60 * 1000;
-
-/**
- * Extend a session only when less than 15 days are left. Active users stay logged in
- * forever, at the cost of at most one database write per session every 15 days.
- */
-const RENEW_WHEN_LEFT_MS: number = 15 * 24 * 60 * 60 * 1000;
-
 const HOUR_MS: number = 60 * 60 * 1000;
 const DAY_MS: number = 24 * HOUR_MS;
 
@@ -50,7 +41,8 @@ export const createSession = async (userId: string, persistent: boolean): Promis
  *
  * - Unknown token: `null`.
  * - Expired: deleted, then `null`.
- * - Less than 15 days left: extended to a full 30 days (`renewed: true`).
+ * - Less than half its lifetime left: extended to a full lifetime (`renewed: true`).
+ *   The lifetime depends on the session kind (see `SESSION_POLICY`).
  */
 export const validateSession = async (token: string): Promise<IValidSession | null> => {
   const session = await prisma.session.findUnique({
@@ -58,6 +50,7 @@ export const validateSession = async (token: string): Promise<IValidSession | nu
     select: {
       id: true,
       expiresAt: true,
+      persistent: true,
       user: { select: { id: true, username: true, role: true } },
     },
   });
@@ -65,22 +58,24 @@ export const validateSession = async (token: string): Promise<IValidSession | nu
   if (!session) return null;
 
   const now: number = Date.now();
+  const policy: ISessionPolicy = policyFor(session.persistent);
 
   if (session.expiresAt.getTime() <= now) {
     await prisma.session.deleteMany({ where: { id: session.id } });
     return null;
   }
 
-  if (session.expiresAt.getTime() - now > RENEW_WHEN_LEFT_MS) {
+  if (session.expiresAt.getTime() - now > policy.renewWhenLeftMs) {
     return {
       sessionId: session.id,
       user: session.user,
       expiresAt: session.expiresAt,
+      persistent: session.persistent,
       renewed: false,
     };
   }
 
-  const expiresAt: Date = new Date(now + SESSION_TTL_MS);
+  const expiresAt: Date = new Date(now + policy.ttlMs);
   const { count } = await prisma.session.updateMany({
     where: { id: session.id },
     data: { expiresAt },
@@ -88,7 +83,13 @@ export const validateSession = async (token: string): Promise<IValidSession | nu
 
   if (count == 0) return null;
 
-  return { sessionId: session.id, user: session.user, expiresAt, renewed: true };
+  return {
+    sessionId: session.id,
+    user: session.user,
+    expiresAt,
+    persistent: session.persistent,
+    renewed: true,
+  };
 };
 
 /** Deletes the session behind a token. Unknown tokens are ignored: logout must always succeed. */

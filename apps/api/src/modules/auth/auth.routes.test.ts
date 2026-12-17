@@ -9,7 +9,7 @@ import { generateToken, hashToken } from './helpers/token.js';
 import { hashPassword } from './helpers/password.js';
 import { createApp } from '../../create-app.js';
 
-import { createInviteCode, DAY_MS } from '../../../test/auth.js';
+import { createInviteCode, DAY_MS, HOUR_MS } from '../../../test/auth.js';
 import type { IAuthUser } from './auth.types.js';
 
 import { resetDb } from '../../../test/reset-db.js';
@@ -38,11 +38,18 @@ const createUser = async (username: string = 'Maks_Pro'): Promise<string> => {
 const getMe = (app: ReturnType<typeof createApp>, cookie?: string) =>
   app.request(`${BASE}/me`, { headers: cookie ? { Cookie: cookie } : {} });
 
-/** Inserts a session directly, with any expiry; returns the cookie for it. */
-const sessionCookieExpiringIn = async (userId: string, ms: number): Promise<string> => {
+/**
+ * Inserts a session directly, with any expiry; returns the cookie for it.
+ * Persistent by default ("Keep me signed in"); pass `false` for a browser-only session.
+ */
+const sessionCookieExpiringIn = async (
+  userId: string,
+  ms: number,
+  persistent: boolean = true,
+): Promise<string> => {
   const token: string = generateToken();
   await prisma.session.create({
-    data: { tokenHash: hashToken(token), userId, expiresAt: new Date(Date.now() + ms) },
+    data: { tokenHash: hashToken(token), userId, expiresAt: new Date(Date.now() + ms), persistent },
   });
 
   return `session=${token}`;
@@ -77,6 +84,7 @@ describe('POST /auth/login', () => {
     const res: Response = await post(newApp(), '/login', {
       username: 'Maks_Pro',
       password: PASSWORD,
+      remember: false,
     });
 
     expect(res.status).toBe(200);
@@ -99,6 +107,7 @@ describe('POST /auth/login', () => {
     const res: Response = await post(newApp(), '/login', {
       username: 'maks_pro',
       password: PASSWORD,
+      remember: false,
     });
 
     expect(res.status).toBe(200);
@@ -109,6 +118,7 @@ describe('POST /auth/login', () => {
     const res: Response = await post(newApp(), '/login', {
       username: 'Maks_Pro',
       password: 'nope',
+      remember: false,
     });
 
     expect(res.status).toBe(401);
@@ -121,10 +131,10 @@ describe('POST /auth/login', () => {
     const app = newApp();
 
     const wrongPassword = (await (
-      await post(app, '/login', { username: 'Maks_Pro', password: 'nope' })
+      await post(app, '/login', { username: 'Maks_Pro', password: 'nope', remember: false })
     ).json()) as IErrorBody;
     const unknownUser = (await (
-      await post(app, '/login', { username: 'Nobody', password: 'nope' })
+      await post(app, '/login', { username: 'Nobody', password: 'nope', remember: false })
     ).json()) as IErrorBody;
 
     expect(unknownUser.error.code).toBe(wrongPassword.error.code);
@@ -135,9 +145,13 @@ describe('POST /auth/login', () => {
     await createUser();
     const app = newApp({ loginRateLimitMax: 2 });
 
-    await post(app, '/login', { username: 'Maks_Pro', password: 'nope' });
-    await post(app, '/login', { username: 'Maks_Pro', password: 'nope' });
-    const third: Response = await post(app, '/login', { username: 'Maks_Pro', password: PASSWORD });
+    await post(app, '/login', { username: 'Maks_Pro', password: 'nope', remember: false });
+    await post(app, '/login', { username: 'Maks_Pro', password: 'nope', remember: false });
+    const third: Response = await post(app, '/login', {
+      username: 'Maks_Pro',
+      password: PASSWORD,
+      remember: false,
+    });
 
     expect(third.status).toBe(429);
   });
@@ -146,7 +160,11 @@ describe('POST /auth/login', () => {
     await createUser();
     const app = createApp({ rateLimitStore: downStore });
 
-    const login: Response = await post(app, '/login', { username: 'Maks_Pro', password: PASSWORD });
+    const login: Response = await post(app, '/login', {
+      username: 'Maks_Pro',
+      password: PASSWORD,
+      remember: false,
+    });
     expect(login.status).toBe(503);
 
     const catalog: Response = await app.request('/api/v1/collections');
@@ -159,7 +177,11 @@ describe('POST /auth/logout', () => {
     await createUser();
     const app = newApp();
 
-    const login: Response = await post(app, '/login', { username: 'Maks_Pro', password: PASSWORD });
+    const login: Response = await post(app, '/login', {
+      username: 'Maks_Pro',
+      password: PASSWORD,
+      remember: false,
+    });
     const logout: Response = await post(app, '/logout', undefined, cookieFrom(login));
 
     expect(logout.status).toBe(204);
@@ -183,7 +205,11 @@ describe('GET /auth/me', () => {
     await createUser();
     const app = newApp();
 
-    const login: Response = await post(app, '/login', { username: 'Maks_Pro', password: PASSWORD });
+    const login: Response = await post(app, '/login', {
+      username: 'Maks_Pro',
+      password: PASSWORD,
+      remember: false,
+    });
     const me: Response = await getMe(app, cookieFrom(login));
 
     expect(me.status).toBe(200);
@@ -196,7 +222,7 @@ describe('GET /auth/me', () => {
     const app = newApp();
 
     const cookie: string = cookieFrom(
-      await post(app, '/login', { username: 'Maks_Pro', password: PASSWORD }),
+      await post(app, '/login', { username: 'Maks_Pro', password: PASSWORD, remember: false }),
     );
     await post(app, '/logout', undefined, cookie);
 
@@ -226,6 +252,23 @@ describe('GET /auth/me', () => {
 
     const session = await prisma.session.findFirstOrThrow();
     expect(session.expiresAt.getTime()).toBeGreaterThan(Date.now() + 29 * DAY_MS);
+  });
+
+  it('renews a browser-only session for 12 hours, without turning it into a persistent cookie', async () => {
+    const userId: string = await createUser();
+    const cookie: string = await sessionCookieExpiringIn(userId, 3 * HOUR_MS, false);
+
+    const me: Response = await getMe(newApp(), cookie);
+
+    expect(me.status).toBe(200);
+
+    const setCookie: string = me.headers.get('set-cookie') ?? '';
+    expect(setCookie).toMatch(/^session=/);
+    expect(setCookie).not.toMatch(/Max-Age|Expires/i);
+
+    const session = await prisma.session.findFirstOrThrow();
+    expect(session.expiresAt.getTime()).toBeGreaterThan(Date.now() + 11 * HOUR_MS);
+    expect(session.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 12 * HOUR_MS);
   });
 
   it('ignores a cookie with an unknown token and clears it', async () => {

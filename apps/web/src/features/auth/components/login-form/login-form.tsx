@@ -17,6 +17,7 @@ import { type ILoginBody, loginBodySchema } from '@advance-storage/shared/schema
 import { PasswordField } from '@/components/password-field/password-field';
 
 import { useCountdown } from '@/hooks/use-countdown';
+import { useValidationMessage } from '@/hooks/use-validation-message';
 
 import { safeRedirectPath } from '@/lib/safe-redirect';
 import { errorMessage } from '@/lib/error-message';
@@ -46,6 +47,7 @@ const FALLBACK_LOCK_SECONDS: number = 60;
  */
 export const LoginForm = () => {
   const t = useTranslations('auth.login');
+  const translateError = useValidationMessage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useLogin();
@@ -126,7 +128,7 @@ export const LoginForm = () => {
         autoComplete="username"
         fullWidth
         error={Boolean(errors.username)}
-        helperText={errors.username?.message}
+        helperText={translateError(errors.username?.message)}
       />
 
       <PasswordField
@@ -139,7 +141,7 @@ export const LoginForm = () => {
         autoComplete="current-password"
         fullWidth
         error={Boolean(errors.password)}
-        helperText={errors.password?.message}
+        helperText={translateError(errors.password?.message)}
       />
 
       <FormMeta>

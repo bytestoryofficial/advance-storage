@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { VALIDATION } from './validation';
+
 // ============================================ RULES ============================================
 
 /** Minecraft nickname: 3–16 letters, digits or _. Same rule as the `user_username_format_chk` constraint. */
@@ -17,22 +19,20 @@ export const PASSWORD_MAX_LENGTH: number = 256;
  * an attacker which names can't exist.
  */
 export const loginBodySchema = z.object({
-  username: z.string().trim().min(1, 'Enter your username').max(64),
+  username: z.string().trim().min(1, VALIDATION.required).max(64, VALIDATION.tooLong),
   // Never trimmed: spaces are part of the password
-  password: z.string().min(1, 'Enter your password').max(PASSWORD_MAX_LENGTH),
+  password: z.string().min(1, VALIDATION.required).max(PASSWORD_MAX_LENGTH, VALIDATION.tooLong),
+  /** "Keep me signed in": a 30-day cookie instead of one that ends with the browser. */
   remember: z.boolean(),
 });
 
 export const registerBodySchema = z.object({
-  code: z.string().trim().min(1, 'Enter your invite code').max(64),
-  username: z
-    .string()
-    .trim()
-    .regex(USERNAME_PATTERN, 'Use your Minecraft nickname: 3–16 letters, digits or _'),
+  code: z.string().trim().min(1, VALIDATION.required).max(64, VALIDATION.tooLong),
+  username: z.string().trim().regex(USERNAME_PATTERN, VALIDATION.usernameFormat),
   password: z
     .string()
-    .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`)
-    .max(PASSWORD_MAX_LENGTH),
+    .min(PASSWORD_MIN_LENGTH, VALIDATION.passwordTooShort)
+    .max(PASSWORD_MAX_LENGTH, VALIDATION.tooLong),
 });
 
 // ============================================ TYPES ============================================

@@ -40,7 +40,10 @@ export const loadSession = createMiddleware<IAppEnv>(async (context, next: Next)
       context.set('user', session.user);
       context.set('sessionId', session.sessionId);
 
-      if (session.renewed) setSessionCookie(context, token, session.expiresAt);
+      // Keeps the cookie type: a browser-session cookie must never become a 30-day one on renewal
+      if (session.renewed) {
+        setSessionCookie(context, token, session.expiresAt, session.persistent);
+      }
     } else clearSessionCookie(context);
   }
 

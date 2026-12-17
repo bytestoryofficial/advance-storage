@@ -15,6 +15,7 @@ import { ApiError } from '@/lib/api';
 
 import { PasswordLengthMeter } from '../password-length-meter/password-length-meter';
 import { PasswordField } from '@/components/password-field/password-field';
+import { useValidationMessage } from '@/hooks/use-validation-message';
 
 import {
   IRegisterFormValues,
@@ -41,6 +42,7 @@ const DEFAULT_VALUES: IRegisterFormValues = {
 
 export const RegisterForm = () => {
   const t = useTranslations('auth.register');
+  const translateError = useValidationMessage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const registerMutation = useRegister();
@@ -109,7 +111,7 @@ export const RegisterForm = () => {
   const formError: ReactNode = serverError && <Alert severity="error">{serverError}</Alert>;
 
   const codeHelper: string = codeFromLink ? t('codeFromLink') : t('codeHint');
-  const passwordHelper: ReactNode = errors.password?.message ?? (
+  const passwordHelper: ReactNode = translateError(errors.password?.message) ?? (
     <PasswordLengthMeter password={password} />
   );
 
@@ -128,7 +130,7 @@ export const RegisterForm = () => {
         autoFocus={!codeFromLink}
         fullWidth
         error={Boolean(errors.code)}
-        helperText={errors.code?.message ?? codeHelper}
+        helperText={translateError(errors.code?.message) ?? codeHelper}
       />
 
       <TextField
@@ -142,7 +144,7 @@ export const RegisterForm = () => {
         autoFocus={Boolean(codeFromLink)}
         fullWidth
         error={Boolean(errors.username)}
-        helperText={errors.username?.message ?? t('usernameHint')}
+        helperText={translateError(errors.username?.message) ?? t('usernameHint')}
       />
 
       <PasswordField
@@ -168,7 +170,7 @@ export const RegisterForm = () => {
         autoComplete="new-password"
         fullWidth
         error={Boolean(errors.confirmPassword)}
-        helperText={errors.confirmPassword?.message}
+        helperText={translateError(errors.confirmPassword?.message)}
       />
 
       <Button

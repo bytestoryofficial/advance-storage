@@ -43,7 +43,7 @@
       "title": "Join the",
       "titleAccent": "platform.",
       "subtitle": "You need an invite code from a admin.",
-            "code": "Invite code",
+      "code": "Invite code",
       "codeHint": "The code an admin sent you",
       "codeFromLink": "Invite code from your link",
       "username": "Minecraft nickname",
@@ -64,5 +64,12 @@
         "strong": "Great length"
       }
     }
+  },
+  "validation": {
+    "required": "This field is required.",
+    "usernameFormat": "Use your Minecraft nickname: 3–16 letters, digits or _.",
+    "passwordTooShort": "Use at least {min} characters.",
+    "tooLong": "This is too long.",
+    "passwordsMismatch": "Passwords don't match."
   }
 }

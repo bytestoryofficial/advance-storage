@@ -19,6 +19,10 @@ export const SESSION_COOKIE: string = IS_PRODUCTION ? '__Host-session' : 'sessio
  * - `httpOnly`: JavaScript can't read it, so an XSS bug can't steal the session.
  * - `sameSite: Lax`: not sent on cross-site POSTs, the main CSRF defense.
  * - `secure`: HTTPS only (in production).
+ * - Persistent: expires with the session. Not persistent: no expiry at all, so the browser
+ *   deletes it when it closes (a "session cookie").
+ *
+ * @param persistent - From the session row: "Keep me signed in" was ticked.
  */
 export const setSessionCookie = (
   context: Context,
@@ -31,8 +35,6 @@ export const setSessionCookie = (
     secure: IS_PRODUCTION,
     sameSite: 'Lax',
     path: '/',
-    expires: expiresAt,
-    maxAge: 60 * 60 * 24 * 30,
     ...(persistent && {
       expires: expiresAt,
       maxAge: Math.floor((expiresAt.getTime() - Date.now()) / 1000),
