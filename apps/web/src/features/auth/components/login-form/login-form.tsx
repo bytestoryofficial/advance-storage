@@ -16,8 +16,9 @@ import { type ILoginBody, loginBodySchema } from '@advance-storage/shared/schema
 
 import { PasswordField } from '@/components/password-field/password-field';
 
-import { useCountdown } from '@/hooks/use-countdown';
+import { usePageTransition } from '@/providers/page-transition-provider';
 import { useValidationMessage } from '@/hooks/use-validation-message';
+import { useCountdown } from '@/hooks/use-countdown';
 
 import { safeRedirectPath } from '@/lib/safe-redirect';
 import { errorMessage } from '@/lib/error-message';
@@ -51,6 +52,7 @@ export const LoginForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useLogin();
+  const { play } = usePageTransition();
 
   const { secondsLeft, start: startLock } = useCountdown();
   const isLocked: boolean = secondsLeft > 0;
@@ -90,7 +92,12 @@ export const LoginForm = () => {
     if (login.isPending || isLocked) return;
 
     login.mutate(values, {
-      onSuccess: () => router.replace(safeRedirectPath(searchParams.get('next'))),
+      onSuccess: () =>
+        play({
+          variant: 'drop',
+          onCovered: () => router.replace(safeRedirectPath(searchParams.get('next'))),
+          holdUntilReleased: true,
+        }),
       onError: handleLoginError,
     });
   };

@@ -1,27 +1,52 @@
 'use client';
 
-import { Alert, Button, CircularProgress } from '@mui/material';
-import { useEffect, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { authQueries } from '@/features/auth/auth.queries';
 
-import { Centered } from './require-auth.styles';
+import { usePageTransition } from '@/providers/page-transition-provider';
+import { useScrollLock } from '@/hooks/use-scroll-lock';
 
 import { LOGIN_ROUTE } from '@/lib/routes';
+
+import { AppPreloader } from '../app-preloader/app-preloader';
+
+import { AppLayer } from './require-auth.styles';
+import { BootError } from './boot-error';
+
+// ============================================ TYPES ============================================
 
 interface IRequireAuthProps {
   children: ReactNode;
 }
 
+// ============================================ COMPONENT ============================================
+
 /**
  * Renders its children only for a logged-in user. Catches what the proxy can't see:
  * a cookie that exists but that the API no longer accepts (expired, revoked).
+ *
+ * Cold load (reload, new tab): the boot preloader covers the app while it renders underneath.
  */
 export const RequireAuth = ({ children }: IRequireAuthProps) => {
   const { data: user, error, isFetching, isPending, refetch } = useQuery(authQueries.me());
   const router = useRouter();
+  const { isActive, play, release } = usePageTransition();
+
+  const [isPreloaderShown, setIsPreloaderShown] = useState<boolean>(true);
+
+  useScrollLock(isPreloaderShown);
+
+  // handlers ----------------------
+  const handleOpen = (): void => play({ onCovered: () => setIsPreloaderShown(false) });
+
+  const handleRetry = (): void => {
+    void refetch();
+  };
+
+  // effects -----------------------
 
   useEffect(() => {
     if (isPending || user !== null) return;
@@ -30,30 +55,24 @@ export const RequireAuth = ({ children }: IRequireAuthProps) => {
     router.replace(`${LOGIN_ROUTE}?next=${encodeURIComponent(`${pathname}${search}`)}`);
   }, [isPending, user, router]);
 
-  if (error && !user) {
-    return (
-      <Centered>
-        <Alert
-          severity="error"
-          action={
-            <Button disabled={isFetching} onClick={() => void refetch()}>
-              {isFetching ? 'Retrying…' : 'Retry'}
-            </Button>
-          }
-        >
-          {error.message}
-        </Alert>
-      </Centered>
-    );
-  }
+  useEffect(() => {
+    if (user) release();
+  }, [user, release]);
 
-  if (isPending || !user) {
-    return (
-      <Centered>
-        <CircularProgress aria-label="Checking your session" />
-      </Centered>
-    );
-  }
+  if (error && !user) return <BootError isRetrying={isFetching} onRetry={handleRetry} />;
 
-  return children;
+  // layers -----------------------
+
+  const app = user && <AppLayer inert={isPreloaderShown}>{children}</AppLayer>;
+
+  const preloader = isPreloaderShown && (
+    <AppPreloader username={user?.username ?? null} isPaused={isActive} onOpen={handleOpen} />
+  );
+
+  return (
+    <>
+      {app}
+      {preloader}
+    </>
+  );
 };

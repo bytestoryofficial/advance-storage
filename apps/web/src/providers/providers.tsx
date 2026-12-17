@@ -14,6 +14,8 @@ import { type ReactNode } from 'react';
 
 import { authQueries } from '@/features/auth/auth.queries';
 
+import { PageTransitionProvider } from './page-transition-provider';
+
 import { ApiError, isUnauthorizedError } from '@/lib/api';
 
 import { DEFAULT_MODE, MODE_STORAGE_KEY } from '@/theme/theme.constants';
@@ -101,7 +103,7 @@ export const Providers = ({ children }: IProvidersProps) => {
             disableTransitionOnChange
           >
             <CssBaseline />
-            {children}
+            <PageTransitionProvider>{children}</PageTransitionProvider>
           </ThemeProvider>
         </MotionConfig>
       </LazyMotion>

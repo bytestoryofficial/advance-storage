@@ -19,7 +19,7 @@ export const rise = keyframes`
 `;
 
 /** Slides a title line up from behind its mask: the "text appearing from a slot" effect. */
-const reveal = keyframes`
+export const reveal = keyframes`
   from { transform: translateY(105%); }
   to   { transform: none; }
 `;
@@ -41,10 +41,12 @@ export const entrance = (name: ReturnType<typeof keyframes>, delayMs: number) =>
 
 export const Hero = styled('div')({ textAlign: 'center' });
 
-/**
- * A huge outlined number behind the title, like "404". Outline only, in the field-line colour,
- * so it reads as texture and never competes with the real heading.
- */
+export const HeroActions = styled('div')({
+  display: 'flex',
+  justifyContent: 'center',
+  ...entrance(rise, step(4)),
+});
+
 export const HeroNumber = styled('p')(({ theme }) => ({
   margin: theme.spacing(0, 0, -2),
   fontSize: 'clamp(7rem, 18vw, 13rem)',
@@ -70,11 +72,9 @@ export const HeroTitle = styled('h1')(({ theme }) => ({
   fontSize: 'clamp(2.75rem, 5.4vw, 4.5rem)',
 }));
 
-/** The mask: hides the line while it's still below its slot. */
 export const TitleLine = styled('span')({
   display: 'block',
   overflow: 'hidden',
-  // Room for descenders (у, р, g) inside the mask, without changing the line spacing
   paddingBottom: '0.08em',
   marginBottom: '-0.08em',
 

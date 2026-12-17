@@ -72,6 +72,30 @@
       }
     }
   },
+  "preloader": {
+    "label": "Loading your storage",
+    "status": "( Ready )",
+    "eyebrow": "( 100% ) — Loaded",
+    "title": "Your storage",
+    "titleAccent": "is ready.",
+    "subtitle": "Welcome back, {username}. Your inventory and prices are up to date.",
+    "open": "Open catalog",
+    "done": "Done",
+    "steps": {
+      "cases": "Opening cases",
+      "icons": "Baking item icons",
+      "currency": "Counting sapphires & matix",
+      "inventory": "Syncing your inventory"
+    },
+    "error": {
+      "eyebrow": "( ! ) — Connection lost",
+      "title": "We couldn’t",
+      "titleAccent": "reach storage.",
+      "subtitle": "The server didn’t answer. Check your connection and try again.",
+      "retry": "Try again",
+      "retrying": "Retrying…"
+    }
+  },
   "validation": {
     "required": "This field is required.",
     "usernameFormat": "Use your Minecraft nickname: 3–16 letters, digits or _.",

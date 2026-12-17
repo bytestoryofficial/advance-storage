@@ -15,6 +15,7 @@ import { ApiError } from '@/lib/api';
 
 import { PasswordLengthMeter } from '../password-length-meter/password-length-meter';
 import { PasswordField } from '@/components/password-field/password-field';
+import { usePageTransition } from '@/providers/page-transition-provider';
 import { useValidationMessage } from '@/hooks/use-validation-message';
 
 import {
@@ -46,6 +47,7 @@ export const RegisterForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registerMutation = useRegister();
+  const { play } = usePageTransition();
 
   const codeFromLink: string = searchParams.get('code') ?? '';
 
@@ -94,7 +96,11 @@ export const RegisterForm = () => {
 
     registerMutation.mutate(
       { code, username, password: newPassword },
-      { onSuccess: () => router.replace('/'), onError: handleRegisterError },
+      {
+        onSuccess: () =>
+          play({ variant: 'drop', onCovered: () => router.replace('/'), holdUntilReleased: true }),
+        onError: handleRegisterError,
+      },
     );
   };
 

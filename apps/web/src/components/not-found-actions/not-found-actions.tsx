@@ -4,7 +4,7 @@ import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import Button from '@mui/material/Button';
 import Link from 'next/link';
 
-import { Actions } from './not-found-actions.styles';
+import { HeroActions } from '../page-hero/page-hero.styles';
 
 // ============================================ TYPES ============================================
 
@@ -25,9 +25,9 @@ interface INotFoundActionsProps {
  * component and only passes plain strings across the boundary.
  */
 export const NotFoundActions = ({ label, href }: INotFoundActionsProps) => (
-  <Actions>
+  <HeroActions>
     <Button component={Link} href={href} variant="pill" endIcon={<ArrowForwardRounded />}>
       {label}
     </Button>
-  </Actions>
+  </HeroActions>
 );
