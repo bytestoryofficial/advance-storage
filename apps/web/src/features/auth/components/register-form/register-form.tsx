@@ -1,15 +1,20 @@
 'use client';
 
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import { Alert, Button, Link, TextField } from '@mui/material';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { ReactNode, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
-import { errorMessage } from '@/lib/error-message';
+import { LOGIN_ROUTE, REGISTER_ROUTE } from '@/lib/routes';
 import { applyFieldErrors } from '@/lib/form-errors';
-import { REGISTER_ROUTE } from '@/lib/routes';
+import { errorMessage } from '@/lib/error-message';
 import { ApiError } from '@/lib/api';
+
+import { PasswordLengthMeter } from '../password-length-meter/password-length-meter';
+import { PasswordField } from '@/components/password-field/password-field';
 
 import {
   IRegisterFormValues,
@@ -17,9 +22,11 @@ import {
   registerFormSchema,
 } from '../../schemas/register-form.schema';
 
-import { Form, Hint } from '../auth-form.styles';
+import { PASSWORD_PLACEHOLDER, STATIC_LABEL_PROPS } from '../auth-form.constants';
 
 import { useRegister } from '../../use-auth-mutations';
+
+import { Form, Hint } from '../auth-form.styles';
 
 // ============================================ СONSTANTS ===========================================
 
@@ -33,6 +40,7 @@ const DEFAULT_VALUES: IRegisterFormValues = {
 // ============================================ COMPONENT ============================================
 
 export const RegisterForm = () => {
+  const t = useTranslations('auth.register');
   const router = useRouter();
   const searchParams = useSearchParams();
   const registerMutation = useRegister();
@@ -43,6 +51,7 @@ export const RegisterForm = () => {
     register,
     handleSubmit,
     setError,
+    control,
     formState: { errors },
   } = useForm<IRegisterFormValues>({
     resolver: zodResolver(registerFormSchema),
@@ -52,94 +61,128 @@ export const RegisterForm = () => {
     },
   });
 
+  const password: string = useWatch({ control, name: 'password' });
+
   useEffect(() => {
     if (codeFromLink) router.replace(REGISTER_ROUTE, { scroll: false });
   }, [codeFromLink, router]);
 
-  const onSubmit = ({ code, username, password }: IRegisterFormValues): void => {
+  // handlers ----------------------------
+
+  const handleRegisterError = (error: unknown): void => {
+    if (error instanceof ApiError) {
+      if (applyFieldErrors(error, setError, REGISTER_API_FIELDS)) return;
+
+      if (error.status === 409) {
+        setError('username', { message: t('usernameTaken') });
+        return;
+      }
+
+      if (error.status === 400) {
+        setError('code', { message: t('codeInvalid') });
+        return;
+      }
+    }
+
+    setError('root.server', { message: errorMessage(error) });
+  };
+
+  const onSubmit = ({ code, username, password: newPassword }: IRegisterFormValues): void => {
     if (registerMutation.isPending) return;
 
     registerMutation.mutate(
-      { code, username, password },
-      {
-        onSuccess: () => router.replace('/'),
-        onError: (error: unknown) => {
-          if (error instanceof ApiError) {
-            if (applyFieldErrors(error, setError, REGISTER_API_FIELDS)) return;
-
-            if (error.status === 409) {
-              setError('username', { message: 'This username is already taken' });
-              return;
-            }
-
-            if (error.status === 400) {
-              setError('code', { message: 'This invite code is invalid, used or expired' });
-              return;
-            }
-          }
-
-          setError('root', { message: errorMessage(error) });
-        },
-      },
+      { code, username, password: newPassword },
+      { onSuccess: () => router.replace('/'), onError: handleRegisterError },
     );
   };
 
   // REFS -------------------
+
   const { ref: codeRef, ...codeField } = register('code');
   const { ref: usernameRef, ...usernameField } = register('username');
   const { ref: passwordRef, ...passwordField } = register('password');
   const { ref: confirmRef, ...confirmField } = register('confirmPassword');
 
-  const serverError: string | undefined = errors.root?.message;
+  // Renders -------------------
+
+  const serverError: string | undefined = errors.root?.server?.message;
   const formError: ReactNode = serverError && <Alert severity="error">{serverError}</Alert>;
+
+  const codeHelper: string = codeFromLink ? t('codeFromLink') : t('codeHint');
+  const passwordHelper: ReactNode = errors.password?.message ?? (
+    <PasswordLengthMeter password={password} />
+  );
 
   return (
     <Form onSubmit={handleSubmit(onSubmit)} noValidate>
+      {formError}
+
       <TextField
         {...codeField}
         inputRef={codeRef}
-        label="Invite code"
+        variant="standard"
+        label={t('code')}
+        slotProps={STATIC_LABEL_PROPS}
         autoComplete="off"
         spellCheck={false}
         autoFocus={!codeFromLink}
+        fullWidth
         error={Boolean(errors.code)}
-        helperText={errors.code?.message ?? 'The code an admin sent you'}
+        helperText={errors.code?.message ?? codeHelper}
       />
+
       <TextField
         {...usernameField}
         inputRef={usernameRef}
-        label="Minecraft nickname"
+        variant="standard"
+        label={t('username')}
+        placeholder={t('usernamePlaceholder')}
+        slotProps={STATIC_LABEL_PROPS}
         autoComplete="username"
         autoFocus={Boolean(codeFromLink)}
+        fullWidth
         error={Boolean(errors.username)}
-        helperText={errors.username?.message ?? 'Your exact in-game name'}
+        helperText={errors.username?.message ?? t('usernameHint')}
       />
-      <TextField
+
+      <PasswordField
         {...passwordField}
         inputRef={passwordRef}
-        type="password"
-        label="Password"
+        variant="standard"
+        label={t('password')}
+        placeholder={PASSWORD_PLACEHOLDER}
+        slotProps={STATIC_LABEL_PROPS}
         autoComplete="new-password"
+        fullWidth
         error={Boolean(errors.password)}
-        helperText={errors.password?.message ?? 'At least 12 characters; a long phrase works best'}
+        helperText={passwordHelper}
       />
-      <TextField
+
+      <PasswordField
         {...confirmField}
         inputRef={confirmRef}
-        type="password"
-        label="Repeat password"
+        variant="standard"
+        label={t('confirmPassword')}
+        placeholder={PASSWORD_PLACEHOLDER}
+        slotProps={STATIC_LABEL_PROPS}
         autoComplete="new-password"
+        fullWidth
         error={Boolean(errors.confirmPassword)}
         helperText={errors.confirmPassword?.message}
       />
-      {formError}
 
-      <Button type="submit" variant="contained" size="large" loading={registerMutation.isPending}>
-        Create account
+      <Button
+        type="submit"
+        variant="pill"
+        fullWidth
+        loading={registerMutation.isPending}
+        endIcon={<ArrowForwardRounded />}
+      >
+        {t('submit')}
       </Button>
 
       <Hint>
-        Already have an account? <Link href="/login">Log in</Link>
+        {t('hasAccount')} <Link href={LOGIN_ROUTE}>{t('signIn')}</Link>
       </Hint>
     </Form>
   );

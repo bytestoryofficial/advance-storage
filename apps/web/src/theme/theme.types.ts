@@ -25,6 +25,7 @@ export interface IColorTokens {
   sapphire: string;
   matix: string;
   rarity: IRarityTokens;
+  placeholder: string;
 }
 
 // ============================================ MUI AUGMENTATION ============================================
@@ -39,6 +40,7 @@ declare module '@mui/material/styles' {
     accentText: string;
     currency: ICurrencyTokens;
     rarity: IRarityTokens;
+    placeholder: string;
   }
 
   interface PaletteOptions {
@@ -47,6 +49,7 @@ declare module '@mui/material/styles' {
     accentText?: string;
     currency?: ICurrencyTokens;
     rarity?: IRarityTokens;
+    placeholder?: string;
   }
 }
 

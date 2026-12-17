@@ -24,6 +24,7 @@ const toPalette = (tokens: IColorTokens): PaletteOptions => ({
   accentText: tokens.accentText,
   currency: { sapphire: tokens.sapphire, matix: tokens.matix },
   rarity: tokens.rarity,
+  placeholder: tokens.placeholder,
 });
 
 // ============================================ THEME ============================================
@@ -124,6 +125,7 @@ export const theme = createTheme({
             borderBottomColor: theme.vars.palette.fieldLine,
             transition: `border-bottom-color ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
           },
+
           '&:hover:not(.Mui-disabled, .Mui-error)::before': {
             borderBottom: `1px solid ${theme.vars.palette.text.primary}`,
           },
@@ -134,7 +136,7 @@ export const theme = createTheme({
           },
 
           '& input::placeholder': {
-            color: theme.vars.palette.text.disabled,
+            color: theme.vars.palette.placeholder,
             opacity: 1,
           },
         }),

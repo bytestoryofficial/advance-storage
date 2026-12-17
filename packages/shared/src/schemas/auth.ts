@@ -5,7 +5,7 @@ import { z } from 'zod';
 /** Minecraft nickname: 3–16 letters, digits or _. Same rule as the `user_username_format_chk` constraint. */
 export const USERNAME_PATTERN: RegExp = /^[A-Za-z0-9_]{3,16}$/;
 
-export const PASSWORD_MIN_LENGTH: number = 12;
+export const PASSWORD_MIN_LENGTH: number = 8;
 
 /** Capped so nobody can make the server hash megabytes. */
 export const PASSWORD_MAX_LENGTH: number = 256;

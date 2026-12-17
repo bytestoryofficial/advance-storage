@@ -23,6 +23,7 @@ export const darkTokens: IColorTokens = {
     legendary: '#F59E0B',
     mythic: '#F0524F',
   },
+  placeholder: '#585964',
 };
 
 export const lightTokens: IColorTokens = {
@@ -48,6 +49,7 @@ export const lightTokens: IColorTokens = {
     legendary: '#B45309',
     mythic: '#C62828',
   },
+  placeholder: '#9A9CA6',
 };
 
 export interface ISurfaceTokens {

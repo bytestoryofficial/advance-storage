@@ -42,7 +42,27 @@
       "eyebrow": "( 02 ) — Create account",
       "title": "Join the",
       "titleAccent": "clan.",
-      "subtitle": "You need an invite code from a clan admin."
+      "subtitle": "You need an invite code from a clan admin.",
+            "code": "Invite code",
+      "codeHint": "The code an admin sent you",
+      "codeFromLink": "Invite code from your link",
+      "username": "Minecraft nickname",
+      "usernamePlaceholder": "Your in-game nickname",
+      "usernameHint": "3–16 characters: letters, numbers and _",
+      "password": "Password",
+      "confirmPassword": "Repeat password",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "usernameTaken": "This nickname is already taken.",
+      "codeInvalid": "This invite code is invalid, used or expired.",
+      "length": {
+        "empty": "At least {min} characters. A long phrase works best.",
+        "short": "Too short: {count} of {min} characters",
+        "ok": "Long enough",
+        "good": "Good length",
+        "strong": "Great length"
+      }
     }
   }
 }
