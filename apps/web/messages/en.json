@@ -41,8 +41,8 @@
     "register": {
       "eyebrow": "( 02 ) — Create account",
       "title": "Join the",
-      "titleAccent": "clan.",
-      "subtitle": "You need an invite code from a clan admin.",
+      "titleAccent": "platform.",
+      "subtitle": "You need an invite code from a admin.",
             "code": "Invite code",
       "codeHint": "The code an admin sent you",
       "codeFromLink": "Invite code from your link",
