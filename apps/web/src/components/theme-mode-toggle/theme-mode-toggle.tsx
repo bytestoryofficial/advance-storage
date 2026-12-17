@@ -1,13 +1,14 @@
 'use client';
 import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
-import { IconButton, Tooltip } from '@mui/material';
 import { useTranslations } from 'next-intl';
+import { Tooltip } from '@mui/material';
 import type { ReactNode } from 'react';
 
 import { useSavePreference } from '@/features/settings';
 
 import { type TResolveMode, useThemeMode } from '@/hooks/use-theme-mode';
+import { ModeButton } from './theme-mode-toggle.styles';
 
 // ============================================ TYPES ============================================
 
@@ -40,9 +41,9 @@ export const ThemeModeToggle = () => {
 
   if (!resolvedMode)
     return (
-      <IconButton size="small" disabled aria-hidden tabIndex={-1}>
+      <ModeButton size="small" disabled aria-hidden tabIndex={-1}>
         <DarkModeOutlined fontSize="small" sx={{ visibility: 'hidden' }} />
-      </IconButton>
+      </ModeButton>
     );
 
   const { labelKey, icon } = MODE_TOGGLE[resolvedMode];
@@ -50,9 +51,9 @@ export const ThemeModeToggle = () => {
 
   return (
     <Tooltip title={label}>
-      <IconButton size="small" onClick={handleClick} aria-label={label}>
+      <ModeButton onClick={handleClick} aria-label={label} disableRipple>
         {icon}
-      </IconButton>
+      </ModeButton>
     </Tooltip>
   );
 };

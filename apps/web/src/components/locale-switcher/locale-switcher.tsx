@@ -1,12 +1,13 @@
 'use client';
 
-import { ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { type MouseEvent, useId, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type MouseEvent, useTransition } from 'react';
 
 import { LOCALES, TLocale } from '@advance-storage/shared/schemas/settings';
 
 import { useSavePreference } from '@/features/settings';
+
+import { Group, Indicator, Label, Option } from './locale-switcher.styles';
 
 import { LOCALE_META } from '@/i18n/config';
 import { setLocale } from '@/i18n/actions';
@@ -25,6 +26,8 @@ export const LocaleSwitcher = () => {
   const savePreference = useSavePreference();
   const [isPending, startTransition] = useTransition();
 
+  const indicatorLayoutId: string = `locale-indicator-${useId()}`;
+
   const handleChange = (_event: MouseEvent<HTMLElement>, next: TLocale | null): void => {
     if (!next || next === locale) return;
 
@@ -32,22 +35,26 @@ export const LocaleSwitcher = () => {
     savePreference({ locale: next });
   };
 
-  const buttons = LOCALES.map((code: TLocale) => (
-    <ToggleButton key={code} value={code} lang={code} aria-label={LOCALE_META[code].native}>
-      {LOCALE_META[code].short}
-    </ToggleButton>
-  ));
+  const buttons = LOCALES.map((code: TLocale) => {
+    const indicator = code === locale && <Indicator layoutId={indicatorLayoutId} aria-hidden />;
+
+    return (
+      <Option key={code} value={code} aria-label={LOCALE_META[code].native} lang={code}>
+        {indicator}
+        <Label>{LOCALE_META[code].short}</Label>
+      </Option>
+    );
+  });
 
   return (
-    <ToggleButtonGroup
+    <Group
       value={locale}
+      exclusive
       onChange={handleChange}
       disabled={isPending}
-      size="small"
       aria-label={t('label')}
-      exclusive
     >
       {buttons}
-    </ToggleButtonGroup>
+    </Group>
   );
 };
