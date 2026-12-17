@@ -1,27 +1,24 @@
 // ============================================ TYPES ============================================
 
+/** Keys of the `nav` messages that name a section. */
+export type TNavLabelKey = 'catalog' | 'inventory' | 'market';
+
 export interface INavLink {
-  href: string;
-  label: string;
-  hint: string;
+  // The section's name, as a key of the `nav` messages.
+  labelKey: TNavLabelKey;
+  // Where it goes. `null`: not built yet.
+  href: string | null;
+  // Other routes that belong to this section, so it stays highlighted there too.
   matches?: readonly string[];
 }
 
 // ============================================ CONSTANTS ============================================
 
 export const NAV_LINKS: readonly INavLink[] = [
-  {
-    href: '/',
-    label: 'Catalog',
-    hint: 'Cases, bundles, items',
-    matches: ['/collections', '/items'],
-  },
-  { href: '/inventory', label: 'My Inventory', hint: 'Items and purchase prices' },
-  // { href: '/market', label: 'Clan Market', hint: 'What clanmates are selling' },
+  { labelKey: 'catalog', href: '/', matches: ['/collections', '/items'] },
+  { labelKey: 'inventory', href: '/inventory' },
+  { labelKey: 'market', href: null },
 ];
 
-export const MOBILE_QUERY: string = '@media (max-width: 700px)';
-
-export const SIDEBAR_WIDTH: number = 260;
-
-export const MARKET_SPRING = { type: 'spring', stiffness: 500, dumping: 40 } as const;
+/** Widest the content gets on big screens; the header, main and footer all align to it. */
+export const CONTENT_MAX_WIDTH_PX: number = 1760;

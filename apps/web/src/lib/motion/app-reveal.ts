@@ -1,0 +1,23 @@
+import { DURATION_MS } from '@/theme/theme.motion';
+import { step } from './motion-entrance';
+
+/**
+ * Set by `RequireAuth` on the app's wrapper: `"true"` once the boot preloader is gone
+ * and the app is actually visible.
+ */
+export const APP_REVEALED_ATTRIBUTE = 'data-app-revealed' as const;
+
+/**
+ * A nested selector for styles that should only apply once the app is visible.
+ */
+export const WHEN_APP_REVEALED: string = `[${APP_REVEALED_ATTRIBUTE}="true"] &`;
+
+/**
+ * For content at the very top of the screen. The curtain lifts upwards, so it uncovers
+ * the bottom first and the top last: wait until it has almost cleared the top edge,
+ * or the entrance plays unseen behind it.
+ *
+ * @param index - Position in the entrance order.
+ */
+export const afterCurtainClearsTopStep = (index: number): number =>
+  DURATION_MS.curtain * 0.85 + step(index);

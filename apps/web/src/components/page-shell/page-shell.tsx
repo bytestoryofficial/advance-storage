@@ -6,6 +6,8 @@ import type { ReactNode } from 'react';
 
 import { itemQueries } from '@/features/items/items.queries';
 
+import { APP_SIGNATURE } from '@/lib/app-info';
+
 import { ThemeModeToggle } from '../theme-mode-toggle/theme-mode-toggle';
 import { LocaleSwitcher } from '../locale-switcher/locale-switcher';
 import { ItemMarquee } from '../item-marquee/item-marquee';
@@ -63,7 +65,7 @@ export const PageShell = ({ logoHref, children }: IPageShellProps) => {
       <ItemMarquee items={reversedItems} tilt={BOTTOM_TILT_DEG} isReversed />
 
       <ShellFooter>
-        <span>Advance Storage — v1.0</span>
+        <span>{APP_SIGNATURE}</span>
         <span>{t('footer')}</span>
       </ShellFooter>
     </ShellRoot>

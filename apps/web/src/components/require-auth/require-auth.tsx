@@ -63,7 +63,11 @@ export const RequireAuth = ({ children }: IRequireAuthProps) => {
 
   // layers -----------------------
 
-  const app = user && <AppLayer inert={isPreloaderShown}>{children}</AppLayer>;
+  const app = user && (
+    <AppLayer inert={isPreloaderShown} data-app-revealed={!isPreloaderShown}>
+      {children}
+    </AppLayer>
+  );
 
   const preloader = isPreloaderShown && (
     <AppPreloader username={user?.username ?? null} isPaused={isActive} onOpen={handleOpen} />

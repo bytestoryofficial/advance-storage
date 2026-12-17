@@ -5,7 +5,8 @@
     "retry": "Retry",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "footer": "Invite only - Item Storage"
+    "footer": "Invite only - Item Storage",
+    "footerSections": "Cases · Items · Sapphires · Matix"
   },
   "notFound": {
     "eyebrow": "( 404 ) — Page not found",
@@ -15,10 +16,19 @@
     "action": "Back to the catalog"
   },
   "nav": {
+    "label": "Main",
     "catalog": "Catalog",
     "inventory": "Inventory",
+    "market": "Market",
+    "soonBadge": "V2",
+    "comingSoon": "Coming in version 2",
     "collections": "Collections",
     "logout": "Log out"
+  },
+  "account": {
+    "open": "Account menu",
+    "signedInAs": "Signed in as",
+    "admin": "Admin"
   },
   "theme": {
     "toLight": "Switch to light theme",

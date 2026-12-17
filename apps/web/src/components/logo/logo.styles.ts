@@ -8,6 +8,8 @@ import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
 /** Class on the lid path, so the link's hover can lift it without a component selector. */
 export const LID_CLASS: string = 'logo-lid';
 
+export const WORDMARK_CLASS: string = 'logo-wordmark';
+
 // ============================================ STYLES ============================================
 
 export const LogoLink = styled(Link)(({ theme }) => ({

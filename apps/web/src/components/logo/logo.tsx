@@ -9,6 +9,7 @@ import {
   Mark,
   RightFace,
   Wordmark,
+  WORDMARK_CLASS,
   WordmarkLight,
 } from './logo.styles';
 
@@ -27,7 +28,7 @@ interface ILogoProps {
 
 export const Logo = ({ href = '/', size = 30, markOnly = false }: ILogoProps) => {
   const wordmark = !markOnly && (
-    <Wordmark aria-hidden>
+    <Wordmark className={WORDMARK_CLASS} aria-hidden>
       advance<WordmarkLight> storage</WordmarkLight>
     </Wordmark>
   );
