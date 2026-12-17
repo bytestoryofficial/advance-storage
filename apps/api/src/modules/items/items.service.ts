@@ -1,4 +1,4 @@
-import { prisma } from '@advance-storage/db';
+import { Prisma, prisma } from '@advance-storage/db';
 
 import { cached, invalidate } from '../../lib/cache.js';
 import { bpToPercent } from '../../lib/drop-chance.js';
@@ -37,6 +37,27 @@ const SHOWCASE_CACHED_NAME: string = 'items:showcase';
 
 const getMore = (items: IItemListEntry[], hasMore: boolean): string | null =>
   hasMore ? (items.at(-1)?.id ?? null) : null;
+
+// ============================================= FILTER ======================================================
+
+/**
+ * The filters shared by a page of results and their total: everything except the cursor.
+ *
+ * @param query - The validated list query.
+ */
+const buildFilter = (query: IListItemsQuery): Prisma.ItemWhereInput => ({
+  kind: query.kind,
+  OR: query.q
+    ? [
+        { nameRu: { contains: query.q, mode: 'insensitive' } },
+        { nexoId: { contains: query.q, mode: 'insensitive' } },
+        { aliases: { some: { alias: { contains: query.q, mode: 'insensitive' } } } },
+      ]
+    : undefined,
+  editions: query.collection
+    ? { some: { edition: { collection: { slug: query.collection } } } }
+    : undefined,
+});
 
 // ============================================ LOADERS (DATABASE) ============================================
 
@@ -99,30 +120,22 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
  * `q` matches the Russian name, `nexoId` or any alias (case-insensitive).
  */
 export const listItems = async (query: IListItemsQuery): Promise<IItemsPage> => {
-  const rows: IItemListEntry[] = await prisma.item.findMany({
-    where: {
-      id: query.cursor ? { gt: query.cursor } : undefined,
-      kind: query.kind,
-      OR: query.q
-        ? [
-            { nameRu: { contains: query.q, mode: 'insensitive' } },
-            { nexoId: { contains: query.q, mode: 'insensitive' } },
-            { aliases: { some: { alias: { contains: query.q, mode: 'insensitive' } } } },
-          ]
-        : undefined,
-      editions: query.collection
-        ? { some: { edition: { collection: { slug: query.collection } } } }
-        : undefined,
-    },
-    orderBy: { id: 'asc' },
-    take: query.limit + 1,
-    select: LIST_SELECT,
-  });
+  const filter: Prisma.ItemWhereInput = buildFilter(query);
+
+  const [rows, total] = await Promise.all([
+    prisma.item.findMany({
+      where: { ...filter, id: query.cursor ? { gt: query.cursor } : undefined },
+      orderBy: { id: 'asc' },
+      take: query.limit + 1,
+      select: LIST_SELECT,
+    }),
+    query.cursor ? Promise.resolve(null) : prisma.item.count({ where: filter }),
+  ]);
 
   const hasMore: boolean = rows.length > query.limit;
   const items: IItemListEntry[] = hasMore ? rows.slice(0, query.limit) : rows;
 
-  return { items, nextCursor: getMore(items, hasMore) };
+  return { items, nextCursor: getMore(items, hasMore), total };
 };
 
 /**

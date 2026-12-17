@@ -13,6 +13,7 @@ export interface IItemListEntry {
 export interface IItemsPage {
   items: IItemListEntry[];
   nextCursor: string | null;
+  total: number | null;
 }
 
 export interface IItemDrop {

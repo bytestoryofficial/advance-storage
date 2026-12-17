@@ -1,13 +1,13 @@
-import Typography from '@mui/material/Typography';
-
-import { CollectionGrid } from '@/features/collections';
 import { Suspense } from 'react';
+
+import { CatalogHeader, type IItemFilters } from '@/features/items';
+import { CollectionGrid } from '@/features/collections';
+
+const CATALOG_FILTERS: IItemFilters = {};
 
 const HomePage = () => (
   <>
-    <Typography variant="h1" gutterBottom>
-      Catalog
-    </Typography>
+    <CatalogHeader filters={CATALOG_FILTERS} />
     <Suspense>
       <CollectionGrid />
     </Suspense>

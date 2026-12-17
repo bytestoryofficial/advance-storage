@@ -119,5 +119,10 @@
     "passwordTooShort": "Щонайменше {min} символів.",
     "tooLong": "Задовго.",
     "passwordsMismatch": "Паролі не збігаються."
+  },
+  "catalog": {
+    "eyebrow": "( 03 ) — Каталог",
+    "title": "Усі",
+    "titleAccent": "предмети"
   }
 }

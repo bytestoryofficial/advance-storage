@@ -1,6 +1,6 @@
-import type { Variants } from 'motion/react';
+import type { Transition, Variants } from 'motion/react';
 
-import { EASE_OUT } from '@/theme/theme.motion';
+import { DURATION_MS, EASE_OUT } from '@/theme/theme.motion';
 
 // ============================================ LISTS ============================================
 
@@ -19,3 +19,26 @@ export const staggerItem: Variants = {
   hidden: { opacity: 0, y: 12 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_OUT } },
 };
+
+/** Fades in while rising: Motion's twin of the CSS `rise` keyframes. */
+export const riseVariants: Variants = {
+  hidden: { opacity: 0, y: 28 },
+  visible: { opacity: 1, y: 0 },
+};
+
+/** Slides up from behind a mask (`overflow: hidden` parent): the "text from a slot" effect. */
+export const slotVariants: Variants = {
+  hidden: { y: '105%' },
+  visible: { y: '0%' },
+};
+
+/**
+ * The standard entrance timing with a given delay.
+ *
+ * @param delaySeconds - When to start, from `usePageEntranceMotion().delayOf()`.
+ */
+export const entranceTransition = (delaySeconds: number): Transition => ({
+  duration: DURATION_MS.entrance / 1000,
+  ease: EASE_OUT,
+  delay: delaySeconds,
+});

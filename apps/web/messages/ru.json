@@ -119,5 +119,10 @@
     "passwordTooShort": "Минимум {min} символов.",
     "tooLong": "Слишком длинно.",
     "passwordsMismatch": "Пароли не совпадают."
+  },
+  "catalog": {
+    "eyebrow": "( 03 ) — Каталог",
+    "title": "Все",
+    "titleAccent": "предметы"
   }
 }

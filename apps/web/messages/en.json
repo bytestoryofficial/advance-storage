@@ -112,5 +112,10 @@
     "passwordTooShort": "Use at least {min} characters.",
     "tooLong": "This is too long.",
     "passwordsMismatch": "Passwords don't match."
+  },
+  "catalog": {
+    "eyebrow": "( 03 ) — Catalog",
+    "title": "All",
+    "titleAccent": "items"
   }
 }

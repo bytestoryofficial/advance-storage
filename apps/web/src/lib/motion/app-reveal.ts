@@ -1,5 +1,8 @@
-import { DURATION_MS } from '@/theme/theme.motion';
+import { createContext } from 'react';
+
 import { step } from './motion-entrance';
+
+import { DURATION_MS } from '@/theme/theme.motion';
 
 /**
  * Set by `RequireAuth` on the app's wrapper: `"true"` once the boot preloader is gone
@@ -21,3 +24,9 @@ export const WHEN_APP_REVEALED: string = `[${APP_REVEALED_ATTRIBUTE}="true"] &`;
  */
 export const afterCurtainClearsTopStep = (index: number): number =>
   DURATION_MS.curtain * 0.85 + step(index);
+
+/**
+ * Whether the app is visible yet: `false` while the boot preloader covers it.
+ * Default `true`: anything rendered outside `RequireAuth` has no preloader to wait for.
+ */
+export const AppRevealContext = createContext<boolean>(true);

@@ -8,3 +8,13 @@ type TListResponse = InferResponseType<typeof apiRouter.items.$get, 200>;
 export type TItemDrop = TItemDetails['drops'][number];
 export type TItemKind = TItemDetails['kind'];
 export type TItemListEntry = TListResponse['items'][number];
+
+// ============================================ FILTERS ============================================
+
+export type TItemsPage = TListResponse;
+
+export interface IItemFilters {
+  q?: string;
+  kind?: TItemKind;
+  collection?: string;
+}

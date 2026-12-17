@@ -1,6 +1,20 @@
-import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { apiRouter, request } from '@/lib/api';
+
+import { IItemFilters, TItemsPage } from './items.types';
+
+// ============================================ HELPERS ============================================
+
+/** Filters -> API query parameters. Only what's set is sent. */
+const toQuery = (filters: IItemFilters, cursor: string | null) => ({
+  ...(cursor ? { cursor } : {}),
+  ...(filters.q ? { q: filters.q } : {}),
+  ...(filters.kind ? { kind: filters.kind } : {}),
+  ...(filters.collection ? { collection: filters.collection } : {}),
+});
+
+// ============================================ QUERIES ============================================
 
 export const itemQueries = {
   all: ['items'] as const,
@@ -32,4 +46,15 @@ export const itemQueries = {
       staleTime: 5 * 60_000,
     });
   },
+
+  list: (filters: IItemFilters) =>
+    infiniteQueryOptions({
+      queryKey: [...itemQueries.all, 'list', filters] as const,
+      queryFn: ({ pageParam, signal }) =>
+        request(() =>
+          apiRouter.items.$get({ query: toQuery(filters, pageParam) }, { init: { signal } }),
+        ),
+      initialPageParam: null as string | null,
+      getNextPageParam: (lastPage: TItemsPage) => lastPage.nextCursor,
+    }),
 };

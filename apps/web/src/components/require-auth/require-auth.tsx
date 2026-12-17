@@ -9,6 +9,7 @@ import { authQueries } from '@/features/auth/auth.queries';
 import { usePageTransition } from '@/providers/page-transition-provider';
 import { useScrollLock } from '@/hooks/use-scroll-lock';
 
+import { AppRevealContext } from '@/lib/motion/app-reveal';
 import { LOGIN_ROUTE } from '@/lib/routes';
 
 import { AppPreloader } from '../app-preloader/app-preloader';
@@ -64,9 +65,11 @@ export const RequireAuth = ({ children }: IRequireAuthProps) => {
   // layers -----------------------
 
   const app = user && (
-    <AppLayer inert={isPreloaderShown} data-app-revealed={!isPreloaderShown}>
-      {children}
-    </AppLayer>
+    <AppRevealContext value={!isPreloaderShown}>
+      <AppLayer inert={isPreloaderShown} data-app-revealed={!isPreloaderShown}>
+        {children}
+      </AppLayer>
+    </AppRevealContext>
   );
 
   const preloader = isPreloaderShown && (
