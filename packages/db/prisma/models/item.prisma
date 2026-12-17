@@ -20,20 +20,30 @@ enum ModelKind {
   unknown
 }
 
+enum ItemRarity {
+  unknown
+  common
+  rare
+  epic
+  legendary
+  mythic
+}
+
 // =========================== MODELS =========================== //
 
 model Item {
-  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  nexoId    String?   @unique @map("nexo_id")
-  eiId      String?   @unique @map("ei_id")
-  nameRu    String?   @map("name_ru")
+  id        String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  nexoId    String?    @unique @map("nexo_id")
+  eiId      String?    @unique @map("ei_id")
+  nameRu    String?    @map("name_ru")
   kind      ItemKind
-  modelRef  String?   @map("model_ref")
-  modelKind ModelKind @default(unknown) @map("model_kind")
-  animated  Boolean   @default(false)
-  assetKey  String?   @unique @map("asset_key")
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  rarity    ItemRarity @default(unknown)
+  modelRef  String?    @map("model_ref")
+  modelKind ModelKind  @default(unknown) @map("model_kind")
+  animated  Boolean    @default(false)
+  assetKey  String?    @unique @map("asset_key")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
   aliases        ItemAlias[]
   editions       EditionItem[]

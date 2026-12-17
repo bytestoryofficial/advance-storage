@@ -81,9 +81,9 @@ export const CollectionGrid = () => {
 
   return (
     <>
-      <Toolbar>
+      {/* <Toolbar>
         <KindFilter value={kind ?? 'all'} onChange={handleKindChange} />
-      </Toolbar>
+      </Toolbar> */}
       {content}
     </>
   );

@@ -19,7 +19,7 @@ const toPalette = (tokens: IColorTokens): PaletteOptions => ({
   text: { primary: tokens.text, secondary: tokens.muted, disabled: tokens.subtle },
   divider: tokens.line,
   action: { hover: tokens.hover },
-  surface: { panel: tokens.panel, hover: tokens.hover },
+  surface: { panel: tokens.panel, card: tokens.card, hover: tokens.hover },
   fieldLine: tokens.fieldLine,
   accentText: tokens.accentText,
   currency: { sapphire: tokens.sapphire, matix: tokens.matix },

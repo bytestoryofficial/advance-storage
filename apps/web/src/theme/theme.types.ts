@@ -1,6 +1,7 @@
 // ============================================ MUI TOKENS ============================================
 
 export interface IRarityTokens {
+  unknown: string;
   common: string;
   rare: string;
   epic: string;

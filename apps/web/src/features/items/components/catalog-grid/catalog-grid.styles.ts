@@ -1,0 +1,54 @@
+import Skeleton from '@mui/material/Skeleton';
+import { styled } from '@mui/material/styles';
+import * as m from 'motion/react-m';
+
+// ============================================ CONSTANTS ============================================
+
+/** A card's height: icon area 124 + body ≈ 82.. */
+export const CARD_HEIGHT_PX: number = 206;
+
+// ============================================ GRID ============================================
+
+export const GridList = styled('ul')(({ theme }) => ({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(176px, 1fr))',
+  gap: theme.spacing(1.5),
+  margin: theme.spacing(4, 0, 0),
+  padding: 0,
+  listStyle: 'none',
+}));
+
+export const GridItem = styled(m.li)({ minWidth: 0 });
+
+export const SkeletonCard = styled(Skeleton)({
+  height: CARD_HEIGHT_PX,
+  borderRadius: 14,
+});
+
+export const Sentinel = styled('div')({ height: 1 });
+
+// ============================================ STATES ============================================
+
+export const StateBox = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  padding: theme.spacing(8, 2),
+  textAlign: 'center',
+}));
+
+export const StateTitle = styled('p')(({ theme }) => ({
+  ...theme.typography.h3,
+  margin: 0,
+}));
+
+export const StateHint = styled('p')(({ theme }) => ({
+  margin: 0,
+  maxWidth: 420,
+  color: theme.vars.palette.text.secondary,
+}));
+
+export const MoreError = styled('div')(({ theme }) => ({
+  marginTop: theme.spacing(3),
+}));

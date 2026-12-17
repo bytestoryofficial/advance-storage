@@ -17,6 +17,7 @@ export const darkTokens: IColorTokens = {
   sapphire: '#5B8DEF',
   matix: '#FF9F43',
   rarity: {
+    unknown: '#6E6F7B',
     common: '#9B9CA8',
     rare: '#38BDF8',
     epic: '#A78BFA',
@@ -43,6 +44,7 @@ export const lightTokens: IColorTokens = {
   sapphire: '#2557C9',
   matix: '#C2410C',
   rarity: {
+    unknown: '#82848F',
     common: '#5B5D68',
     rare: '#0369A1',
     epic: '#7C3AED',
@@ -54,6 +56,7 @@ export const lightTokens: IColorTokens = {
 
 export interface ISurfaceTokens {
   panel: string;
+  card: string;
   hover: string;
 }
 

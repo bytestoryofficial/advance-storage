@@ -1,0 +1,126 @@
+import { styled } from '@mui/material/styles';
+import Link from 'next/link';
+
+import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
+import type { IRarityTokens } from '@/theme/theme.types';
+
+// ============================================ CARD ============================================
+
+export const CardLink = styled(Link)(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100%',
+  overflow: 'hidden',
+  borderRadius: 8,
+  border: `1px solid ${theme.vars.palette.divider}`,
+  backgroundColor: theme.vars.palette.surface.card,
+  color: theme.vars.palette.text.primary,
+  textDecoration: 'none',
+  transition: [
+    `transform ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
+    `border-color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
+  ].join(', '),
+
+  '&:hover': {
+    transform: 'translateY(-6px)',
+    borderColor: theme.vars.palette.accentText,
+  },
+
+  '&:focus-visible': {
+    outline: `2px solid ${theme.vars.palette.accentText}`,
+    outlineOffset: 2,
+  },
+
+  ...Object.fromEntries(
+    (Object.keys(theme.palette.rarity) as (keyof IRarityTokens)[]).map((rarity) => [
+      `&[data-rarity="${rarity}"]`,
+      { '--rarity': theme.vars.palette.rarity[rarity] },
+    ]),
+  ),
+
+  '@media (prefers-reduced-motion: reduce)': {
+    transition: `border-color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
+    '&:hover': { transform: 'none' },
+  },
+}));
+
+// ============================================ ICON AREA ============================================
+
+export const IconArea = styled('div')({
+  position: 'relative',
+  display: 'grid',
+  placeItems: 'center',
+  height: 124,
+});
+
+export const TagSlot = styled('div')({
+  position: 'absolute',
+  top: 10,
+  left: 10,
+});
+
+export const RarityLine = styled('span')({
+  position: 'absolute',
+  insetInline: 12,
+  bottom: 0,
+  height: 2,
+  borderRadius: 2,
+  backgroundColor: 'var(--rarity)',
+});
+
+// ============================================ BODY ============================================
+
+export const Body = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(1),
+  padding: theme.spacing(1.5, 1.75, 1.75),
+}));
+
+export const Name = styled('span')({
+  overflow: 'hidden',
+  fontSize: 14,
+  fontWeight: 500,
+  letterSpacing: '-0.01em',
+  lineHeight: 1.3,
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+});
+
+export const Footer = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  minHeight: 30,
+});
+
+export const Meta = styled('span')(({ theme }) => ({
+  fontSize: 12,
+  color: theme.vars.palette.text.secondary,
+}));
+
+/**
+ * The yellow arrow dot: hidden, appears when the card is hovered or focused.
+ * Targeted from the card's state (`a:hover &`), so the dot needs no state of its own.
+ */
+export const GoDot = styled('span')(({ theme }) => ({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: 0,
+  width: 30,
+  height: 30,
+  borderRadius: '50%',
+  backgroundColor: theme.vars.palette.primary.main,
+  color: theme.vars.palette.primary.contrastText,
+  opacity: 0,
+  transform: 'scale(0.6)',
+  transition: [
+    `opacity ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
+    `transform ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
+  ].join(', '),
+
+  'a:hover &, a:focus-visible &': { opacity: 1, transform: 'none' },
+
+  '& svg': { fontSize: 16 },
+}));

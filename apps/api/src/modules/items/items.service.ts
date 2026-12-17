@@ -25,7 +25,7 @@ const CATALOG_TTL_SECONDS: number = 300;
 
 /** Single source of truth for item cache keys; bump `v1` when the item DTO changes shape. */
 const itemKeys = {
-  detail: (id: string): string => `catalog:item:v3:${id}`,
+  detail: (id: string): string => `catalog:item:v4:${id}`,
 } as const;
 
 /** One hour: the marquee is decoration, so a fresh mix every hour is plenty. */

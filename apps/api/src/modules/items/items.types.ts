@@ -1,10 +1,11 @@
-import type { ItemKind, ModelKind, Prisma } from '@advance-storage/db';
+import type { ItemKind, ItemRarity, ModelKind, Prisma } from '@advance-storage/db';
 
 export interface IItemListEntry {
   id: string;
   nexoId: string | null;
   nameRu: string | null;
   kind: ItemKind;
+  rarity: ItemRarity;
   modelKind: ModelKind;
   animated: boolean;
   asset: { iconFile: string | null } | null;
@@ -41,6 +42,7 @@ export const LIST_SELECT = {
   nexoId: true,
   nameRu: true,
   kind: true,
+  rarity: true,
   modelKind: true,
   animated: true,
   asset: { select: { iconFile: true } },

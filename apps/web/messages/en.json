@@ -116,6 +116,32 @@
   "catalog": {
     "eyebrow": "( 03 ) — Catalog",
     "title": "All",
-    "titleAccent": "items"
+    "titleAccent": "items",
+    "emptyTitle": "Nothing here yet",
+    "emptyHint": "No items match these filters. Try another search or category."
+  },
+  "item": {
+    "model3d": "3D",
+    "rarity": {
+      "unknown": "Unknown",
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary",
+      "mythic": "Mythic"
+    },
+    "kind": {
+      "weapon": "Weapon",
+      "tool": "Tool",
+      "armor": "Armor",
+      "shield": "Shield",
+      "key": "Key",
+      "case_container": "Case",
+      "cosmetic": "Cosmetic",
+      "decor": "Decor",
+      "event_item": "Event item",
+      "trophy": "Trophy",
+      "other": "Other"
+    }
   }
 }

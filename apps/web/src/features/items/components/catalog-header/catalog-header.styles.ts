@@ -31,7 +31,7 @@ export const WordMask = styled('span')({
   marginBottom: '-0.08em',
 });
 
-export const Word = styled(m.span)({ display: 'inline-block' });
+export const Word = styled(m.span)({ display: 'inline-block', letterSpacing: '0rem' });
 
 export const AccentWord = styled(Word)(({ theme }) => ({
   color: theme.vars.palette.accentText,

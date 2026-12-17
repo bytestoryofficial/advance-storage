@@ -1,16 +1,11 @@
-import { Suspense } from 'react';
-
-import { CatalogHeader, type IItemFilters } from '@/features/items';
-import { CollectionGrid } from '@/features/collections';
+import { CatalogGrid, CatalogHeader, type IItemFilters } from '@/features/items';
 
 const CATALOG_FILTERS: IItemFilters = {};
 
 const HomePage = () => (
   <>
     <CatalogHeader filters={CATALOG_FILTERS} />
-    <Suspense>
-      <CollectionGrid />
-    </Suspense>
+    <CatalogGrid filters={CATALOG_FILTERS} />
   </>
 );
 
