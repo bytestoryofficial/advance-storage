@@ -2,6 +2,8 @@ import Skeleton from '@mui/material/Skeleton';
 import { styled } from '@mui/material/styles';
 import * as m from 'motion/react-m';
 
+import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
+
 // ============================================ CONSTANTS ============================================
 
 /** A card's height: icon area 124 + body ≈ 82.. */
@@ -16,6 +18,9 @@ export const GridList = styled('ul')(({ theme }) => ({
   margin: theme.spacing(4, 0, 0),
   padding: 0,
   listStyle: 'none',
+
+  '&[data-stale="true"]': { opacity: 0.5, pointerEvents: 'none' },
+  transition: `opacity ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
 }));
 
 export const GridItem = styled(m.li)({ minWidth: 0 });

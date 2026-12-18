@@ -118,7 +118,11 @@
     "title": "All",
     "titleAccent": "items",
     "emptyTitle": "Nothing here yet",
-    "emptyHint": "No items match these filters. Try another search or category."
+    "emptyHint": "No items match these filters. Try another search or category.",
+    "search": "Search",
+    "searchPlaceholder": "Name or item ID",
+    "case": "Case",
+    "allCases": "All cases"
   },
   "item": {
     "model3d": "3D",

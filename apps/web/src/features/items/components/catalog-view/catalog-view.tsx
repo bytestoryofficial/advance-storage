@@ -1,0 +1,30 @@
+'use client';
+
+import { CatalogFilters } from '../catalog-filters/catalog-filters';
+import { CatalogHeader } from '../catalog-header/catalog-header';
+import { CatalogGrid } from '../catalog-grid/catalog-grid';
+
+import { CATALOG_PARAMS, TCatalogParam, useCatalogFilters } from '../../hooks/use-catalog-filters';
+
+/**
+ * The catalog page's content. Reads the filters from the URL once and hands them down,
+ * so the title's count, the filter bar and the grid always show the same filters.
+ */
+export const CatalogView = () => {
+  const { filters, search, collection, setParam } = useCatalogFilters();
+
+  const handleParam = (search: TCatalogParam) => (value: string) => setParam(search, value);
+
+  return (
+    <>
+      <CatalogHeader filters={filters} />
+      <CatalogFilters
+        search={search}
+        collection={collection}
+        onSearchChange={handleParam(CATALOG_PARAMS.search)}
+        onCollectionChange={handleParam(CATALOG_PARAMS.collection)}
+      />
+      <CatalogGrid filters={filters} />
+    </>
+  );
+};

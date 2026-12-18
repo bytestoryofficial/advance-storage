@@ -1,12 +1,11 @@
-import { CatalogGrid, CatalogHeader, type IItemFilters } from '@/features/items';
+import { Suspense } from 'react';
 
-const CATALOG_FILTERS: IItemFilters = {};
+import { CatalogView } from '@/features/items';
 
 const HomePage = () => (
-  <>
-    <CatalogHeader filters={CATALOG_FILTERS} />
-    <CatalogGrid filters={CATALOG_FILTERS} />
-  </>
+  <Suspense>
+    <CatalogView />
+  </Suspense>
 );
 
 export default HomePage;

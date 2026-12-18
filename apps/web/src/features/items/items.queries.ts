@@ -56,5 +56,6 @@ export const itemQueries = {
         ),
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage: TItemsPage) => lastPage.nextCursor,
+      placeholderData: keepPreviousData,
     }),
 };

@@ -31,8 +31,8 @@ export const FIRST_PAGE_SKELETONS: number = 12;
 /** Placeholders at the end while the next page loads: one row. */
 export const NEXT_PAGE_SKELETONS: number = 6;
 
-/** The page's entrance order: eyebrow 0, words 1–2, count 3, so the first cards start at 4. */
-export const FIRST_CARD_SLOT: number = 4;
+/** The page's entrance order: eyebrow 0, words 1–2, count 3, filters 4, so the first cards start at 5. */
+export const FIRST_CARD_SLOT: number = 5;
 
 /** Delay between neighbouring cards, in seconds. */
 export const CARD_STAGGER_S: number = 0.04;
@@ -81,6 +81,7 @@ export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
     isFetchingNextPage,
     fetchNextPage,
     refetch,
+    isPlaceholderData,
   } = useInfiniteQuery(itemQueries.list(filters));
   const { isVisible, delayOf } = usePageEntranceMotion();
 
@@ -137,7 +138,7 @@ export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
 
   return (
     <>
-      <GridList aria-busy={isFetchingNextPage}>
+      <GridList aria-busy={isFetchingNextPage || isPlaceholderData} data-stale={isPlaceholderData}>
         {cards}
         {moreSkeletons}
       </GridList>
