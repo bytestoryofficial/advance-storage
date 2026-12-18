@@ -47,3 +47,13 @@ export type TUpdateResult =
 
 /** How many copies of each item a member owns: `{ [itemId]: count }`. */
 export type TOwnedCounts = Record<string, number>;
+
+/** One case's completion for one member. */
+export interface ICollectionProgress {
+  slug: string;
+  nameRu: string | null;
+  /** Distinct items of the latest edition the member owns at least one copy of. */
+  owned: number;
+  /** Items in the latest edition. */
+  total: number;
+}

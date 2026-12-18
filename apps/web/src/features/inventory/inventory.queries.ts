@@ -43,4 +43,15 @@ export const inventoryQueries = {
         request(() => apiRouter.inventory.owned.$get(undefined, { init: { signal } })),
       select: (data) => data.owned,
     }),
+
+  /**
+   * Completion per case. Under `all`, so a quick add refreshes it with everything else.
+   */
+  progress: () =>
+    queryOptions({
+      queryKey: [...inventoryQueries.all, 'progress'] as const,
+      queryFn: ({ signal }) =>
+        request(() => apiRouter.inventory.progress.$get(undefined, { init: { signal } })),
+      select: (data) => data.collections,
+    }),
 };

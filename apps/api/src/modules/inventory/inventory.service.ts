@@ -9,6 +9,7 @@ import type {
 import {
   INVENTORY_SELECT,
   MARKET_SELECT,
+  type ICollectionProgress,
   type IInventoryItem,
   type IMarketListing,
   type IPage,
@@ -174,4 +175,40 @@ export const getOwnedCounts = async (ownerId: string): Promise<TOwnedCounts> => 
   });
 
   return Object.fromEntries(groups.map((group) => [group.itemId, group._count._all]));
+};
+
+/**
+ * Per case: how many of its latest edition's items the member owns (copies count once).
+ * One query, done by Postgres:
+ * - `latest`: each collection's newest edition (`DISTINCT ON` keeps the first row per
+ *   collection, and the `ORDER BY` makes that the highest `edition_no`)
+ * - `owned`: the member's distinct item ids
+ * - the join counts every edition item, and the `LEFT JOIN` counts only the owned ones
+ *
+ * @param ownerId - The member.
+ */
+export const getCollectionProgress = (ownerId: string): Promise<ICollectionProgress[]> => {
+  return prisma.$queryRaw<ICollectionProgress[]>`
+    WITH latest AS (
+      SELECT DISTINCT ON (e.collection_id) e.id, e.collection_id
+      FROM collection_edition e
+      ORDER BY e.collection_id, e.edition_no DESC
+    ),
+    owned AS (
+      SELECT DISTINCT item_id
+      FROM inventory_item
+      WHERE owner_id = ${ownerId}::uuid
+    )
+    SELECT
+      c.slug,
+      c.name_ru AS "nameRu",
+      COUNT(o.item_id)::int AS owned,
+      COUNT(*)::int AS total
+    FROM latest l
+    JOIN collection c ON c.id = l.collection_id
+    JOIN edition_item ei ON ei.edition_id = l.id
+    LEFT JOIN owned o ON o.item_id = ei.item_id
+    GROUP BY c.id, c.slug, c.name_ru
+    ORDER BY c.slug
+  `;
 };

@@ -1,5 +1,8 @@
 'use client';
 
+import { CollectionProgress } from '@/features/inventory';
+
+import { MainColumn, SideColumn, ViewRoot } from './catalog-view.styles';
 import { CatalogFilters } from '../catalog-filters/catalog-filters';
 import { CatalogHeader } from '../catalog-header/catalog-header';
 import { CatalogGrid } from '../catalog-grid/catalog-grid';
@@ -16,15 +19,24 @@ export const CatalogView = () => {
   const handleParam = (search: TCatalogParam) => (value: string) => setParam(search, value);
 
   return (
-    <>
-      <CatalogHeader filters={filters} />
-      <CatalogFilters
-        search={search}
-        collection={collection}
-        onSearchChange={handleParam(CATALOG_PARAMS.search)}
-        onCollectionChange={handleParam(CATALOG_PARAMS.collection)}
-      />
-      <CatalogGrid filters={filters} />
-    </>
+    <ViewRoot>
+      <MainColumn>
+        <CatalogHeader filters={filters} />
+        <CatalogFilters
+          search={search}
+          collection={collection}
+          onSearchChange={handleParam(CATALOG_PARAMS.search)}
+          onCollectionChange={handleParam(CATALOG_PARAMS.collection)}
+        />
+        <CatalogGrid filters={filters} />
+      </MainColumn>
+
+      <SideColumn>
+        <CollectionProgress
+          activeSlug={collection}
+          onSelect={handleParam(CATALOG_PARAMS.collection)}
+        />
+      </SideColumn>
+    </ViewRoot>
   );
 };

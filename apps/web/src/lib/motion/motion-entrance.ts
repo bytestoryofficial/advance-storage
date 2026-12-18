@@ -21,6 +21,10 @@ export const fade = keyframes`
   from { opacity: 0; }
 `;
 
+export const grow = keyframes`
+  from { transform: scaleX(0); }
+`;
+
 // ============================================ TIMING ============================================
 
 /**

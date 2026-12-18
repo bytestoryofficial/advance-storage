@@ -6,6 +6,7 @@ import { requireUser } from '../../middleware/session.js';
 import {
   addInventoryItems,
   deleteInventoryItem,
+  getCollectionProgress,
   getOwnedCounts,
   listInventory,
   listMarket,
@@ -21,7 +22,12 @@ import {
 
 import { validate } from '../../lib/validate.js';
 
-import type { TAddResult, TOwnedCounts, TUpdateResult } from './inventory.types.js';
+import type {
+  ICollectionProgress,
+  TAddResult,
+  TOwnedCounts,
+  TUpdateResult,
+} from './inventory.types.js';
 import { type IAppEnv } from '../../types.js';
 
 /**
@@ -43,6 +49,14 @@ export const inventoryRoutes = new Hono<IAppEnv>()
     context.header('Cache-Control', 'private, no-store');
 
     return context.json({ owned }, 200);
+  })
+  .get('/progress', requireUser, async (context) => {
+    const userId = context.get('user').id;
+    const collections: ICollectionProgress[] = await getCollectionProgress(userId);
+
+    context.header('Cache-Control', 'private, no-store');
+
+    return context.json({ collections }, 200);
   })
   .post('/', requireUser, validate('json', addInventoryItemsBodySchema), async (context) => {
     const userId: string = context.get('user').id;

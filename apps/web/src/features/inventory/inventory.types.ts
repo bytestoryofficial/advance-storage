@@ -24,3 +24,7 @@ export type TInventoryAction = 'edit' | 'sell' | 'unlist' | 'delete';
 type TOwnedResponse = InferResponseType<typeof apiRouter.inventory.owned.$get, 200>;
 
 export type TOwnedCounts = TOwnedResponse['owned'];
+
+type TProgressResponse = InferResponseType<typeof apiRouter.inventory.progress.$get, 200>;
+
+export type TCollectionProgress = TProgressResponse['collections'][number];
