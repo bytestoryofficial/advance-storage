@@ -25,6 +25,7 @@ export const darkTokens: IColorTokens = {
     mythic: '#F0524F',
   },
   placeholder: '#585964',
+  success: '#3DDC6E',
 };
 
 export const lightTokens: IColorTokens = {
@@ -52,6 +53,7 @@ export const lightTokens: IColorTokens = {
     mythic: '#C62828',
   },
   placeholder: '#9A9CA6',
+  success: '#15803D',
 };
 
 export interface ISurfaceTokens {

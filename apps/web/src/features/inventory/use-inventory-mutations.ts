@@ -9,6 +9,8 @@ import { apiRouter, request } from '@/lib/api';
 
 import { inventoryQueries } from './inventory.queries';
 
+import { TOwnedCounts } from './inventory.types';
+
 import {
   restoreInventory,
   snapshotInventory,
@@ -18,6 +20,9 @@ import {
 
 // ============================================ TYPES ============================================
 
+/** Shared by every quick add, so they can tell how many are still running. */
+const QUICK_ADD_KEY = ['inventory', 'quick-add'] as const;
+
 interface IUpdateVariables {
   id: string;
   patch: TUpdateInventoryItemInput;
@@ -26,6 +31,11 @@ interface IUpdateVariables {
 /** What `onMutate` hands to `onError`: the state to go back to. */
 interface IRollback {
   snapshot: TInventorySnapshot;
+}
+
+/** What `onMutate` hands to `onError`: the counts to go back to. */
+interface IOwnedRollback {
+  previous: { owned: TOwnedCounts } | undefined;
 }
 
 // ============================================ ADD ============================================
@@ -107,5 +117,46 @@ export const useDeleteInventoryItem = () => {
     },
 
     onSettled: () => queryClient.invalidateQueries({ queryKey: inventoryQueries.all }),
+  });
+};
+
+// ============================================ QUICK ADD ============================================
+
+/**
+ * One copy of an item, added from the catalog. The owned badge changes before the request
+ * finishes (optimistic) and goes back if it fails.
+ *
+ * Fast repeated clicks: the cache is refetched only when the *last* quick add settles.
+ * Refetching after each one would briefly show a count without the adds still in flight.
+ */
+export const useQuickAdd = () => {
+  const queryClient = useQueryClient();
+  const ownedKey = inventoryQueries.owned().queryKey;
+
+  return useMutation({
+    mutationKey: QUICK_ADD_KEY,
+    mutationFn: (itemId: string) => request(() => apiRouter.inventory.$post({ json: { itemId } })),
+
+    onMutate: async (itemId: string): Promise<IOwnedRollback> => {
+      await queryClient.cancelQueries({ queryKey: ownedKey });
+
+      const previous = queryClient.getQueryData<{ owned: TOwnedCounts }>(ownedKey);
+
+      queryClient.setQueryData<{ owned: TOwnedCounts }>(ownedKey, (data) => ({
+        owned: { ...data?.owned, [itemId]: (data?.owned[itemId] ?? 0) + 1 },
+      }));
+
+      return { previous };
+    },
+
+    onError: (_error, _itemId, context) => {
+      queryClient.setQueryData(ownedKey, context?.previous);
+    },
+
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey: QUICK_ADD_KEY }) === 1) {
+        return queryClient.invalidateQueries({ queryKey: inventoryQueries.all });
+      }
+    },
   });
 };

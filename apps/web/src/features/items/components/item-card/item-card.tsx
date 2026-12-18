@@ -1,24 +1,27 @@
 'use client';
 
-import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
+import AddRounded from '@mui/icons-material/AddRounded';
+import CheckRounded from '@mui/icons-material/CheckRounded';
 import { useTranslations } from 'next-intl';
 
+import { ItemIcon } from '@/components/item-icon/item-icon';
+
+import { itemDisplayName } from '../../constants/items.constants';
+import type { TItemListEntry } from '../../items.types';
+import { RarityTag } from '../rarity-tag/rarity-tag';
+
 import {
+  AddButton,
   Body,
-  CardLink,
+  CardRoot,
   Footer,
-  GoDot,
   IconArea,
   Meta,
-  Name,
+  NameLink,
+  OwnedBadge,
   RarityLine,
   TagSlot,
 } from './item-card.styles';
-import { ItemIcon } from '@/components/item-icon/item-icon';
-import { RarityTag } from '../rarity-tag/rarity-tag';
-
-import { itemDisplayName } from '../../constants/items.constants';
-import { TItemListEntry } from '../../items.types';
 
 // ============================================ CONSTANTS ============================================
 
@@ -28,40 +31,59 @@ const ICON_SIZE_PX: number = 64;
 
 interface IItemCardProps {
   item: TItemListEntry;
+  // Copies in the member's inventory; 0 = not owned.
+  ownedCount: number;
+  // Adds one copy.
+  onAdd: () => void;
 }
 
 // ============================================ COMPONENT ============================================
 
-export const ItemCard = ({ item }: IItemCardProps) => {
+/**
+ * One catalog item: icon with rarity, name (the link to its page), category, owned badge,
+ * and the + button that adds a copy.
+ */
+export const ItemCard = ({ item, ownedCount, onAdd }: IItemCardProps) => {
   const t = useTranslations('item');
+  const tCatalog = useTranslations('catalog');
 
   const name: string = itemDisplayName(item);
   const meta: string = [t(`kind.${item.kind}`), item.modelKind === 'three_d' && t('model3d')]
     .filter(Boolean)
     .join(' · ');
 
+  const ownedBadge = ownedCount > 0 && (
+    <OwnedBadge aria-label={tCatalog('owned', { count: ownedCount })}>
+      <CheckRounded aria-hidden />
+      {ownedCount > 1 && `×${ownedCount}`}
+    </OwnedBadge>
+  );
+
   return (
-    <CardLink href={`/items/${item.id}`} data-rarity={item.rarity}>
+    <CardRoot data-rarity={item.rarity}>
       <IconArea>
         <TagSlot>
           <RarityTag rarity={item.rarity} />
         </TagSlot>
+
+        {ownedBadge}
 
         <ItemIcon file={item.asset?.iconFile ?? null} size={ICON_SIZE_PX} framed={false} />
         <RarityLine aria-hidden />
       </IconArea>
 
       <Body>
-        <Name title={name}>{name}</Name>
+        <NameLink href={`/items/${item.id}`} title={name}>
+          {name}
+        </NameLink>
 
         <Footer>
           <Meta>{meta}</Meta>
-
-          <GoDot aria-hidden>
-            <ArrowForwardRounded />
-          </GoDot>
+          <AddButton aria-label={tCatalog('add', { name })} onClick={onAdd}>
+            <AddRounded aria-hidden />
+          </AddButton>
         </Footer>
       </Body>
-    </CardLink>
+    </CardRoot>
   );
 };

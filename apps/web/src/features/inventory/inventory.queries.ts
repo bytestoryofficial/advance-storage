@@ -1,4 +1,4 @@
-import { infiniteQueryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
 import { apiRouter, request } from '@/lib/api';
 
@@ -31,5 +31,16 @@ export const inventoryQueries = {
         ),
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage: TInventoryPage) => lastPage.nextCursor,
+    }),
+
+  /**
+   * Copies owned per item: drives the catalog's owned badges.
+   */
+  owned: () =>
+    queryOptions({
+      queryKey: [...inventoryQueries.all, 'owned'] as const,
+      queryFn: ({ signal }) =>
+        request(() => apiRouter.inventory.owned.$get(undefined, { init: { signal } })),
+      select: (data) => data.owned,
     }),
 };

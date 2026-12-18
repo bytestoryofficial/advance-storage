@@ -25,6 +25,7 @@ const toPalette = (tokens: IColorTokens): PaletteOptions => ({
   currency: { sapphire: tokens.sapphire, matix: tokens.matix },
   rarity: tokens.rarity,
   placeholder: tokens.placeholder,
+  success: { main: tokens.success },
 });
 
 // ============================================ THEME ============================================

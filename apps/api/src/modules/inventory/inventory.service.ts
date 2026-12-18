@@ -13,6 +13,7 @@ import {
   type IMarketListing,
   type IPage,
   type TAddResult,
+  type TOwnedCounts,
   type TUpdateResult,
 } from './inventory.types.js';
 
@@ -157,4 +158,20 @@ export const deleteInventoryItem = async (ownerId: string, id: string): Promise<
   const { count } = await prisma.inventoryItem.deleteMany({ where: { id, ownerId } });
 
   return count === 1;
+};
+
+/**
+ * Copies owned per item, for one member. One grouped query over their rows (`ownerId` is
+ * indexed), so it costs the same however big the catalog is.
+ *
+ * @param ownerId - The member.
+ */
+export const getOwnedCounts = async (ownerId: string): Promise<TOwnedCounts> => {
+  const groups = await prisma.inventoryItem.groupBy({
+    by: ['itemId'],
+    where: { ownerId },
+    _count: { _all: true },
+  });
+
+  return Object.fromEntries(groups.map((group) => [group.itemId, group._count._all]));
 };

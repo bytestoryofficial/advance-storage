@@ -44,3 +44,6 @@ export type TAddResult =
 
 export type TUpdateResult =
   { ok: true; item: IInventoryItem } | { ok: false; reason: 'not_found' | 'price_required' };
+
+/** How many copies of each item a member owns: `{ [itemId]: count }`. */
+export type TOwnedCounts = Record<string, number>;

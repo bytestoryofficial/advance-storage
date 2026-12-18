@@ -129,7 +129,9 @@
     "search": "Пошук",
     "searchPlaceholder": "Назва або ID предмета",
     "case": "Кейс",
-    "allCases": "Усі кейси"
+    "allCases": "Усі кейси",
+    "add": "Додати {name} до інвентаря",
+    "owned": "У вашому інвентарі: {count}"
   },
   "item": {
     "model3d": "3D",

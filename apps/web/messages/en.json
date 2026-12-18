@@ -122,7 +122,9 @@
     "search": "Search",
     "searchPlaceholder": "Name or item ID",
     "case": "Case",
-    "allCases": "All cases"
+    "allCases": "All cases",
+    "add": "Add {name} to inventory",
+    "owned": "In your inventory: {count}"
   },
   "item": {
     "model3d": "3D",

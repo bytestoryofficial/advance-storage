@@ -1,11 +1,15 @@
 'use client';
 
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { useInfiniteSentinel } from '@/hooks/use-infinite-sentinel';
+import { inventoryQueries } from '@/features/inventory/inventory.queries';
+import { useQuickAdd } from '@/features/inventory/use-inventory-mutations';
+
 import { usePageEntranceMotion } from '@/lib/motion/page-entrance';
+
+import { useInfiniteSentinel } from '@/hooks/use-infinite-sentinel';
 
 import { ErrorState } from '@/components/error-state/error-state';
 
@@ -84,6 +88,8 @@ export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
     isPlaceholderData,
   } = useInfiniteQuery(itemQueries.list(filters));
   const { isVisible, delayOf } = usePageEntranceMotion();
+  const { data: owned } = useQuery(inventoryQueries.owned());
+  const quickAdd = useQuickAdd();
 
   const sentinelRef = useInfiniteSentinel<HTMLDivElement>(
     () => void fetchNextPage(),
@@ -122,6 +128,8 @@ export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
         isVisible={isVisible}
         waveDelay={delayOf(FIRST_CARD_SLOT)}
         onEntered={() => setHasEntered(true)}
+        ownedCount={owned?.[item.id] ?? 0}
+        onAdd={(itemId: string) => quickAdd.mutate(itemId)}
       />
     )),
   );

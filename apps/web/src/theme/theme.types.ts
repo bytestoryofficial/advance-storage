@@ -27,6 +27,7 @@ export interface IColorTokens {
   matix: string;
   rarity: IRarityTokens;
   placeholder: string;
+  success: string;
 }
 
 // ============================================ MUI AUGMENTATION ============================================

@@ -21,6 +21,8 @@ interface ICatalogCellProps {
   /** When the entrance wave starts, in seconds. */
   waveDelay: number;
   onEntered: () => void;
+  ownedCount: number;
+  onAdd: (itemId: string) => void;
 }
 
 /**
@@ -35,6 +37,8 @@ export const CatalogCell = ({
   isVisible,
   waveDelay,
   onEntered,
+  ownedCount,
+  onAdd,
 }: ICatalogCellProps) => {
   const [delay] = useState<number>(() =>
     isInEntranceWave
@@ -52,7 +56,7 @@ export const CatalogCell = ({
         if (definition === 'visible') onEntered();
       }}
     >
-      <ItemCard item={item} />
+      <ItemCard item={item} ownedCount={ownedCount} onAdd={() => onAdd(item.id)} />
     </GridItem>
   );
 };

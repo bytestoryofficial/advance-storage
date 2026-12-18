@@ -20,3 +20,7 @@ export interface IInventoryFilters {
 
 /** What a row's menu can ask the table to do. */
 export type TInventoryAction = 'edit' | 'sell' | 'unlist' | 'delete';
+
+type TOwnedResponse = InferResponseType<typeof apiRouter.inventory.owned.$get, 200>;
+
+export type TOwnedCounts = TOwnedResponse['owned'];
