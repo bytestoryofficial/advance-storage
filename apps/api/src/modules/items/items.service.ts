@@ -42,6 +42,8 @@ const getMore = (items: IItemListEntry[], hasMore: boolean): string | null =>
 
 /**
  * The filters shared by a page of results and their total: everything except the cursor.
+ * The catalog only lists items that drop from a visible case: items of hidden cases, and
+ * pack items a dump replaced, belong to no edition and stay out (still reachable by id).
  *
  * @param query - The validated list query.
  */
@@ -57,7 +59,7 @@ const buildFilter = (query: IListItemsQuery): Prisma.ItemWhereInput => ({
     : undefined,
   editions: query.collection
     ? { some: { edition: { collection: { slug: query.collection } } } }
-    : undefined,
+    : { some: {} },
 });
 
 // ============================================ LOADERS (DATABASE) ============================================

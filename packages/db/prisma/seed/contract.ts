@@ -89,10 +89,27 @@ export const dumpCaseSchema = z.object({
   file: z.string().min(1),
 });
 
-/** `seed/dump-cases.json`: the list of dumped cases. */
+/**
+ * `seed/dump-cases.json`: the list of dumped cases.
+ * `retiredCollections`: pack sets that are not cases of their own (e.g. a set whose items a
+ * dumped case already covers). Their collection is removed; their items stay in the catalog.
+ * `visibleCollections`: when set, only these collections exist (cases parked for later are
+ * removed until their slug is added back). Empty = every collection.
+ */
 export const dumpCasesFileSchema = z.object({
   cases: z.array(dumpCaseSchema),
+  retiredCollections: z.array(z.string().min(1)).default([]),
+  visibleCollections: z.array(z.string().min(1)).default([]),
 });
+
+/**
+ * `seed/vanilla-names.json`: Russian names for vanilla items that drop without a custom name
+ * (the game translates their id, the dump only has the id). Key: `minecraft:<id>`.
+ */
+export const vanillaNamesSchema = z.record(
+  z.string().regex(/^minecraft:[a-z0-9_./]+$/),
+  z.string().min(1),
+);
 
 export type TItemKind = z.infer<typeof itemKindSchema>;
 export type IPackItem = z.infer<typeof packItemSchema>;
@@ -104,3 +121,4 @@ export type TCollectionKind = z.infer<typeof collectionKindSchema>;
 export type TEditionStatus = z.infer<typeof editionStatusSchema>;
 export type IDumpCase = z.infer<typeof dumpCaseSchema>;
 export type IDumpCasesFile = z.infer<typeof dumpCasesFileSchema>;
+export type TVanillaNames = z.infer<typeof vanillaNamesSchema>;

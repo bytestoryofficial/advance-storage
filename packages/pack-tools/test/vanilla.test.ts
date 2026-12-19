@@ -80,17 +80,18 @@ describe('layerPackFiles', () => {
 });
 
 describe('readItemTints', () => {
-  it('reads constant tints and ignores stack-dependent ones', () => {
+  it('reads constant tints, uses the default of stack-dependent ones, and skips the rest', () => {
     expect(
       readItemTints(memoryPack({}), {
         type: 'minecraft:model',
         model: 'x',
         tints: [
           { type: 'minecraft:constant', value: -1 },
-          { type: 'minecraft:dye', default: 0 },
+          { type: 'minecraft:dye', default: -6265536 },
+          { type: 'minecraft:team' },
         ],
       }),
-    ).toEqual([0xffffff, null]);
+    ).toEqual([0xffffff, -6265536 & 0xffffff, null]);
   });
 });
 
@@ -143,5 +144,28 @@ describe('exportPack with tints', () => {
 
     expect(pixel('top')).toEqual([0x7c, 0xbd, 0x6b]);
     expect(pixel('side')).toEqual([255, 255, 255]);
+  });
+});
+
+describe('special vanilla items', () => {
+  it('rebuilds the shield as a plate and a handle with the box-UV layout', () => {
+    const files = memoryPack({
+      'assets/minecraft/textures/entity/shield/shield_base_nopattern.png': WHITE,
+    });
+    const [shield] = resolveVanillaItems(files, ['shield']);
+
+    expect(shield?.result.ok).toBe(true);
+
+    if (!shield?.result.ok || shield.result.model.kind !== '3d')
+      throw new Error('expected a 3D shield');
+
+    const [plate, handle] = shield.result.model.elements as {
+      faces: Record<string, { uv: number[] }>;
+    }[];
+
+    // The 12×22 front sits at texture pixels (1,1)–(13,23) of the 64×64 texture
+    expect(plate?.faces.south?.uv).toEqual([0.25, 0.25, 3.25, 5.75]);
+    expect(handle?.faces.up?.uv).toEqual([8, 0, 8.5, 1.5]);
+    expect(shield.result.model.missingTextures).toEqual([]);
   });
 });

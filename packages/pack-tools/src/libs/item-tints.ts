@@ -26,6 +26,7 @@ const modelWithTintsSchema = z.looseObject({
 const tintSchema = z.looseObject({
   type: z.string(),
   value: z.number().optional(),
+  default: z.number().optional(),
   temperature: z.number().optional(),
   downfall: z.number().optional(),
 });
@@ -66,8 +67,9 @@ const sampleColormap = (
 
 /**
  * The colours of an item definition's `tints`, for a plain `minecraft:model` node.
- * Supported: `constant` and the `grass` / `foliage` colormaps. Others (dye, potion, team…)
- * depend on the item stack, so they come back as `null` and stay untinted.
+ * Supported: `constant` and the `grass` / `foliage` colormaps. Stack-dependent tints
+ * (dye, potion, firework…) use their `default` colour, like an undyed leather armour piece;
+ * without one they come back as `null` and stay untinted.
  */
 export const readItemTints = (files: IPackFiles, model: unknown): TItemTints => {
   const node = modelWithTintsSchema.safeParse(model).data;
@@ -85,7 +87,7 @@ export const readItemTints = (files: IPackFiles, model: unknown): TItemTints => 
       case 'foliage':
         return sampleColormap(files, FOLIAGE_COLORMAP, tint.temperature ?? 0.5, tint.downfall ?? 1);
       default:
-        return null;
+        return tint?.default === undefined ? null : tint.default & RGB_MASK;
     }
   });
 };

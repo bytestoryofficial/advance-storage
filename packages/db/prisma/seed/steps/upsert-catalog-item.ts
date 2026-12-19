@@ -34,8 +34,8 @@ interface IItemRow {
 
 const ITEM_SELECT = { id: true, eiId: true, nameRu: true } as const;
 
-/** A model key that belongs to a Nexo item, e.g. `nexo:fairy_sword`. */
-const NEXO_MODEL: RegExp = /^nexo:(.+)$/;
+/** A model key that belongs to a Nexo item; the id is the last segment (`nexo:nexo_tools/forest_axe`). */
+const NEXO_MODEL: RegExp = /^nexo:(?:.*\/)?([^/]+)$/;
 
 // ============================================ MATCHING ============================================
 
@@ -74,6 +74,17 @@ const findItem = async (tx: TTx, input: ICatalogItemInput): Promise<IItemRow | n
     });
 
     if (byEiId) return byEiId;
+  }
+
+  for (const alias of input.aliases) {
+    if (NEXO_MODEL.test(alias)) continue;
+
+    const byOtherAlias = await tx.itemAlias.findUnique({
+      where: { alias },
+      select: { item: { select: ITEM_SELECT } },
+    });
+
+    if (byOtherAlias) return byOtherAlias.item;
   }
 
   for (const alias of input.aliases) {

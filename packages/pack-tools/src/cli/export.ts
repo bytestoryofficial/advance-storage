@@ -2,8 +2,6 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 
-import { z } from 'zod';
-
 import { createPackFiles, layerPackFiles, readZip, type IPackFiles } from '../libs/pack-files';
 import { resolvePack, type IPackEntry } from '../libs/resolve-pack';
 import { resolveVanillaItems } from '../libs/resolve-vanilla';
@@ -29,8 +27,11 @@ const CLIENT_JAR_ENV: string = 'MINECRAFT_CLIENT_JAR';
 
 const VANILLA_FLAG: string = '--vanilla=';
 
-/** Vanilla items exported as fallback icons: the base items of catalog items with no custom model. */
-const VANILLA_ITEMS_URL: URL = new URL('../../vanilla-items.json', import.meta.url);
+/** Item definitions in the client jar: every vanilla item is exported as a fallback icon. */
+const VANILLA_ITEMS_PREFIX: string = 'assets/minecraft/items/';
+
+/** A vanilla item's key (`minecraft:stick`); pack variants always carry `#cmd=`. */
+const VANILLA_KEY: RegExp = /^minecraft:[^#]+$/;
 
 // ============================================ ARGV ============================================
 
@@ -56,18 +57,17 @@ const packHash: string = createHash('sha256').update(zipBytes).digest('hex');
 // ============================================ RUNNING PIPELINE ============================================
 
 const packFiles: IPackFiles = createPackFiles(readZip(zipBytes));
+const clientFiles: IPackFiles | null = vanillaArg
+  ? createPackFiles(readZip(new Uint8Array(await readFile(resolve(baseDir, vanillaArg)))))
+  : null;
 
 // Without the client, vanilla items are skipped and pack models with vanilla parents may fail
-const files: IPackFiles = vanillaArg
-  ? layerPackFiles(
-      packFiles,
-      createPackFiles(readZip(new Uint8Array(await readFile(resolve(baseDir, vanillaArg))))),
-    )
-  : packFiles;
+const files: IPackFiles = clientFiles ? layerPackFiles(packFiles, clientFiles) : packFiles;
 
-const vanillaItems: string[] = vanillaArg
-  ? z.array(z.string().min(1)).parse(JSON.parse(await readFile(VANILLA_ITEMS_URL, 'utf8')))
-  : [];
+// Every vanilla item: any catalog item built on a plain vanilla item gets its icon this way
+const vanillaItems: string[] = (clientFiles?.list(VANILLA_ITEMS_PREFIX) ?? [])
+  .filter((path: string) => path.endsWith('.json'))
+  .map((path: string) => path.slice(VANILLA_ITEMS_PREFIX.length, -'.json'.length));
 
 const entries: IPackEntry[] = [...resolvePack(files), ...resolveVanillaItems(files, vanillaItems)];
 const result = exportPack(files, entries, packHash);
@@ -112,17 +112,21 @@ const printList = (title: string, list: readonly { key: string; reason: string }
   if (list.length > LIST_LIMIT) console.log(`  …and ${list.length - LIST_LIMIT} more`);
 };
 
+// Vanilla items the game draws in code (shields, banners, heads…) can't be exported: counted, not listed
+const packFailures = result.failures.filter((failure) => !VANILLA_KEY.test(failure.key));
+const vanillaSkipped: number = result.failures.length - packFailures.length;
+
 console.log(`Items:    ${Object.keys(result.manifest.items).length}`);
 console.log(
   vanillaArg
-    ? `Vanilla:  ${vanillaItems.length} items from ${vanillaArg}`
+    ? `Vanilla:  ${vanillaItems.length - vanillaSkipped} of ${vanillaItems.length} from ${vanillaArg}`
     : 'Vanilla:  skipped (no client jar)',
 );
 console.log(`Files:    ${result.files.size}`);
-printList('Failures', result.failures);
+printList('Failures', packFailures);
 printList('Warnings', result.warnings);
 console.log(`Written to ${outDir}`);
 
-if (strict && result.failures.length > 0) {
+if (strict && packFailures.length > 0) {
   process.exitCode = 2;
 }

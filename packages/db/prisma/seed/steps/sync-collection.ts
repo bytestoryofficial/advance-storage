@@ -22,7 +22,8 @@ export interface ISlotInput {
 /**
  * Upserts a collection edition and replaces its slots with `slots`, in order.
  *
- * - Existing collection or edition: name, kind and status are kept, so manual edits win.
+ * - Existing collection or edition: kind, status and a set name are kept, so manual edits win;
+ *   an empty name (pack cases have none) is filled from the input.
  * - A slot's chance from the input wins; without one, the previously stored chance is kept.
  * - The same item twice in one edition keeps only its first slot.
  *
@@ -48,6 +49,11 @@ export const syncCollection = async (
     create: { slug: collection.slug, nameRu: collection.nameRu, kind: collection.kind },
     update: {},
     select: { id: true },
+  });
+
+  await tx.collection.updateMany({
+    where: { id: collectionId, nameRu: null },
+    data: { nameRu: collection.nameRu },
   });
 
   const { id: editionId } = await tx.collectionEdition.upsert({

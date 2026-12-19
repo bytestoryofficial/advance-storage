@@ -4,6 +4,7 @@ import { readItemTints } from './item-tints';
 import { resolveModel } from './model-resolver';
 import { readJson, type IPackFiles } from './pack-files';
 import type { IPackEntry } from './resolve-pack';
+import { SPECIAL_ITEM_MODELS } from './special-items';
 
 // ============================================ CONSTANTS ============================================
 
@@ -17,6 +18,7 @@ const VANILLA_PREFIX: string = 'minecraft:';
  *
  * `files` must include the vanilla client (see `layerPackFiles`): the server pack alone
  * doesn't ship vanilla models or textures. Item tints (grass, constant) travel with the entry.
+ * Items the game draws in code (e.g. the shield) use a rebuilt model from `special-items.ts`.
  *
  * @param files - Server pack layered over the vanilla client.
  * @param itemIds - Vanilla item ids, with or without the `minecraft:` prefix.
@@ -26,6 +28,10 @@ export const resolveVanillaItems = (files: IPackFiles, itemIds: readonly string[
     (id: string): IPackEntry => {
       const key: string = `${VANILLA_PREFIX}${id}`;
       const base = { key, itemId: key, customModelData: null };
+
+      const special = SPECIAL_ITEM_MODELS[id];
+
+      if (special) return { ...base, result: { ok: true, model: special(files) } };
 
       try {
         const definition = readJson(

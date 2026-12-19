@@ -1,6 +1,21 @@
 import { readFileSync } from 'node:fs';
 
-import { dumpCasesFileSchema, seedFileSchema, type IDumpCase, type ISeedFile } from './contract';
+import {
+  dumpCasesFileSchema,
+  seedFileSchema,
+  vanillaNamesSchema,
+  type IDumpCase,
+  type ISeedFile,
+  type TVanillaNames,
+} from './contract';
+
+export interface IDumpCasesConfig {
+  cases: IParsedDumpCase[];
+  /** Collection slugs to remove (pack sets that aren't cases of their own). */
+  retiredCollections: string[];
+  /** When non-empty, the only collection slugs that may exist. */
+  visibleCollections: string[];
+}
 import { parseDump } from './dumps/parse-dump';
 import type { IParsedDumpCase } from './steps/seed-dump-cases';
 
@@ -20,17 +35,20 @@ export function loadSeedFile(fileUrl: URL): ISeedFile {
 }
 
 /**
- * Reads `dump-cases.json` and parses each case's `/give` dump file.
+ * Reads `dump-cases.json`: parses each case's `/give` dump file and returns the
+ * retired and visible collection slugs.
  *
  * @param fileUrl - Location of `dump-cases.json`.
  * @param dirUrl - Folder the cases' `file` paths are relative to.
  * @throws {z.ZodError} If the case list is malformed.
  * @throws {Error} If a dump line can't be parsed (the message names the file and line).
  */
-export function loadDumpCases(fileUrl: URL, dirUrl: URL): IParsedDumpCase[] {
-  const { cases } = dumpCasesFileSchema.parse(JSON.parse(readFileSync(fileUrl, 'utf8')));
+export function loadDumpCases(fileUrl: URL, dirUrl: URL): IDumpCasesConfig {
+  const { cases, retiredCollections, visibleCollections } = dumpCasesFileSchema.parse(
+    JSON.parse(readFileSync(fileUrl, 'utf8')),
+  );
 
-  return cases.map((dumpCase: IDumpCase): IParsedDumpCase => {
+  const parsed: IParsedDumpCase[] = cases.map((dumpCase: IDumpCase): IParsedDumpCase => {
     const text: string = readFileSync(new URL(dumpCase.file, dirUrl), 'utf8');
 
     try {
@@ -41,4 +59,15 @@ export function loadDumpCases(fileUrl: URL, dirUrl: URL): IParsedDumpCase[] {
       throw new Error(`${dumpCase.file}: ${reason}`);
     }
   });
+
+  return { cases: parsed, retiredCollections, visibleCollections };
+}
+
+/**
+ * Reads the Russian names of vanilla items (fallback for dump items without a custom name).
+ *
+ * @throws {z.ZodError} If the file is malformed.
+ */
+export function loadVanillaNames(fileUrl: URL): TVanillaNames {
+  return vanillaNamesSchema.parse(JSON.parse(readFileSync(fileUrl, 'utf8')));
 }

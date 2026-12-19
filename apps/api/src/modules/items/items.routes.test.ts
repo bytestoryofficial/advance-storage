@@ -60,6 +60,14 @@ describe('GET /items', () => {
     expect(nexoIdsOf(all)).toEqual(['axe', 'helmet', 'sword']);
   });
 
+  it('leaves out items that are in no case', async () => {
+    await prisma.item.create({ data: { nexoId: 'orphan', nameRu: 'Сирота', kind: 'other' } });
+
+    const { body } = await getJson<IItemsPage>(BASE);
+    expect(nexoIdsOf(body.items)).toEqual(['axe', 'helmet', 'sword']);
+    expect(body.total).toBe(3);
+  });
+
   it('filters by kind', async () => {
     const { body } = await getJson<IItemsPage>(`${BASE}?kind=armor`);
     expect(nexoIdsOf(body.items)).toEqual(['helmet']);

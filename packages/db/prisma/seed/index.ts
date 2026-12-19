@@ -1,8 +1,13 @@
 import { prisma } from '../../src/client.js';
 
 import type { ILegacyItem, IPackItem, ISeedCase, ISeedFile } from './contract';
-import { loadDumpCases, loadSeedFile } from './load-seed-file';
-import { DUMP_CASES_FILE_URL, DUMPS_DIR_URL, SEED_FILE_URL } from './slugs';
+import {
+  loadDumpCases,
+  loadSeedFile,
+  loadVanillaNames,
+  type IDumpCasesConfig,
+} from './load-seed-file';
+import { DUMP_CASES_FILE_URL, DUMPS_DIR_URL, SEED_FILE_URL, VANILLA_NAMES_FILE_URL } from './slugs';
 
 import {
   dedupeByAlias,
@@ -11,11 +16,7 @@ import {
 } from './steps/upsert-legacy-items';
 import { upsertCollection } from './steps/upsert-collections';
 import { upsertPackItems } from './steps/upsert-pack-items';
-import {
-  seedDumpCases,
-  type IDumpCasesResult,
-  type IParsedDumpCase,
-} from './steps/seed-dump-cases';
+import { seedDumpCases, type IDumpCasesResult } from './steps/seed-dump-cases';
 
 import type { TTx } from './types';
 
@@ -31,7 +32,20 @@ const packItems: IPackItem[] = [
   ...seed.nonCaseItems,
 ];
 const legacyItems: ILegacyItem[] = dedupeByAlias(seed.legacyItems);
-const dumpCases: IParsedDumpCase[] = loadDumpCases(DUMP_CASES_FILE_URL, DUMPS_DIR_URL);
+const {
+  cases: allDumpCases,
+  retiredCollections,
+  visibleCollections,
+}: IDumpCasesConfig = loadDumpCases(DUMP_CASES_FILE_URL, DUMPS_DIR_URL);
+const retired: ReadonlySet<string> = new Set(retiredCollections);
+const visible: ReadonlySet<string> = new Set(visibleCollections);
+
+/** Whether a collection should exist: not retired, and on the keep-list if there is one. */
+const isShown = (slug: string): boolean =>
+  !retired.has(slug) && (visible.size === 0 || visible.has(slug));
+
+const dumpCases = allDumpCases.filter((dumpCase) => isShown(dumpCase.slug));
+const vanillaNames = loadVanillaNames(VANILLA_NAMES_FILE_URL);
 
 const startedAt: number = performance.now();
 
@@ -48,12 +62,20 @@ try {
       const itemIds: Map<string, string> = await upsertPackItems(tx, packItems);
 
       // Sequential on purpose: an interactive transaction has one connection
+      // Hidden and retired pack sets keep their items (upserted above) but get no collection
       for (const seedCase of seed.cases) {
-        await upsertCollection(tx, seedCase, itemIds);
+        if (isShown(seedCase.slug)) await upsertCollection(tx, seedCase, itemIds);
       }
 
+      await tx.collection.deleteMany({
+        where:
+          visible.size > 0
+            ? { OR: [{ slug: { in: [...retired] } }, { slug: { notIn: [...visible] } }] }
+            : { slug: { in: [...retired] } },
+      });
+
       const legacy: ILegacyUpsertResult = await upsertLegacyItems(tx, legacyItems);
-      const extra: IDumpCasesResult = await seedDumpCases(tx, dumpCases);
+      const extra: IDumpCasesResult = await seedDumpCases(tx, dumpCases, vanillaNames);
 
       return { legacy, extra };
     },
@@ -72,7 +94,9 @@ try {
     `Seeded in ${ms} ms: ${collections} collections, ${items} items, ${aliases} aliases ` +
       `(legacy: ${legacy.created} created, ${legacy.updated} updated)`,
   );
-  console.log(`Dump cases: ${extra.cases}, ${extra.slots} slots`);
+  console.log(
+    `Dump cases: ${extra.cases}, ${extra.slots} slots, ${extra.pruned} orphan items removed`,
+  );
 } catch (error: unknown) {
   console.error('Seed failed, transaction rolled back: ', error);
   process.exitCode = 1;

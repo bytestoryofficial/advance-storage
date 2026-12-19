@@ -1,4 +1,4 @@
-import type { IDumpCase } from '../contract';
+import type { IDumpCase, TVanillaNames } from '../contract';
 import type { IDumpItem } from '../dumps/parse-dump';
 import type { TTx } from '../types';
 
@@ -15,11 +15,28 @@ export interface IParsedDumpCase extends IDumpCase {
 export interface IDumpCasesResult {
   cases: number;
   slots: number;
+  pruned: number;
 }
 
 // ============================================ CONSTANTS ============================================
 
 const DUMP_EDITION_NO: number = 1;
+
+// ============================================ HELPERS ============================================
+
+/**
+ * Deletes items nothing can identify or use: no Nexo id, no EI id, no alias,
+ * in no case and in nobody's inventory. They're left behind when a dump item takes over
+ * the only alias of an older row; the dump's item is the one that stays.
+ */
+const pruneOrphanItems = (tx: TTx): Promise<number> => tx.$executeRaw`
+  DELETE FROM item AS i
+  WHERE i.nexo_id IS NULL
+    AND i.ei_id IS NULL
+    AND NOT EXISTS (SELECT 1 FROM item_alias a WHERE a.item_id = i.id)
+    AND NOT EXISTS (SELECT 1 FROM edition_item e WHERE e.item_id = i.id)
+    AND NOT EXISTS (SELECT 1 FROM inventory_item v WHERE v.item_id = i.id)
+`;
 
 // ============================================ PUBLIC API ============================================
 
@@ -28,12 +45,14 @@ const DUMP_EDITION_NO: number = 1;
  * real EI ids, rarity, chances and models.
  *
  * Items match by alias / EI id / Nexo model, else by name among name-only items.
+ * An item without a custom name (a plain vanilla drop) gets its name from `vanillaNames`.
  *
  * Must run inside a transaction, after the pack and legacy items exist.
  */
 export const seedDumpCases = async (
   tx: TTx,
   dumpCases: IParsedDumpCase[],
+  vanillaNames: TVanillaNames,
 ): Promise<IDumpCasesResult> => {
   let slots: number = 0;
 
@@ -44,7 +63,7 @@ export const seedDumpCases = async (
       const itemId: string = await upsertCatalogItem(tx, {
         ref: item.ref,
         eiId: item.eiId,
-        nameRu: item.nameRu,
+        nameRu: item.nameRu || (vanillaNames[item.baseItem] ?? ''),
         kind: item.kind,
         rarity: item.rarity,
         baseItem: item.baseItem,
@@ -68,5 +87,5 @@ export const seedDumpCases = async (
     );
   }
 
-  return { cases: dumpCases.length, slots };
+  return { cases: dumpCases.length, slots, pruned: await pruneOrphanItems(tx) };
 };

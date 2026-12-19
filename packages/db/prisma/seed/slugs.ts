@@ -9,3 +9,9 @@ export const DUMP_CASES_FILE_URL: URL = new URL('../../seed/dump-cases.json', im
 
 /** Folder the `file` paths in `dump-cases.json` are relative to. */
 export const DUMPS_DIR_URL: URL = new URL('../../seed/', import.meta.url);
+
+/** Russian names of vanilla items, for dump items that have no custom name. */
+export const VANILLA_NAMES_FILE_URL: URL = new URL(
+  '../../seed/vanilla-names.json',
+  import.meta.url,
+);
