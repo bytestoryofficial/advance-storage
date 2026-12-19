@@ -10,11 +10,15 @@ import { DURATION_MS, EASE_OUT, EASE_OUT_CSS } from '@/theme/theme.motion';
 
 const ENTRANCE_SLOT: number = 5;
 
+const LIST_MAX_HEIGHT_PX: number = 620;
+
 // ============================================ LAYOUT ============================================
 
 export const ProgressRoot = styled('aside')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
+  flex: '0 1 auto',
+  minHeight: 0,
   gap: theme.spacing(2.25),
 }));
 
@@ -37,13 +41,23 @@ export const TitleAccent = styled('span')(({ theme }) => ({
   color: theme.vars.palette.accentText,
 }));
 
-export const List = styled('ul')({
+export const List = styled('ul')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   margin: 0,
   padding: 0,
   listStyle: 'none',
-});
+
+  [theme.breakpoints.up('md')]: {
+    flex: '0 1 auto',
+    minHeight: 0,
+    maxHeight: LIST_MAX_HEIGHT_PX,
+    overflowY: 'auto',
+    paddingRight: theme.spacing(1.5),
+    scrollbarWidth: 'thin',
+    scrollbarColor: `${theme.vars.palette.fieldLine} transparent`,
+  },
+}));
 
 // ============================================ ROW ============================================
 
@@ -112,4 +126,28 @@ export const Fill = styled('span')(({ theme }) => ({
 export const Empty = styled('p')(({ theme }) => ({
   margin: 0,
   color: theme.vars.palette.text.secondary,
+}));
+
+export const Toggle = styled(ButtonBase)(({ theme }) => ({
+  alignSelf: 'flex-start',
+  gap: theme.spacing(0.5),
+  marginTop: theme.spacing(-0.75),
+  padding: theme.spacing(0.5, 0),
+  fontSize: 13,
+  fontWeight: 600,
+  color: theme.vars.palette.text.secondary,
+  transition: `color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
+  flexShrink: 0,
+
+  '& svg': {
+    fontSize: 18,
+    transition: `transform ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
+  },
+
+  '&:hover': { color: theme.vars.palette.accentText },
+  '&[aria-expanded="true"] svg': { transform: 'rotate(180deg)' },
+  '&.Mui-focusVisible': {
+    outline: `2px solid ${theme.vars.palette.accentText}`,
+    outlineOffset: 2,
+  },
 }));

@@ -6,7 +6,7 @@ import { RarityFilter } from '@/components/rarity-filter/rarity-filter';
 import {
   ColumnsRoot,
   MainColumn,
-  StickySideColumn,
+  FittedSideColumn,
 } from '@/components/page-columns/page-columns.styles';
 
 import { CatalogFilters } from '../catalog-filters/catalog-filters';
@@ -37,13 +37,13 @@ export const CatalogView = () => {
         <CatalogGrid filters={filters} />
       </MainColumn>
 
-      <StickySideColumn>
+      <FittedSideColumn>
         <CollectionProgress
           activeSlug={collection}
           onSelect={handleParam(CATALOG_PARAMS.collection)}
         />
         <RarityFilter active={rarity} onChange={handleParam(CATALOG_PARAMS.rarity)} />
-      </StickySideColumn>
+      </FittedSideColumn>
     </ColumnsRoot>
   );
 };

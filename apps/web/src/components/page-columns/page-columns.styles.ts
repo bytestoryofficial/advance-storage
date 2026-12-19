@@ -36,6 +36,14 @@ export const StickySideColumn = styled(SideColumn)(({ theme }) => ({
   },
 }));
 
+export const FittedSideColumn = styled(StickySideColumn)(({ theme }) => ({
+  [theme.breakpoints.up('md')]: {
+    display: 'flex',
+    flexDirection: 'column',
+    overflowY: 'hidden',
+  },
+}));
+
 export const PanelSideColumn = styled(StickySideColumn)(({ theme }) => ({
   [theme.breakpoints.down('md')]: {
     order: -1,

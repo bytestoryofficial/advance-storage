@@ -21,6 +21,7 @@ export const Title = styled('h1')(({ theme }) => ({
   fontSize: 'clamp(2.5rem, 4.4vw, 3.75rem)',
   lineHeight: 1,
   letterSpacing: '-0.04em',
+  flexShrink: 0,
 }));
 
 export const WordMask = styled('span')({

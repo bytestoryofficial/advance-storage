@@ -184,7 +184,7 @@ export const getOwnedCounts = async (ownerId: string): Promise<TOwnedCounts> => 
 export const getCollectionProgress = (ownerId: string): Promise<ICollectionProgress[]> => {
   return prisma.$queryRaw<ICollectionProgress[]>`
     WITH latest AS (
-      SELECT DISTINCT ON (e.collection_id) e.id, e.collection_id
+      SELECT DISTINCT ON (e.collection_id) e.id, e.collection_id, e.created_at
       FROM collection_edition e
       ORDER BY e.collection_id, e.edition_no DESC
     ),
@@ -202,8 +202,8 @@ export const getCollectionProgress = (ownerId: string): Promise<ICollectionProgr
     JOIN collection c ON c.id = l.collection_id
     JOIN edition_item ei ON ei.edition_id = l.id
     LEFT JOIN owned o ON o.item_id = ei.item_id
-    GROUP BY c.id, c.slug, c.name_ru
-    ORDER BY c.slug
+    GROUP BY c.id, c.slug, c.name_ru, l.created_at
+    ORDER BY l.created_at DESC, c.slug
   `;
 };
 

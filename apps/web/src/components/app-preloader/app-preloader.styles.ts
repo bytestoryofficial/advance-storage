@@ -115,6 +115,7 @@ export const Eyebrow = styled('p')(({ theme }) => ({
   margin: 0,
   color: theme.vars.palette.text.secondary,
   ...entrance(rise, readyStep(1)),
+  flexShrink: 0,
 }));
 
 export const ReadyTitle = styled('h1')(({ theme }) => ({

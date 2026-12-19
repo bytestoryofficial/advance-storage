@@ -158,7 +158,9 @@
     "titleAccent": "collection",
     "count": "{owned} / {total}",
     "filterBy": "Show items of {name}",
-    "empty": "Add items from the catalog to see your progress here."
+    "empty": "Add items from the catalog to see your progress here.",
+    "showAll": "Show all ({count})",
+    "showLess": "Show less"
   },
   "inventory": {
     "eyebrow": "( 04 ) — Inventory",

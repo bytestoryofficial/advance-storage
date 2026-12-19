@@ -9,6 +9,7 @@ import { rarityVariables } from '@/theme/theme.rarity';
 export const FilterRoot = styled('section')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
+  flexShrink: 0,
   gap: theme.spacing(1.5),
   marginTop: '20px',
 }));
