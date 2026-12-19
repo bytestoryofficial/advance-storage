@@ -11,6 +11,18 @@ export const Stage = styled('div')(({ theme }) => ({
   borderRadius: 8,
   backgroundColor: theme.vars.palette.surface.panel,
   overflow: 'hidden',
+
+  // Fill mode: the parent decides the size and the frame (the inventory panel)
+  '&[data-fill="true"]': {
+    position: 'absolute',
+    inset: 0,
+    maxWidth: 'none',
+    aspectRatio: 'auto',
+    margin: 0,
+    border: 0,
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+  },
 }));
 
 export const CanvasHost = styled('div')({

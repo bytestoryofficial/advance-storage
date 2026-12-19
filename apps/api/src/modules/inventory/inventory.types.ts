@@ -44,8 +44,7 @@ export interface IPage<T> {
 export type TAddResult =
   { ok: true; items: IInventoryItem[] } | { ok: false; reason: 'unknown_item' | 'not_in_edition' };
 
-export type TUpdateResult =
-  { ok: true; item: IInventoryItem } | { ok: false; reason: 'not_found' | 'price_required' };
+export type TUpdateResult = { ok: true; item: IInventoryItem } | { ok: false; reason: 'not_found' };
 
 /** How many copies of each item a member owns: `{ [itemId]: count }`. */
 export type TOwnedCounts = Record<string, number>;

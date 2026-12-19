@@ -4,6 +4,13 @@ import { apiRouter, request } from '@/lib/api';
 
 import type { IInventoryFilters, TInventoryPage } from './inventory.types';
 
+// ============================================ KEYS ============================================
+
+const INVENTORY_KEY = ['inventory'] as const;
+
+/** Every paged list (one per filter combination), but not owned / progress / summary. */
+const LISTS_KEY = [...INVENTORY_KEY, 'list'] as const;
+
 // ============================================ HELPERS ============================================
 
 /** Filters -> API query parameters. Only what's set is sent; query values are strings. */
@@ -16,7 +23,10 @@ const toQuery = (filters: IInventoryFilters, cursor: string | null) => ({
 // ============================================ QUERIES ============================================
 
 export const inventoryQueries = {
-  all: ['inventory'] as const,
+  /** Everything about the inventory: invalidate it after any change. */
+  all: INVENTORY_KEY,
+  /** Only the paged lists: what optimistic updates rewrite. */
+  lists: LISTS_KEY,
 
   /**
    * The member's own items, newest first, page by page. Each filter combination is its own
@@ -24,7 +34,7 @@ export const inventoryQueries = {
    */
   list: (filters: IInventoryFilters) =>
     infiniteQueryOptions({
-      queryKey: [...inventoryQueries.all, 'list', filters] as const,
+      queryKey: [...LISTS_KEY, filters] as const,
       queryFn: ({ pageParam, signal }) =>
         request(() =>
           apiRouter.inventory.$get({ query: toQuery(filters, pageParam) }, { init: { signal } }),

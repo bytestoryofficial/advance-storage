@@ -2,7 +2,8 @@
 
 import { CollectionProgress } from '@/features/inventory';
 
-import { MainColumn, SideColumn, ViewRoot } from './catalog-view.styles';
+import { ColumnsRoot, MainColumn, SideColumn } from '@/components/page-columns/page-columns.styles';
+
 import { CatalogFilters } from '../catalog-filters/catalog-filters';
 import { CatalogHeader } from '../catalog-header/catalog-header';
 import { CatalogGrid } from '../catalog-grid/catalog-grid';
@@ -19,7 +20,7 @@ export const CatalogView = () => {
   const handleParam = (search: TCatalogParam) => (value: string) => setParam(search, value);
 
   return (
-    <ViewRoot>
+    <ColumnsRoot>
       <MainColumn>
         <CatalogHeader filters={filters} />
         <CatalogFilters
@@ -37,6 +38,6 @@ export const CatalogView = () => {
           onSelect={handleParam(CATALOG_PARAMS.collection)}
         />
       </SideColumn>
-    </ViewRoot>
+    </ColumnsRoot>
   );
 };

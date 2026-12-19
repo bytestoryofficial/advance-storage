@@ -192,14 +192,20 @@ describe('inventory', () => {
 });
 
 describe('listing on the market', () => {
-  it('refuses to list without a price, and lists with one', async () => {
+  it('lists without an asking price (v1), and unlists again', async () => {
     const [item] = await add(maks, { itemId: fixture.swordId });
     const path: string = `/inventory/${item?.id ?? ''}`;
 
-    expect((await send('PATCH', path, maks, { forSale: true })).status).toBe(400);
-
-    const listed: Response = await send('PATCH', path, maks, { forSale: true, askSapphires: 900 });
+    const listed: Response = await send('PATCH', path, maks, { forSale: true });
     expect(listed.status).toBe(200);
+    expect(((await listed.json()) as { item: IInventoryItem }).item).toMatchObject({
+      forSale: true,
+      askSapphires: null,
+      askMatix: null,
+    });
+
+    const unlisted: Response = await send('PATCH', path, maks, { forSale: false });
+    expect(((await unlisted.json()) as { item: IInventoryItem }).item.forSale).toBe(false);
   });
 
   it('shows only listed items, with the seller, to every member', async () => {

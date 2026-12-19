@@ -118,32 +118,17 @@ export const addInventoryItems = async (
 };
 
 /**
- * Updates one of the owner's items.
+ * Changes one of the member's own items. Filtering by `{ id, ownerId }` makes someone else's
+ * item look exactly like a missing one.
  *
- * Reads the current row first to check the merged result: `{ forSale: true }` alone is
- * fine if an asking price is already stored, and an error if it isn't.
- * Filtering by `{ id, ownerId }`.
+ * v1: an item can be listed without an asking price (the listing is just a flag).
+ * The market in v2 brings prices back, and with them a rule that a listing needs one.
  */
 export const updateInventoryItem = async (
   ownerId: string,
   id: string,
   patch: IUpdateInventoryItemBody,
 ): Promise<TUpdateResult> => {
-  const current = await prisma.inventoryItem.findFirst({
-    where: { id, ownerId },
-    select: { forSale: true, askSapphires: true, askMatix: true },
-  });
-
-  if (!current) return { ok: false, reason: 'not_found' };
-
-  const forSale: boolean = patch.forSale ?? current.forSale;
-  const askSapphires: number | null =
-    patch.askSapphires === undefined ? current.askSapphires : patch.askSapphires;
-  const askMatix: number | null = patch.askMatix === undefined ? current.askMatix : patch.askMatix;
-
-  if (forSale && askSapphires === null && askMatix === null)
-    return { ok: false, reason: 'price_required' };
-
   const [item] = await prisma.inventoryItem.updateManyAndReturn({
     where: { id, ownerId },
     // Every field of the patch; Prisma skips the `undefined` ones

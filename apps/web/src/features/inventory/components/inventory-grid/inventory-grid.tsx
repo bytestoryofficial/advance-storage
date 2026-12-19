@@ -54,8 +54,8 @@ const renderSkeletons = (count: number, prefix: string) =>
 
 interface IInventoryGridProps {
   filters: IInventoryFilters;
-  /** The selected copy; `null` → the first one is shown as selected. */
-  selectedId: string | null;
+  /** The copy shown in the inspect panel: its card is highlighted. */
+  activeId: string | null;
   onSelect: (id: string) => void;
 }
 
@@ -65,7 +65,7 @@ interface IInventoryGridProps {
  * The member's copies as cards, with infinite scroll, the entrance wave,
  * and the loading, empty and error states.
  */
-export const InventoryGrid = ({ filters, selectedId, onSelect }: IInventoryGridProps) => {
+export const InventoryGrid = ({ filters, activeId, onSelect }: IInventoryGridProps) => {
   const t = useTranslations('inventory');
   const [hasEntered, setHasEntered] = useState<boolean>(false);
   const {
@@ -114,9 +114,6 @@ export const InventoryGrid = ({ filters, selectedId, onSelect }: IInventoryGridP
   }
 
   // ====== CARDS ======
-
-  // "The first one by default" is derived, not stored: no state to keep in sync with the list
-  const activeId: string = selectedId ?? entries[0].id;
 
   const cards = data.pages.flatMap((page: TInventoryPage, pageIndex: number) =>
     page.items.map((entry: TInventoryItem, indexInPage: number) => (

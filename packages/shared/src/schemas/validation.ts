@@ -2,7 +2,7 @@
 
 /**
  * Every custom validation message, as a stable code. Schemas use these instead of text,
- * and each client translates them (the web app via `messages/*.json` → `validation.*`).
+ * and each client translates them (the web app via `messages/*.json` -> `validation.*`).
  *
  * A code never changes once released: clients and old API logs may still refer to it.
  * Rename the TEXT in the message files, never the code.

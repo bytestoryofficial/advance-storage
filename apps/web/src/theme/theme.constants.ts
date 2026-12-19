@@ -1,8 +1,8 @@
 /**
  * Three places for color-scheme:
- * - `theme.ts` → `cssVariables.colorSchemeSelector`
- * - `layout.tsx` → `InitColorSchemeScript`
- * - `providers.tsx` → `ThemeProvider`
+ * - `theme.ts` -> `cssVariables.colorSchemeSelector`
+ * - `layout.tsx` -> `InitColorSchemeScript`
+ * - `providers.tsx` -> `ThemeProvider`
  */
 
 // ============================================ COLOR SCHEME ============================================

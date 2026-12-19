@@ -15,6 +15,8 @@ interface IModelViewerProps {
   modelFile: string;
   /** The item's name. */
   label: string;
+  /** Fill the parent instead of using its own square frame. Default: `false`. */
+  fill?: boolean;
 }
 
 // ==================================== HELPER ===================================/
@@ -32,7 +34,7 @@ const isWebGLAvailable = (): boolean => {
 
 // ==================================== COMPONENT ===================================/
 
-export const ModelViewer = ({ modelFile, label }: IModelViewerProps) => {
+export const ModelViewer = ({ modelFile, label, fill = false }: IModelViewerProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const [webGL] = useState<boolean>(isWebGLAvailable);
 
@@ -52,7 +54,7 @@ export const ModelViewer = ({ modelFile, label }: IModelViewerProps) => {
   if (!webGL || isError) return <Fallback>3D preview isn&apos;t available.</Fallback>;
 
   return (
-    <Stage role="img" aria-label={`3D model of ${label}`}>
+    <Stage role="img" aria-label={`3D model of ${label}`} data-fill={fill}>
       <CanvasHost ref={hostRef} />
       {!bundle && <StageSkeleton variant="rectangular" />}
     </Stage>

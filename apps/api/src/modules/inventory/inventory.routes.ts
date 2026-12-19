@@ -98,14 +98,7 @@ export const inventoryRoutes = new Hono<IAppEnv>()
 
       const result: TUpdateResult = await updateInventoryItem(userId, id, payload);
 
-      if (!result.ok) {
-        if (result.reason === 'not_found')
-          throw new HTTPException(404, { message: `Inventory item ${id} not found` });
-
-        throw new HTTPException(400, {
-          message: 'A listed item needs a price in sapphires, matix or both',
-        });
-      }
+      if (!result.ok) throw new HTTPException(404, { message: `Inventory item ${id} not found` });
 
       return context.json({ item: result.item });
     },

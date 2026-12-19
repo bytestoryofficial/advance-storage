@@ -3,7 +3,7 @@ import { ButtonBase } from '@mui/material';
 import Link from 'next/link';
 
 import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
-import type { IRarityTokens } from '@/theme/theme.types';
+import { rarityVariables } from '@/theme/theme.rarity';
 
 // ============================================ CARD ============================================
 
@@ -38,12 +38,7 @@ export const CardRoot = styled('article')(({ theme }) => ({
     boxShadow: '0 0 0 1px var(--rarity), 0 12px 32px -14px var(--rarity)',
   },
 
-  ...Object.fromEntries(
-    (Object.keys(theme.palette.rarity) as (keyof IRarityTokens)[]).map((rarity) => [
-      `&[data-rarity="${rarity}"]`,
-      { '--rarity': theme.vars.palette.rarity[rarity] },
-    ]),
-  ),
+  ...rarityVariables(theme),
 
   '@media (prefers-reduced-motion: reduce)': {
     transition: `border-color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
