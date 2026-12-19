@@ -2,8 +2,11 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 
-import { createPackFiles, readZip } from '../libs/pack-files';
-import { resolvePack } from '../libs/resolve-pack';
+import { z } from 'zod';
+
+import { createPackFiles, layerPackFiles, readZip, type IPackFiles } from '../libs/pack-files';
+import { resolvePack, type IPackEntry } from '../libs/resolve-pack';
+import { resolveVanillaItems } from '../libs/resolve-vanilla';
 
 import { exportPack } from '../export/export-pack';
 
@@ -21,14 +24,28 @@ const LIST_LIMIT: number = 10;
 /** The folder for written files */
 const OUT_PATH: string = 'storage/pack';
 
+/** The vanilla client jar (`.minecraft/versions/<v>/<v>.jar`), when not passed as `--vanilla=`. */
+const CLIENT_JAR_ENV: string = 'MINECRAFT_CLIENT_JAR';
+
+const VANILLA_FLAG: string = '--vanilla=';
+
+/** Vanilla items exported as fallback icons: the base items of catalog items with no custom model. */
+const VANILLA_ITEMS_URL: URL = new URL('../../vanilla-items.json', import.meta.url);
+
 // ============================================ ARGV ============================================
 
 const args: string[] = process.argv.slice(2);
 const strict: boolean = args.includes('--strict');
 const [zipArg, outArg = OUT_PATH] = args.filter((arg: string) => !arg.startsWith('--'));
+const vanillaArg: string | undefined =
+  args.find((arg: string) => arg.startsWith(VANILLA_FLAG))?.slice(VANILLA_FLAG.length) ||
+  process.env[CLIENT_JAR_ENV] ||
+  undefined;
 
 if (!zipArg) {
-  console.error('Usage: pnpm --filter @advance-storage/pack-tools export <pack.zip> [outDir]');
+  console.error(
+    'Usage: pnpm --filter @advance-storage/pack-tools export <pack.zip> [outDir] [--vanilla=<client.jar>] [--strict]',
+  );
   process.exit(1);
 }
 
@@ -38,8 +55,22 @@ const packHash: string = createHash('sha256').update(zipBytes).digest('hex');
 
 // ============================================ RUNNING PIPELINE ============================================
 
-const files = createPackFiles(readZip(zipBytes));
-const result = exportPack(files, resolvePack(files), packHash);
+const packFiles: IPackFiles = createPackFiles(readZip(zipBytes));
+
+// Without the client, vanilla items are skipped and pack models with vanilla parents may fail
+const files: IPackFiles = vanillaArg
+  ? layerPackFiles(
+      packFiles,
+      createPackFiles(readZip(new Uint8Array(await readFile(resolve(baseDir, vanillaArg))))),
+    )
+  : packFiles;
+
+const vanillaItems: string[] = vanillaArg
+  ? z.array(z.string().min(1)).parse(JSON.parse(await readFile(VANILLA_ITEMS_URL, 'utf8')))
+  : [];
+
+const entries: IPackEntry[] = [...resolvePack(files), ...resolveVanillaItems(files, vanillaItems)];
+const result = exportPack(files, entries, packHash);
 
 // ============================================ WRITE ============================================
 
@@ -82,6 +113,11 @@ const printList = (title: string, list: readonly { key: string; reason: string }
 };
 
 console.log(`Items:    ${Object.keys(result.manifest.items).length}`);
+console.log(
+  vanillaArg
+    ? `Vanilla:  ${vanillaItems.length} items from ${vanillaArg}`
+    : 'Vanilla:  skipped (no client jar)',
+);
 console.log(`Files:    ${result.files.size}`);
 printList('Failures', result.failures);
 printList('Warnings', result.warnings);

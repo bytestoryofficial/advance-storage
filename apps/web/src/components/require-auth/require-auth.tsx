@@ -29,7 +29,7 @@ interface IRequireAuthProps {
  * Renders its children only for a logged-in user. Catches what the proxy can't see:
  * a cookie that exists but that the API no longer accepts (expired, revoked).
  *
- * After sign-in or registration: the boot preloader (counter → Ready → curtain) welcomes the
+ * After sign-in or registration: the boot preloader (counter -> Ready -> curtain) welcomes the
  * user while the app renders underneath. A reload or a link opened in a new tab skips it and
  * goes straight into the app.
  */

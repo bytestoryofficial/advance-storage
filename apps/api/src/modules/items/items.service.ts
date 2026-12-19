@@ -113,7 +113,7 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
 type TListRow = Prisma.ItemGetPayload<{ select: typeof LIST_SELECT }>;
 
 /**
- * A list row → the API shape: the one selected alias becomes `primaryAlias`.
+ * A list row -> the API shape: the one selected alias becomes `primaryAlias`.
  *
  * @param row - One item as selected with `LIST_SELECT`.
  */

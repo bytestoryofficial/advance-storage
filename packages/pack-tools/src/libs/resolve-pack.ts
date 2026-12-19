@@ -1,6 +1,7 @@
 import { resolveModel, type TResolvedModel } from './model-resolver';
 import { readJson, type IPackFiles } from './pack-files';
 import { PackError } from './errors';
+import type { TItemTints } from './item-tints';
 import {
   itemDefinitionSchema,
   listCustomModelDataVariants,
@@ -14,6 +15,8 @@ export interface IPackEntry {
   key: string;
   itemId: string;
   customModelData: number | null;
+  /** Colours for tinted faces / layers, by tint index (vanilla items only, e.g. grass). */
+  tints?: TItemTints;
   result: { ok: true; model: TResolvedModel } | { ok: false; reason: string };
 }
 

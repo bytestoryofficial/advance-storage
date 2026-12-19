@@ -62,8 +62,45 @@ export const seedFileSchema = z.object({
   legacyItems: z.array(legacyItemSchema),
 });
 
+/**
+ * Item rarities, lowest to highest, as stored in the database (`ItemRarity`).
+ * The server's Russian names are mapped to these in `dumps/parse-dump.ts`.
+ */
+export const itemRaritySchema = z.enum([
+  'unknown',
+  'common',
+  'uncommon',
+  'rare',
+  'elite',
+  'epic',
+  'secret',
+  'legendary',
+]);
+
+/** Collection kinds and edition statuses, matching `CollectionKind` and `EditionStatus`. */
+export const collectionKindSchema = z.enum(['case', 'set', 'event', 'other']);
+export const editionStatusSchema = z.enum(['active', 'legacy']);
+
+/** One case whose items come from an in-game `/give` dump (`seed/dumps/<file>`). */
+export const dumpCaseSchema = z.object({
+  slug: z.string().min(1),
+  nameRu: z.string().min(1),
+  kind: collectionKindSchema.default('case'),
+  file: z.string().min(1),
+});
+
+/** `seed/dump-cases.json`: the list of dumped cases. */
+export const dumpCasesFileSchema = z.object({
+  cases: z.array(dumpCaseSchema),
+});
+
 export type TItemKind = z.infer<typeof itemKindSchema>;
 export type IPackItem = z.infer<typeof packItemSchema>;
 export type ILegacyItem = z.infer<typeof legacyItemSchema>;
 export type ISeedCase = z.infer<typeof seedCaseSchema>;
 export type ISeedFile = z.infer<typeof seedFileSchema>;
+export type TItemRarity = z.infer<typeof itemRaritySchema>;
+export type TCollectionKind = z.infer<typeof collectionKindSchema>;
+export type TEditionStatus = z.infer<typeof editionStatusSchema>;
+export type IDumpCase = z.infer<typeof dumpCaseSchema>;
+export type IDumpCasesFile = z.infer<typeof dumpCasesFileSchema>;

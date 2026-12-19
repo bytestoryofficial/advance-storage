@@ -1,8 +1,8 @@
 import { prisma } from '../../src/client.js';
 
 import type { ILegacyItem, IPackItem, ISeedCase, ISeedFile } from './contract';
-import { loadSeedFile } from './load-seed-file';
-import { SEED_FILE_URL } from './slugs';
+import { loadDumpCases, loadSeedFile } from './load-seed-file';
+import { DUMP_CASES_FILE_URL, DUMPS_DIR_URL, SEED_FILE_URL } from './slugs';
 
 import {
   dedupeByAlias,
@@ -11,12 +11,17 @@ import {
 } from './steps/upsert-legacy-items';
 import { upsertCollection } from './steps/upsert-collections';
 import { upsertPackItems } from './steps/upsert-pack-items';
+import {
+  seedDumpCases,
+  type IDumpCasesResult,
+  type IParsedDumpCase,
+} from './steps/seed-dump-cases';
 
 import type { TTx } from './types';
 
 // ========================================== CONSTANT ===================================================
 
-const TRANSACTION_TIMEOUT = 30_000;
+const TRANSACTION_TIMEOUT = 60_000;
 
 // ========================================== VARS ===================================================
 
@@ -26,6 +31,7 @@ const packItems: IPackItem[] = [
   ...seed.nonCaseItems,
 ];
 const legacyItems: ILegacyItem[] = dedupeByAlias(seed.legacyItems);
+const dumpCases: IParsedDumpCase[] = loadDumpCases(DUMP_CASES_FILE_URL, DUMPS_DIR_URL);
 
 const startedAt: number = performance.now();
 
@@ -37,8 +43,8 @@ const startedAt: number = performance.now();
  */
 
 try {
-  const legacy: ILegacyUpsertResult = await prisma.$transaction(
-    async (tx: TTx): Promise<ILegacyUpsertResult> => {
+  const { legacy, extra } = await prisma.$transaction(
+    async (tx: TTx): Promise<{ legacy: ILegacyUpsertResult; extra: IDumpCasesResult }> => {
       const itemIds: Map<string, string> = await upsertPackItems(tx, packItems);
 
       // Sequential on purpose: an interactive transaction has one connection
@@ -46,7 +52,10 @@ try {
         await upsertCollection(tx, seedCase, itemIds);
       }
 
-      return upsertLegacyItems(tx, legacyItems);
+      const legacy: ILegacyUpsertResult = await upsertLegacyItems(tx, legacyItems);
+      const extra: IDumpCasesResult = await seedDumpCases(tx, dumpCases);
+
+      return { legacy, extra };
     },
     { timeout: TRANSACTION_TIMEOUT },
   );
@@ -63,6 +72,7 @@ try {
     `Seeded in ${ms} ms: ${collections} collections, ${items} items, ${aliases} aliases ` +
       `(legacy: ${legacy.created} created, ${legacy.updated} updated)`,
   );
+  console.log(`Dump cases: ${extra.cases}, ${extra.slots} slots`);
 } catch (error: unknown) {
   console.error('Seed failed, transaction rolled back: ', error);
   process.exitCode = 1;

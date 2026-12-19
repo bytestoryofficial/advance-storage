@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {
+      "slug": "daily",
+      "nameRu": "Ежедневный кейс",
+      "kind": "case",
+      "file": "dumps/daily.txt"
+    }
+  ]
+}

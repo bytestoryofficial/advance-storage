@@ -11,6 +11,7 @@
  */
 
 import { strToU8 } from 'fflate';
+import { z } from 'zod';
 
 import { modelBundleSchema, type TModelBundle } from '@advance-storage/shared/model/model-bundle';
 
@@ -20,6 +21,7 @@ import { assetPath, parseLocation } from '../libs/resource-location';
 import type { TResolvedModel } from '../libs/model-resolver';
 import type { IPackEntry } from '../libs/resolve-pack';
 import type { IPackFiles } from '../libs/pack-files';
+import { tintImage, type TItemTints } from '../libs/item-tints';
 import { PackError } from '../libs/errors';
 
 import {
@@ -89,23 +91,32 @@ const readTexture = (files: IPackFiles, location: string): Uint8Array => {
  *
  * - Animated layers use the first frame the game would SHOW (play order, not strip order).
  * - Layers of different sizes are scaled (nearest-neighbour) to the largest width and height.
- * - Known limitation: layers tinted at runtime (`tintindex`, e.g. potions) come out uncolored.
+ * - Layer `i` is multiplied by `tints[i]` when the item definition gives that colour
+ *   (e.g. a constant tint). Stack-dependent tints (potions, dyed leather) stay uncolored.
  *
  * @param files - The resource pack's files.
  * @param layers - Texture locations from the model, bottom first.
+ * @param tints - Colours by tint index; a flat layer's tint index is its position.
  * @throws {PackError} If there are no layers, or a texture is missing or invalid.
  */
-const renderFlatIcon = (files: IPackFiles, layers: readonly string[]): FlatIcon => {
+const renderFlatIcon = (
+  files: IPackFiles,
+  layers: readonly string[],
+  tints: TItemTints,
+): FlatIcon => {
   if (layers.length === 0) throw new PackError('Item model has no texture layers');
 
-  const layerImages: LayerImage[] = layers.map((location: string): LayerImage => {
+  const layerImages: LayerImage[] = layers.map((location: string, index: number): LayerImage => {
     const image: IRgbaImage = decodePng(readTexture(files, location));
     const animation: IAnimation | null = readAnimation(files, location, image);
+    const tint: number | null | undefined = tints[index];
+    const tinted = (layer: IRgbaImage): IRgbaImage =>
+      tint === null || tint === undefined ? layer : tintImage(layer, tint);
 
-    if (!animation) return { image, animated: false };
+    if (!animation) return { image: tinted(image), animated: false };
 
     const firstShownFrame: number = animation.frames[0]?.index ?? 0;
-    return { image: frameImage(image, animation, firstShownFrame), animated: true };
+    return { image: tinted(frameImage(image, animation, firstShownFrame)), animated: true };
   });
 
   const width: number = Math.max(...layerImages.map((layer: LayerImage) => layer.image.width));
@@ -118,6 +129,53 @@ const renderFlatIcon = (files: IPackFiles, layers: readonly string[]): FlatIcon 
   const isAnimated: boolean = layerImages.some((layer: LayerImage) => layer.animated);
 
   return { png: encodePng(icon), animated: isAnimated };
+};
+
+// ============================================ API: Tints ============================================
+
+const tintedFaceSchema = z.looseObject({
+  texture: z.string(),
+  tintindex: z.number().int().optional(),
+});
+
+const elementFacesSchema = z.looseObject({
+  faces: z.record(z.string(), tintedFaceSchema).optional(),
+});
+
+/**
+ * Texture variables of a 3D model that can be tinted in advance: every face that uses the
+ * variable has the same tint index, and the item definition gives a colour for it.
+ * E.g. a grass block's `top` and `overlay` (always tinted), but not `side` or `bottom`.
+ * A variable used by tinted and untinted faces is left alone (the viewer can't tint per face).
+ *
+ * @returns Variable name (without `#`) → colour.
+ */
+const tintedVariables = (elements: readonly unknown[], tints: TItemTints): Map<string, number> => {
+  const usesByVariable = new Map<string, Set<number | null>>();
+
+  for (const element of elements) {
+    const faces = elementFacesSchema.safeParse(element).data?.faces ?? {};
+
+    for (const face of Object.values(faces)) {
+      const variable: string = face.texture.replace(/^#/, '');
+      const uses: Set<number | null> = usesByVariable.get(variable) ?? new Set();
+
+      uses.add(face.tintindex ?? null);
+      usesByVariable.set(variable, uses);
+    }
+  }
+
+  const result = new Map<string, number>();
+
+  for (const [variable, uses] of usesByVariable) {
+    const [tintIndex] = uses;
+    const color: number | null | undefined =
+      uses.size === 1 && tintIndex !== null && tintIndex !== undefined ? tints[tintIndex] : null;
+
+    if (color !== null && color !== undefined) result.set(variable, color);
+  }
+
+  return result;
 };
 
 // ============================================ API: Export ============================================
@@ -163,13 +221,15 @@ export const exportPack = (
     key: string,
     model: TResolvedModel,
     staged: Map<string, Uint8Array>,
+    tints: TItemTints,
   ): ExportModel => {
     if (model.kind === 'flat') {
-      const { png, animated } = renderFlatIcon(files, model.layers);
+      const { png, animated } = renderFlatIcon(files, model.layers, tints);
       return { kind: 'flat', icon: storeFile(png, PNG_EXTENSION, staged), model: null, animated };
     }
 
     const textures: TModelBundle['textures'] = {};
+    const tinted: Map<string, number> = tintedVariables(model.elements, tints);
     let animated: boolean = false;
 
     for (const [variable, location] of Object.entries(model.textures)) {
@@ -178,8 +238,13 @@ export const exportPack = (
         continue;
       }
 
-      // Only the header is validated here: full decoding of every 3D texture is too expensive
-      const bytes: Uint8Array = trimPng(readTexture(files, location));
+      // Only the header is validated here: full decoding of every 3D texture is too expensive.
+      // Tinted textures are the exception: they have to be decoded to be recoloured.
+      const tint: number | undefined = tinted.get(variable);
+      const bytes: Uint8Array =
+        tint === undefined
+          ? trimPng(readTexture(files, location))
+          : encodePng(tintImage(decodePng(readTexture(files, location)), tint));
       const animation: IAnimation | null = readAnimation(files, location, readPngSize(bytes));
 
       animated ||= animation !== null;
@@ -222,7 +287,12 @@ export const exportPack = (
     const staged = new Map<string, Uint8Array>();
 
     try {
-      const exported: ExportModel = exportModel(entry.key, entry.result.model, staged);
+      const exported: ExportModel = exportModel(
+        entry.key,
+        entry.result.model,
+        staged,
+        entry.tints ?? [],
+      );
 
       items[entry.key] = {
         itemId: entry.itemId,

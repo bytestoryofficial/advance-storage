@@ -71,6 +71,8 @@ try {
   console.log(`Upserted: ${result.upserted}`);
   console.log(`Removed:  ${result.removed}`);
   console.log(`Linked:   ${result.linked}`);
+  console.log(`Aliased:  ${result.linkedByAlias}`);
+  console.log(`Vanilla:  ${result.linkedVanilla}`);
 } catch (error: unknown) {
   if (!(error instanceof AssetImportError)) throw error;
 
