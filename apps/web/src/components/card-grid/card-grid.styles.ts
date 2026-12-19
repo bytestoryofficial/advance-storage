@@ -1,5 +1,5 @@
+import { keyframes, styled } from '@mui/material/styles';
 import Skeleton from '@mui/material/Skeleton';
-import { styled } from '@mui/material/styles';
 import * as m from 'motion/react-m';
 
 import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
@@ -8,6 +8,16 @@ import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
 
 /** A card's height: icon area 124 + body ≈ 82.. */
 export const CARD_HEIGHT_PX: number = 206;
+
+/**
+ * How long a load may take before its skeletons show.
+ */
+const SKELETON_DELAY_MS: number = 400;
+
+const skeletonAppear = keyframes({
+  from: { opacity: 0 },
+  to: { opacity: 1 },
+});
 
 // ============================================ GRID ============================================
 
@@ -28,6 +38,11 @@ export const GridItem = styled(m.li)({ minWidth: 0 });
 export const SkeletonCard = styled(Skeleton)({
   height: CARD_HEIGHT_PX,
   borderRadius: 14,
+  animation: `${skeletonAppear} ${DURATION_MS.hover}ms ${EASE_OUT_CSS} ${SKELETON_DELAY_MS}ms both`,
+
+  '@media (prefers-reduced-motion: reduce)': {
+    animationDuration: '1ms',
+  },
 });
 
 export const Sentinel = styled('div')({ height: 1 });
