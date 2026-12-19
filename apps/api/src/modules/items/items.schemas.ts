@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ItemKind } from '@advance-storage/db';
+import { ItemKind, ItemRarity } from '@advance-storage/db';
 
 /** `GET /api/items` query string. Everything arrives as a string, so numbers are coerced.
  * q: case-insensitive search in the Russian name and the nexo id.
@@ -10,6 +10,7 @@ import { ItemKind } from '@advance-storage/db';
 export const listItemsQuerySchema = z.object({
   q: z.string().trim().min(2).max(64).optional(),
   kind: z.enum(ItemKind).optional(),
+  rarity: z.enum(ItemRarity).optional(),
   collection: z.string().trim().min(1).max(100).optional(),
   cursor: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(24),

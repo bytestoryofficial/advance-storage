@@ -10,6 +10,7 @@ import { IItemFilters, TItemsPage } from './items.types';
 const toQuery = (filters: IItemFilters, cursor: string | null) => ({
   ...(cursor ? { cursor } : {}),
   ...(filters.q ? { q: filters.q } : {}),
+  ...(filters.rarity ? { rarity: filters.rarity } : {}),
   ...(filters.kind ? { kind: filters.kind } : {}),
   ...(filters.collection ? { collection: filters.collection } : {}),
 });

@@ -47,6 +47,7 @@ const getMore = (items: IItemListEntry[], hasMore: boolean): string | null =>
  */
 const buildFilter = (query: IListItemsQuery): Prisma.ItemWhereInput => ({
   kind: query.kind,
+  rarity: query.rarity,
   OR: query.q
     ? [
         { nameRu: { contains: query.q, mode: 'insensitive' } },

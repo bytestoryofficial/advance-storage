@@ -17,5 +17,6 @@ export type TItemsPage = TListResponse;
 export interface IItemFilters {
   q?: string;
   kind?: TItemKind;
+  rarity?: TItemRarity;
   collection?: string;
 }

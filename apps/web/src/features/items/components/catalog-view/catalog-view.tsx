@@ -2,6 +2,7 @@
 
 import { CollectionProgress } from '@/features/inventory';
 
+import { RarityFilter } from '@/components/rarity-filter/rarity-filter';
 import {
   ColumnsRoot,
   MainColumn,
@@ -19,7 +20,7 @@ import { CATALOG_PARAMS, TCatalogParam, useCatalogFilters } from '../../hooks/us
  * so the title's count, the filter bar and the grid always show the same filters.
  */
 export const CatalogView = () => {
-  const { filters, search, collection, setParam } = useCatalogFilters();
+  const { filters, search, collection, setParam, rarity } = useCatalogFilters();
 
   const handleParam = (search: TCatalogParam) => (value: string) => setParam(search, value);
 
@@ -41,6 +42,7 @@ export const CatalogView = () => {
           activeSlug={collection}
           onSelect={handleParam(CATALOG_PARAMS.collection)}
         />
+        <RarityFilter active={rarity} onChange={handleParam(CATALOG_PARAMS.rarity)} />
       </StickySideColumn>
     </ColumnsRoot>
   );

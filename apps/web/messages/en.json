@@ -191,5 +191,9 @@
     "removeConfirm": "Remove",
     "actionFailed": "Couldn’t save the change. Try again.",
     "copies": "Copies owned"
+  },
+  "rarityFilter": {
+    "eyebrow": "( 06 ) — Rarity",
+    "label": "Filter by rarity"
   }
 }

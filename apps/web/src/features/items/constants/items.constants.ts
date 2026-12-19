@@ -1,4 +1,4 @@
-import { TItemDetails, TItemKind } from '../items.types';
+import { TItemDetails, TItemKind, TItemRarity } from '../items.types';
 
 export const ITEM_KIND_LABELS: Readonly<Record<TItemKind, string>> = {
   weapon: 'Weapon',
@@ -13,6 +13,23 @@ export const ITEM_KIND_LABELS: Readonly<Record<TItemKind, string>> = {
   trophy: 'Trophy',
   other: 'Other',
 };
+
+/** Every rarity, lowest to highest: the order of the filter chips. */
+export const ITEM_RARITIES: readonly TItemRarity[] = [
+  'unknown',
+  'common',
+  'rare',
+  'epic',
+  'legendary',
+  'mythic',
+] as const;
+
+/**
+ * Narrows a raw string (e.g. a URL parameter) to a rarity, so a hand-edited
+ * `?rarity=godlike` is ignored instead of being sent to the API.
+ */
+export const isItemRarity = (value: string): value is TItemRarity =>
+  (ITEM_RARITIES as readonly string[]).includes(value);
 
 /**
  * The name to show: the Russian in-game name, then the pack ID, then the first alias
