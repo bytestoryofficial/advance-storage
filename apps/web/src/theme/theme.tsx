@@ -111,6 +111,25 @@ export const theme = createTheme({
                 },
               },
             },
+            {
+              props: { variant: 'pill', color: 'inherit' },
+              style: {
+                backgroundColor: 'transparent',
+                color: theme.vars.palette.text.primary,
+                boxShadow: `inset 0 0 0 1px ${theme.vars.palette.divider}`,
+                transition: `box-shadow ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
+
+                '& .MuiButton-endIcon': {
+                  backgroundColor: theme.vars.palette.text.primary,
+                  color: theme.vars.palette.background.paper,
+                },
+
+                '&:hover': {
+                  backgroundColor: 'transparent',
+                  boxShadow: `inset 0 0 0 1px ${theme.vars.palette.text.primary}`,
+                },
+              },
+            },
           ],
         }),
       },

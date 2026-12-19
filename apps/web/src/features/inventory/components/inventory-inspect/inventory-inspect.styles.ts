@@ -1,9 +1,9 @@
-import IconButton from '@mui/material/IconButton';
 import { styled } from '@mui/material/styles';
+import { Button } from '@mui/material';
 import * as m from 'motion/react-m';
 
-import { rarityVariables } from '@/theme/theme.rarity';
 import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
+import { rarityVariables } from '@/theme/theme.rarity';
 
 // ============================================ CONSTANTS ============================================
 
@@ -69,7 +69,7 @@ export const Details = styled(m.div)(({ theme }) => ({
 export const Name = styled('h2')(({ theme }) => ({
   ...theme.typography.h2,
   margin: 0,
-  fontSize: 26,
+  fontSize: 20,
   lineHeight: 1.05,
   letterSpacing: '-0.03em',
   overflowWrap: 'anywhere',
@@ -91,8 +91,8 @@ export const Fact = styled('div')(({ theme }) => ({
 
   '&:last-of-type': { borderBottom: `1px solid ${theme.vars.palette.divider}` },
 
-  '& dt': { color: theme.vars.palette.text.secondary },
-  '& dd': { margin: 0, fontWeight: 600, textAlign: 'right' },
+  '& dt': { color: theme.vars.palette.text.secondary, fontSize: 14 },
+  '& dd': { margin: 0, fontWeight: 500, textAlign: 'right', fontSize: 14 },
   '& dd[data-for-sale="true"]': { color: theme.vars.palette.accentText },
 }));
 
@@ -107,27 +107,19 @@ export const Empty = styled('p')(({ theme }) => ({
 
 export const Actions = styled('div')(({ theme }) => ({
   display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
+  flexDirection: 'column',
   gap: theme.spacing(1),
-
-  '& > .MuiButton-root': { flex: '1 1 auto' },
 }));
 
-/** The round red remove button: quiet until hovered, so it never competes with the main action. */
-export const RemoveButton = styled(IconButton)(({ theme }) => ({
-  width: 46,
-  height: 46,
-  border: `1px solid ${theme.vars.palette.divider}`,
+export const RemoveButton = styled(Button)(({ theme }) => ({
+  alignSelf: 'center',
   color: theme.vars.palette.error.main,
-  transition: [
-    `background-color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
-    `border-color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
-  ].join(', '),
+  fontSize: 14,
+  fontWeight: 500,
+  transition: `background-color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
 
   '&:hover': {
-    borderColor: theme.vars.palette.error.main,
-    backgroundColor: `color-mix(in srgb, ${theme.vars.palette.error.main} 12%, transparent)`,
+    backgroundColor: `color-mix(in srgb, ${theme.vars.palette.error.main} 10%, transparent)`,
   },
   '&.Mui-focusVisible': {
     outline: `2px solid ${theme.vars.palette.accentText}`,

@@ -1,6 +1,7 @@
 'use client';
 
 import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
+import LabelOffRounded from '@mui/icons-material/LabelOffRounded';
 import LocalOfferRounded from '@mui/icons-material/LocalOfferRounded';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -128,8 +129,10 @@ export const InventoryInspect = ({
   // Listing is the main call to action (the yellow pill); unlisting is a quieter outlined button
   const saleButton = entry.forSale ? (
     <Button
-      variant="outlined"
+      variant="pill"
       color="inherit"
+      endIcon={<LabelOffRounded />}
+      fullWidth
       disabled={isSaving}
       onClick={() => onToggleSale(entry)}
     >
@@ -178,6 +181,7 @@ export const InventoryInspect = ({
               <dt>{t('copies')}</dt>
               <dd>{format.number(owned?.[item.id] ?? 1)}</dd>
             </Fact>
+
             <Fact>
               <dt>{t('added')}</dt>
               <dd>{format.dateTime(new Date(entry.acquiredAt), { dateStyle: 'medium' })}</dd>
@@ -186,8 +190,15 @@ export const InventoryInspect = ({
 
           <Actions>
             {saleButton}
-            <RemoveButton aria-label={t('remove')} onClick={() => onRemove(entry)}>
-              <DeleteOutlineRounded />
+
+            <RemoveButton
+              variant="text"
+              size="small"
+              startIcon={<DeleteOutlineRounded />}
+              onClick={() => onRemove(entry)}
+              fullWidth
+            >
+              {t('remove')}
             </RemoveButton>
           </Actions>
           {actionError}
