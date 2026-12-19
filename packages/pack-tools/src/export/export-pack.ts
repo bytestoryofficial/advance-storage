@@ -148,7 +148,7 @@ const elementFacesSchema = z.looseObject({
  * E.g. a grass block's `top` and `overlay` (always tinted), but not `side` or `bottom`.
  * A variable used by tinted and untinted faces is left alone (the viewer can't tint per face).
  *
- * @returns Variable name (without `#`) → colour.
+ * @returns Variable name (without `#`) -> colour.
  */
 const tintedVariables = (elements: readonly unknown[], tints: TItemTints): Map<string, number> => {
   const usesByVariable = new Map<string, Set<number | null>>();

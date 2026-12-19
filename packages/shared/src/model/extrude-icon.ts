@@ -27,7 +27,7 @@ type TDisplay = TModelBundle['display'][string];
 /** Model space is 0–16 per block. */
 const MODEL_SIZE: number = 16;
 
-/** The sheet is one model pixel thick, centred on the block: z 7.5 → 8.5. */
+/** The sheet is one model pixel thick, centred on the block: z 7.5 -> 8.5. */
 const BACK_Z: number = 7.5;
 const FRONT_Z: number = 8.5;
 

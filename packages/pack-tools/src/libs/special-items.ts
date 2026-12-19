@@ -93,7 +93,7 @@ const shieldModel = (files: IPackFiles): TModel3d => {
 
 // ============================================ PUBLIC API ============================================
 
-/** Vanilla item id (without `minecraft:`) → its rebuilt model. */
+/** Vanilla item id (without `minecraft:`) -> its rebuilt model. */
 export const SPECIAL_ITEM_MODELS: Readonly<Record<string, (files: IPackFiles) => TModel3d>> = {
   shield: shieldModel,
 };
