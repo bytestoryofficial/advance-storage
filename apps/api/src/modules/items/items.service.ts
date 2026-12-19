@@ -25,7 +25,7 @@ const CATALOG_TTL_SECONDS: number = 300;
 
 /** Single source of truth for item cache keys; bump `v1` when the item DTO changes shape. */
 const itemKeys = {
-  detail: (id: string): string => `catalog:item:v4:${id}`,
+  detail: (id: string): string => `catalog:item:v5:${id}`,
 } as const;
 
 /** One hour: the marquee is decoration, so a fresh mix every hour is plenty. */
@@ -94,6 +94,7 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
 
   return {
     ...item,
+    primaryAlias: aliases[0]?.alias ?? null,
     aliases: aliases.map((entry: { alias: string }): string => entry.alias),
     drops: editions.map((entry: (typeof editions)[number]): IItemDrop => ({
       collectionSlug: entry.edition.collection.slug,
@@ -105,6 +106,20 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
     asset: item.asset,
   };
 };
+
+// ============================================ MAPPERS ============================================
+
+type TListRow = Prisma.ItemGetPayload<{ select: typeof LIST_SELECT }>;
+
+/**
+ * A list row → the API shape: the one selected alias becomes `primaryAlias`.
+ *
+ * @param row - One item as selected with `LIST_SELECT`.
+ */
+const toListEntry = ({ aliases, ...row }: TListRow): IItemListEntry => ({
+  ...row,
+  primaryAlias: aliases[0]?.alias ?? null,
+});
 
 // ============================================ QUERIES (cached) ============================================
 
@@ -133,7 +148,7 @@ export const listItems = async (query: IListItemsQuery): Promise<IItemsPage> => 
   ]);
 
   const hasMore: boolean = rows.length > query.limit;
-  const items: IItemListEntry[] = hasMore ? rows.slice(0, query.limit) : rows;
+  const items: IItemListEntry[] = (hasMore ? rows.slice(0, query.limit) : rows).map(toListEntry);
 
   return { items, nextCursor: getMore(items, hasMore), total };
 };

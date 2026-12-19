@@ -148,7 +148,9 @@
       "event_item": "Event item",
       "trophy": "Trophy",
       "other": "Other"
-    }
+    },
+    "model3dLabel": "3D model of {name}",
+    "model3dUnavailable": "3D preview isn’t available."
   },
   "progress": {
     "eyebrow": "( 05 ) — Progress",

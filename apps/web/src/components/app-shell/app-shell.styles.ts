@@ -1,7 +1,7 @@
 import { styled, type Theme } from '@mui/material/styles';
 
-import { afterCurtainClearsTopStep, WHEN_APP_REVEALED } from '@/lib/motion/app-reveal';
-import { entrance, rise } from '@/lib/motion/motion-entrance';
+import { appEntrance } from '@/lib/motion/app-reveal';
+import { rise } from '@/lib/motion/motion-entrance';
 
 import { CONTENT_MAX_WIDTH_PX } from './app-shell.constants';
 import { WORDMARK_CLASS } from '../logo/logo.styles';
@@ -40,8 +40,8 @@ export const ShellHeader = styled('header')(({ theme }) => ({
   gap: theme.spacing(3),
   paddingBlock: theme.spacing(3),
 
-  '& > :nth-child(1)': { gridArea: 'logo' },
-  '& > :nth-child(2)': { gridArea: 'nav' },
+  '& > :nth-child(1)': appEntrance(rise, 0),
+  '& > :nth-child(2)': appEntrance(rise, 1),
   '& > :nth-child(3)': { gridArea: 'end' },
 
   [theme.breakpoints.down('md')]: {
@@ -56,11 +56,6 @@ export const ShellHeader = styled('header')(({ theme }) => ({
     columnGap: theme.spacing(1.5),
     [`& .${WORDMARK_CLASS}`]: { display: 'none' },
   },
-
-  [WHEN_APP_REVEALED]: {
-    '& > :nth-child(1)': entrance(rise, afterCurtainClearsTopStep(0)),
-    '& > :nth-child(2)': entrance(rise, afterCurtainClearsTopStep(1)),
-  },
 }));
 
 export const HeaderEnd = styled('div')(({ theme }) => ({
@@ -69,11 +64,9 @@ export const HeaderEnd = styled('div')(({ theme }) => ({
   justifySelf: 'end',
   gap: theme.spacing(1),
 
-  [WHEN_APP_REVEALED]: {
-    '& > *': entrance(rise, afterCurtainClearsTopStep(2)),
-    '& > :nth-child(2)': { animationDelay: `${afterCurtainClearsTopStep(3)}ms` },
-    '& > :nth-child(3)': { animationDelay: `${afterCurtainClearsTopStep(4)}ms` },
-  },
+  '& > :nth-child(1)': appEntrance(rise, 2),
+  '& > :nth-child(2)': appEntrance(rise, 3),
+  '& > :nth-child(3)': appEntrance(rise, 4),
 }));
 
 export const ShellMain = styled('main')(({ theme }) => ({

@@ -155,7 +155,9 @@
       "event_item": "Ивентовый предмет",
       "trophy": "Трофей",
       "other": "Другое"
-    }
+    },
+    "model3dLabel": "3D-модель: {name}",
+    "model3dUnavailable": "3D-просмотр недоступен."
   },
   "progress": {
     "eyebrow": "( 05 ) — Прогресс",

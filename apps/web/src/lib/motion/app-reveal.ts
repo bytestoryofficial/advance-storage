@@ -1,6 +1,7 @@
+import { keyframes } from '@emotion/react';
 import { createContext } from 'react';
 
-import { step } from './motion-entrance';
+import { entrance, step } from './motion-entrance';
 
 import { DURATION_MS } from '@/theme/theme.motion';
 
@@ -30,3 +31,26 @@ export const afterCurtainClearsTopStep = (index: number): number =>
  * Default `true`: anything rendered outside `RequireAuth` has no preloader to wait for.
  */
 export const AppRevealContext = createContext<boolean>(true);
+
+// ============================================ APP ENTRANCE ============================================
+
+/** curtain: the app appears from under the boot curtain (after sign-in). instant: a reload, no curtain. */
+export type TAppEntrance = 'curtain' | 'instant';
+
+export const APP_ENTRANCE_ATTRIBUTE = 'data-app-entrance' as const;
+
+/**
+ * The shell's entrance for one element (header items, ticker), in both modes.
+ * - after sign-in it waits for the curtain to clear the top of the screen;
+ * - after a reload it plays straight away with the normal stagger.
+ *
+ * @param name - The keyframes to run.
+ * @param index - Position in the shell's entrance order.
+ */
+export const appEntrance = (name: ReturnType<typeof keyframes>, index: number) => ({
+  [`[${APP_REVEALED_ATTRIBUTE}="true"][${APP_ENTRANCE_ATTRIBUTE}="curtain"] &`]: entrance(
+    name,
+    afterCurtainClearsTopStep(index),
+  ),
+  [`[${APP_ENTRANCE_ATTRIBUTE}="instant"] &`]: entrance(name, step(index)),
+});

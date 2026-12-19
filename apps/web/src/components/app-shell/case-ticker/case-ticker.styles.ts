@@ -1,8 +1,8 @@
 import { styled } from '@mui/material/styles';
 import { keyframes } from '@emotion/react';
 
-import { afterCurtainClearsTopStep, WHEN_APP_REVEALED } from '@/lib/motion/app-reveal';
-import { entrance, fade } from '@/lib/motion/motion-entrance';
+import { appEntrance } from '@/lib/motion/app-reveal';
+import { fade } from '@/lib/motion/motion-entrance';
 
 // ============================================ ANIMATION ============================================
 
@@ -24,7 +24,7 @@ export const TickerRoot = styled('div')(({ theme }) => ({
   paddingBlock: theme.spacing(1.25),
   borderBlock: `1px solid ${theme.vars.palette.divider}`,
 
-  [WHEN_APP_REVEALED]: entrance(fade, afterCurtainClearsTopStep(5)),
+  ...appEntrance(fade, 5),
 }));
 
 export const TickerTrack = styled('div', {

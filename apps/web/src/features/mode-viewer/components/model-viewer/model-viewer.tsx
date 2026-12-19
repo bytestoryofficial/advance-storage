@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { createViewer, IViewer } from '@/lib/three-libs/create-viewer';
 
@@ -35,6 +36,7 @@ const isWebGLAvailable = (): boolean => {
 // ==================================== COMPONENT ===================================/
 
 export const ModelViewer = ({ modelFile, label, fill = false }: IModelViewerProps) => {
+  const t = useTranslations('item');
   const hostRef = useRef<HTMLDivElement>(null);
   const [webGL] = useState<boolean>(isWebGLAvailable);
 
@@ -51,10 +53,10 @@ export const ModelViewer = ({ modelFile, label, fill = false }: IModelViewerProp
     return () => viewer.dispose();
   }, [bundle]);
 
-  if (!webGL || isError) return <Fallback>3D preview isn&apos;t available.</Fallback>;
+  if (!webGL || isError) return <Fallback>{t('model3dUnavailable')}</Fallback>;
 
   return (
-    <Stage role="img" aria-label={`3D model of ${label}`} data-fill={fill}>
+    <Stage role="img" aria-label={t('model3dLabel', { name: label })} data-fill={fill}>
       <CanvasHost ref={hostRef} />
       {!bundle && <StageSkeleton variant="rectangular" />}
     </Stage>

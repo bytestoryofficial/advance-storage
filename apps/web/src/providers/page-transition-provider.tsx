@@ -31,6 +31,8 @@ interface IPageTransition {
   isActive: boolean;
   play: (options: IPageTransitionOptions) => void;
   release: () => void;
+  /** The transition on screen right now (`drop` = after sign-in), or `null`. */
+  activeVariant: TPageTransitionVariant | null;
 }
 
 interface IPageTransitionProviderProps {
@@ -78,7 +80,14 @@ export const PageTransitionProvider = ({ children }: IPageTransitionProviderProp
     />
   );
   return (
-    <PageTransitionContext value={{ isActive: current !== null, play, release }}>
+    <PageTransitionContext
+      value={{
+        isActive: current !== null,
+        activeVariant: current ? (current.variant ?? 'curtain') : null,
+        play,
+        release,
+      }}
+    >
       {children}
       {transition}
     </PageTransitionContext>

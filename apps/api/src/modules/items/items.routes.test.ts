@@ -80,6 +80,11 @@ describe('GET /items', () => {
     expect(nexoIdsOf(body.items)).toEqual(['sword']);
   });
 
+  it('sends the first alias as `primaryAlias`, the name of legacy items', async () => {
+    const { body } = await getJson<IItemsPage>(`${BASE}?q=blade`);
+    expect(body.items[0]?.primaryAlias).toEqual(expect.stringContaining('blade'));
+  });
+
   it('rejects a malformed cursor with 400 and per-field details', async () => {
     const { status, body } = await getJson<IErrorBody>(`${BASE}?cursor=not-a-uuid`);
 

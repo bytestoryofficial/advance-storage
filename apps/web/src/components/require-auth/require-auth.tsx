@@ -9,7 +9,7 @@ import { authQueries } from '@/features/auth/auth.queries';
 import { usePageTransition } from '@/providers/page-transition-provider';
 import { useScrollLock } from '@/hooks/use-scroll-lock';
 
-import { AppRevealContext } from '@/lib/motion/app-reveal';
+import { AppRevealContext, type TAppEntrance } from '@/lib/motion/app-reveal';
 import { LOGIN_ROUTE } from '@/lib/routes';
 
 import { AppPreloader } from '../app-preloader/app-preloader';
@@ -29,14 +29,27 @@ interface IRequireAuthProps {
  * Renders its children only for a logged-in user. Catches what the proxy can't see:
  * a cookie that exists but that the API no longer accepts (expired, revoked).
  *
- * Cold load (reload, new tab): the boot preloader covers the app while it renders underneath.
+ * After sign-in or registration: the boot preloader (counter → Ready → curtain) welcomes the
+ * user while the app renders underneath. A reload or a link opened in a new tab skips it and
+ * goes straight into the app.
  */
 export const RequireAuth = ({ children }: IRequireAuthProps) => {
   const { data: user, error, isFetching, isPending, refetch } = useQuery(authQueries.me());
   const router = useRouter();
-  const { isActive, play, release } = usePageTransition();
+  const { isActive, activeVariant, play, release } = usePageTransition();
 
-  const [isPreloaderShown, setIsPreloaderShown] = useState<boolean>(true);
+  /**
+   * Decided once, on mount (lazy state). Someone who just signed in or registered arrives behind
+   * the quiet `drop` transition; a reload has no transition playing. Read once, because the drop
+   * ends a second later and `activeVariant` goes back to `null`: reading it on every render would
+   * make the preloader vanish mid-count.
+   */
+  const [appEntrance] = useState<TAppEntrance>(() =>
+    activeVariant === 'drop' ? 'curtain' : 'instant',
+  );
+  const [isPreloaderShown, setIsPreloaderShown] = useState<boolean>(
+    () => appEntrance === 'curtain',
+  );
 
   useScrollLock(isPreloaderShown);
 
@@ -56,6 +69,7 @@ export const RequireAuth = ({ children }: IRequireAuthProps) => {
     router.replace(`${LOGIN_ROUTE}?next=${encodeURIComponent(`${pathname}${search}`)}`);
   }, [isPending, user, router]);
 
+  // The app is on screen: a transition holding for us (the sign-in drop) can lift now
   useEffect(() => {
     if (user) release();
   }, [user, release]);
@@ -66,7 +80,11 @@ export const RequireAuth = ({ children }: IRequireAuthProps) => {
 
   const app = user && (
     <AppRevealContext value={!isPreloaderShown}>
-      <AppLayer inert={isPreloaderShown} data-app-revealed={!isPreloaderShown}>
+      <AppLayer
+        inert={isPreloaderShown}
+        data-app-revealed={!isPreloaderShown}
+        data-app-entrance={appEntrance}
+      >
         {children}
       </AppLayer>
     </AppRevealContext>

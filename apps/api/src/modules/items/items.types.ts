@@ -4,6 +4,8 @@ export interface IItemListEntry {
   id: string;
   nexoId: string | null;
   nameRu: string | null;
+  /** The item's first alias: the only name legacy items have (no `nexoId`, no `nameRu`). */
+  primaryAlias: string | null;
   kind: ItemKind;
   rarity: ItemRarity;
   modelKind: ModelKind;
@@ -46,7 +48,9 @@ export const LIST_SELECT = {
   modelKind: true,
   animated: true,
   asset: { select: { iconFile: true } },
-} as const;
+  // One alias is enough for a name; ordered, so it's the same one every time
+  aliases: { select: { alias: true }, orderBy: { alias: 'asc' }, take: 1 },
+} as const satisfies Prisma.ItemSelect;
 
 // ============================================ SHOWCASE ============================================
 
