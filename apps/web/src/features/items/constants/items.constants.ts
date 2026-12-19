@@ -20,10 +20,12 @@ export const ITEM_KIND_LABELS: Readonly<Record<TItemKind, string>> = {
 export const ITEM_RARITIES: readonly TItemRarity[] = [
   'unknown',
   'common',
+  'uncommon',
   'rare',
+  'elite',
   'epic',
+  'secret',
   'legendary',
-  'mythic',
 ] as const;
 
 /**

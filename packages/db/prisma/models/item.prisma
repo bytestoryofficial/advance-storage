@@ -23,10 +23,12 @@ enum ModelKind {
 enum ItemRarity {
   unknown
   common
+  uncommon
   rare
+  elite
   epic
+  secret
   legendary
-  mythic
 }
 
 // =========================== MODELS =========================== //

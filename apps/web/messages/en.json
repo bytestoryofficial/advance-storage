@@ -131,10 +131,12 @@
     "rarity": {
       "unknown": "Unknown",
       "common": "Common",
+      "uncommon": "Uncommon",
       "rare": "Rare",
+      "elite": "Elite",
       "epic": "Epic",
-      "legendary": "Legendary",
-      "mythic": "Mythic"
+      "secret": "Secret",
+      "legendary": "Legendary"
     },
     "kind": {
       "weapon": "Weapon",

@@ -3,10 +3,12 @@
 export interface IRarityTokens {
   unknown: string;
   common: string;
+  uncommon: string;
   rare: string;
+  elite: string;
   epic: string;
+  secret: string;
   legendary: string;
-  mythic: string;
 }
 
 export interface IColorTokens {
