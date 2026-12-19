@@ -158,11 +158,29 @@
     }
   },
   "progress": {
-    "eyebrow": "( 04 ) — Прогрес",
+    "eyebrow": "( 05 ) — Прогрес",
     "title": "Ваша",
     "titleAccent": "колекція",
     "count": "{owned} / {total}",
     "filterBy": "Показати предмети: {name}",
     "empty": "Додавайте предмети з каталогу, щоб бачити тут прогрес."
+  },
+  "inventory": {
+    "eyebrow": "( 04 ) — Інвентар",
+    "title": "Мій",
+    "titleAccent": "інвентар",
+    "search": "Пошук",
+    "searchPlaceholder": "Назва або ID предмета",
+    "statusLabel": "Статус",
+    "status": {
+      "all": "Усі",
+      "for_sale": "На продажу",
+      "kept": "Не виставлені"
+    },
+    "forSale": "На продажу",
+    "edition": "{case} · вид. {edition}",
+    "emptyTitle": "Тут поки порожньо",
+    "emptyHint": "Додавайте предмети з каталогу кнопкою +.",
+    "emptyFilteredHint": "Немає предметів за цим пошуком або статусом."
   }
 }

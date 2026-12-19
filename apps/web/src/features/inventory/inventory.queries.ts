@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { apiRouter, request } from '@/lib/api';
 
@@ -31,6 +31,16 @@ export const inventoryQueries = {
         ),
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage: TInventoryPage) => lastPage.nextCursor,
+      // A new filter is a new cache entry: show the previous cards (dimmed) instead of skeletons
+      placeholderData: keepPreviousData,
+    }),
+
+  /** Total and listed copies, independent of search and tab. */
+  summary: () =>
+    queryOptions({
+      queryKey: [...inventoryQueries.all, 'summary'] as const,
+      queryFn: ({ signal }) =>
+        request(() => apiRouter.inventory.summary.$get(undefined, { init: { signal } })),
     }),
 
   /**

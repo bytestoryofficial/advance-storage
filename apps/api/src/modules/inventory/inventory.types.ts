@@ -18,7 +18,9 @@ export const INVENTORY_SELECT = {
       nexoId: true,
       nameRu: true,
       kind: true,
-      asset: { select: { iconFile: true } },
+      rarity: true,
+      aliases: { select: { alias: true }, orderBy: { alias: 'asc' }, take: 1 },
+      asset: { select: { iconFile: true, modelFile: true, kind: true } },
     },
   },
   edition: { select: { editionNo: true, collection: { select: { slug: true, nameRu: true } } } },
@@ -56,4 +58,10 @@ export interface ICollectionProgress {
   owned: number;
   /** Items in the latest edition. */
   total: number;
+}
+
+/** The member's inventory at a glance */
+export interface IInventorySummary {
+  total: number;
+  forSale: number;
 }

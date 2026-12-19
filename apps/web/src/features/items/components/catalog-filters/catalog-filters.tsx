@@ -5,6 +5,7 @@ import { MenuItem, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
+import { SearchField } from '@/components/search-field/search-field';
 import { FiltersRoot } from './catalog-filters.styles';
 
 import { collectionQueries } from '@/features/collections';
@@ -65,8 +66,6 @@ export const CatalogFilters = ({
 
   // Handlers ----------------------------------------------
 
-  const handleTextChange = (event: ChangeEvent<HTMLInputElement>) => setText(event.target.value);
-
   const handleCollectionChange = (event: ChangeEvent<HTMLInputElement>) =>
     onCollectionChange(event.target.value);
 
@@ -88,14 +87,11 @@ export const CatalogFilters = ({
 
   return (
     <FiltersRoot>
-      <TextField
-        type="search"
-        variant="standard"
+      <SearchField
         label={t('search')}
         placeholder={t('searchPlaceholder')}
-        value={text}
-        onChange={handleTextChange}
-        slotProps={LABEL_PROPS}
+        value={search}
+        onChange={onSearchChange}
       />
 
       <TextField

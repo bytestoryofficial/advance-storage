@@ -158,11 +158,29 @@
     }
   },
   "progress": {
-    "eyebrow": "( 04 ) — Прогресс",
+    "eyebrow": "( 05 ) — Прогресс",
     "title": "Ваша",
     "titleAccent": "коллекция",
     "count": "{owned} / {total}",
     "filterBy": "Показать предметы: {name}",
     "empty": "Добавляйте предметы из каталога, чтобы видеть здесь прогресс."
+  },
+  "inventory": {
+    "eyebrow": "( 04 ) — Инвентарь",
+    "title": "Мой",
+    "titleAccent": "инвентарь",
+    "search": "Поиск",
+    "searchPlaceholder": "Название или ID предмета",
+    "statusLabel": "Статус",
+    "status": {
+      "all": "Все",
+      "for_sale": "На продаже",
+      "kept": "Не выставлены"
+    },
+    "forSale": "На продаже",
+    "edition": "{case} · изд. {edition}",
+    "emptyTitle": "Здесь пока пусто",
+    "emptyHint": "Добавляйте предметы из каталога кнопкой +.",
+    "emptyFilteredHint": "Нет предметов под этот поиск или статус."
   }
 }

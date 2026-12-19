@@ -7,6 +7,7 @@ import {
   addInventoryItems,
   deleteInventoryItem,
   getCollectionProgress,
+  getInventorySummary,
   getOwnedCounts,
   listInventory,
   listMarket,
@@ -24,6 +25,7 @@ import { validate } from '../../lib/validate.js';
 
 import type {
   ICollectionProgress,
+  IInventorySummary,
   TAddResult,
   TOwnedCounts,
   TUpdateResult,
@@ -49,6 +51,15 @@ export const inventoryRoutes = new Hono<IAppEnv>()
     context.header('Cache-Control', 'private, no-store');
 
     return context.json({ owned }, 200);
+  })
+  .get('/summary', requireUser, async (context) => {
+    const userId = context.get('user').id;
+
+    const summary: IInventorySummary = await getInventorySummary(userId);
+
+    context.header('Cache-Control', 'private, no-store');
+
+    return context.json(summary, 200);
   })
   .get('/progress', requireUser, async (context) => {
     const userId = context.get('user').id;

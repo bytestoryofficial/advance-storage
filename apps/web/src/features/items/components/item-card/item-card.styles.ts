@@ -26,9 +26,16 @@ export const CardRoot = styled('article')(({ theme }) => ({
     borderColor: theme.vars.palette.accentText,
   },
 
-  '&:has(a:focus-visible)': {
+  // Keyboard focus anywhere inside (the name or the + button) outlines the whole card
+  '&:has(:focus-visible)': {
     outline: `2px solid ${theme.vars.palette.accentText}`,
     outlineOffset: 2,
+  },
+
+  // Selected (inventory): outlined and glowing in its own rarity colour
+  '&:has(button[aria-pressed="true"])': {
+    borderColor: 'var(--rarity)',
+    boxShadow: '0 0 0 1px var(--rarity), 0 12px 32px -14px var(--rarity)',
   },
 
   ...Object.fromEntries(
@@ -44,7 +51,8 @@ export const CardRoot = styled('article')(({ theme }) => ({
   },
 }));
 
-export const NameLink = styled(Link)({
+/** The card's name, stretched over the whole card by `::after`. Shared by the link and the button. */
+const stretchedName = {
   overflow: 'hidden',
   color: 'inherit',
   fontSize: 14,
@@ -57,6 +65,20 @@ export const NameLink = styled(Link)({
 
   '&::after': { content: '""', position: 'absolute', inset: 0 },
   '&:focus-visible': { outline: 'none' },
+} as const;
+
+/** The catalog card's name: a link to the item page, covering the whole card. */
+export const NameLink = styled(Link)(stretchedName);
+
+/** The inventory card's name: a button that selects the card, covering the whole card. */
+export const NameButton = styled('button')({
+  ...stretchedName,
+  padding: 0,
+  border: 0,
+  background: 'none',
+  font: 'inherit',
+  textAlign: 'left',
+  cursor: 'pointer',
 });
 
 export const AddButton = styled(ButtonBase)(({ theme }) => ({
@@ -75,7 +97,6 @@ export const AddButton = styled(ButtonBase)(({ theme }) => ({
     `transform ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
   ].join(', '),
 
-  'article:hover &, article:focus-within &, @media (hover: none)': {},
   'article:hover &, article:focus-within &': { opacity: 1, transform: 'none' },
   '@media (hover: none)': { opacity: 1, transform: 'none' },
 
@@ -102,6 +123,22 @@ export const OwnedBadge = styled('span')(({ theme }) => ({
   fontWeight: 700,
   color: theme.vars.palette.success.main,
   backgroundColor: `color-mix(in srgb, ${theme.vars.palette.success.main} 16%, transparent)`,
+
+  '& svg': { fontSize: 13 },
+}));
+
+/** Top-right corner: a small yellow price tag on copies listed for sale (inventory). */
+export const ForSaleMark = styled('span')(({ theme }) => ({
+  position: 'absolute',
+  top: 10,
+  right: 10,
+  display: 'grid',
+  placeItems: 'center',
+  width: 22,
+  height: 22,
+  borderRadius: '50%',
+  backgroundColor: theme.vars.palette.primary.main,
+  color: theme.vars.palette.primary.contrastText,
 
   '& svg': { fontSize: 13 },
 }));
@@ -139,16 +176,6 @@ export const Body = styled('div')(({ theme }) => ({
   padding: theme.spacing(1.5, 1.75, 1.75),
 }));
 
-export const Name = styled('span')({
-  overflow: 'hidden',
-  fontSize: 14,
-  fontWeight: 500,
-  letterSpacing: '-0.01em',
-  lineHeight: 1.3,
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-});
-
 export const Footer = styled('div')({
   display: 'flex',
   alignItems: 'center',
@@ -160,29 +187,4 @@ export const Footer = styled('div')({
 export const Meta = styled('span')(({ theme }) => ({
   fontSize: 12,
   color: theme.vars.palette.text.secondary,
-}));
-
-/**
- * The yellow arrow dot: hidden, appears when the card is hovered or focused.
- * Targeted from the card's state (`a:hover &`), so the dot needs no state of its own.
- */
-export const GoDot = styled('span')(({ theme }) => ({
-  display: 'grid',
-  placeItems: 'center',
-  flexShrink: 0,
-  width: 30,
-  height: 30,
-  borderRadius: '50%',
-  backgroundColor: theme.vars.palette.primary.main,
-  color: theme.vars.palette.primary.contrastText,
-  opacity: 0,
-  transform: 'scale(0.6)',
-  transition: [
-    `opacity ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
-    `transform ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
-  ].join(', '),
-
-  'a:hover &, a:focus-visible &': { opacity: 1, transform: 'none' },
-
-  '& svg': { fontSize: 16 },
 }));

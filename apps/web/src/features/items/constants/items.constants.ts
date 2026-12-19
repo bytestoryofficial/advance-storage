@@ -14,9 +14,15 @@ export const ITEM_KIND_LABELS: Readonly<Record<TItemKind, string>> = {
   other: 'Other',
 };
 
-/** The Russian in-game name is the real name; the ID is the fallback for unnamed items. */
-export const itemDisplayName = (item: { nameRu: string | null; nexoId: string | null }): string =>
-  item.nameRu ?? item.nexoId ?? 'Unnamed item';
+/**
+ * The name to show: the Russian in-game name, then the pack ID, then the first alias
+ * (legacy items have only that). `primaryAlias` is optional, so callers without it still fit.
+ */
+export const itemDisplayName = (item: {
+  nameRu: string | null;
+  nexoId: string | null;
+  primaryAlias?: string | null;
+}): string => item.nameRu ?? item.nexoId ?? item.primaryAlias ?? 'Unnamed item';
 
 /** The asset kind, derived from the API: `'flat' | 'three_d' | 'unknown'`. */
 export type TAssetKind = NonNullable<TItemDetails['asset']>['kind'];

@@ -14,9 +14,10 @@ import { useInfiniteSentinel } from '@/hooks/use-infinite-sentinel';
 import { ErrorState } from '@/components/error-state/error-state';
 
 import type { IItemFilters, TItemListEntry, TItemsPage } from '../../items.types';
-import { CatalogCell } from './catalog-grid-cell';
+import { ItemCard } from '../item-card/item-card';
 import { itemQueries } from '../../items.queries';
 
+import { EntranceGridItem } from '@/components/card-grid/entrance-grid-item';
 import {
   GridList,
   MoreError,
@@ -25,24 +26,18 @@ import {
   StateBox,
   StateHint,
   StateTitle,
-} from './catalog-grid.styles';
+} from '@/components/card-grid/card-grid.styles';
 
 // ============================================ CONSTANTS ============================================
 
 /** Placeholders while the first page loads: about two rows on a desktop. */
-export const FIRST_PAGE_SKELETONS: number = 12;
+const FIRST_PAGE_SKELETONS: number = 12;
 
 /** Placeholders at the end while the next page loads: one row. */
-export const NEXT_PAGE_SKELETONS: number = 6;
+const NEXT_PAGE_SKELETONS: number = 6;
 
 /** The page's entrance order: eyebrow 0, words 1–2, count 3, filters 4, so the first cards start at 5. */
-export const FIRST_CARD_SLOT: number = 5;
-
-/** Delay between neighbouring cards, in seconds. */
-export const CARD_STAGGER_S: number = 0.04;
-
-/** Cards after this one share its delay, so the 24th card doesn't wait a full second. */
-export const MAX_STAGGERED_CARDS: number = 12;
+const FIRST_CARD_SLOT: number = 5;
 
 // ============================================ HELPERS ============================================
 
@@ -119,18 +114,21 @@ export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
 
   const cards = data.pages.flatMap((page: TItemsPage, pageIndex: number) =>
     page.items.map((item: TItemListEntry, indexInPage: number) => (
-      <CatalogCell
+      <EntranceGridItem
         key={item.id}
-        item={item}
         globalIndex={pageIndex * page.items.length + indexInPage}
         indexInPage={indexInPage}
         isInEntranceWave={!hasEntered}
         isVisible={isVisible}
         waveDelay={delayOf(FIRST_CARD_SLOT)}
         onEntered={() => setHasEntered(true)}
-        ownedCount={owned?.[item.id] ?? 0}
-        onAdd={(itemId: string) => quickAdd.mutate(itemId)}
-      />
+      >
+        <ItemCard
+          item={item}
+          ownedCount={owned?.[item.id] ?? 0}
+          onAdd={() => quickAdd.mutate(item.id)}
+        />
+      </EntranceGridItem>
     )),
   );
 

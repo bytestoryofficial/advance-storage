@@ -151,11 +151,29 @@
     }
   },
   "progress": {
-    "eyebrow": "( 04 ) — Progress",
+    "eyebrow": "( 05 ) — Progress",
     "title": "Your",
     "titleAccent": "collection",
     "count": "{owned} / {total}",
     "filterBy": "Show items of {name}",
     "empty": "Add items from the catalog to see your progress here."
+  },
+  "inventory": {
+    "eyebrow": "( 04 ) — Inventory",
+    "title": "My",
+    "titleAccent": "inventory",
+    "search": "Search",
+    "searchPlaceholder": "Item name or ID",
+    "statusLabel": "Status",
+    "status": {
+      "all": "All",
+      "for_sale": "For sale",
+      "kept": "Not listed"
+    },
+    "forSale": "For sale",
+    "edition": "{case} · ed. {edition}",
+    "emptyTitle": "Nothing here yet",
+    "emptyHint": "Add items from the catalog with the + button.",
+    "emptyFilteredHint": "No items match this search or status."
   }
 }

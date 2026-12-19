@@ -178,6 +178,17 @@ describe('inventory', () => {
     expect((await send('DELETE', `/inventory/${id}`, maks)).status).toBe(404);
     expect(await prisma.inventoryItem.count()).toBe(1);
   });
+
+  it('summarizes the inventory: all copies and listed ones, own items only', async () => {
+    const [sword] = await add(maks, { itemId: fixture.swordId, quantity: 3 });
+    await add(vasya, { itemId: fixture.swordId });
+    await send('PATCH', `/inventory/${sword?.id}`, maks, { forSale: true });
+
+    const res: Response = await send('GET', '/inventory/summary', maks);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ total: 3, forSale: 1 });
+  });
 });
 
 describe('listing on the market', () => {

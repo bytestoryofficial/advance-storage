@@ -11,6 +11,7 @@ import {
   MARKET_SELECT,
   type ICollectionProgress,
   type IInventoryItem,
+  type IInventorySummary,
   type IMarketListing,
   type IPage,
   type TAddResult,
@@ -50,6 +51,7 @@ export const listInventory = async (
             OR: [
               { nameRu: { contains: query.q, mode: 'insensitive' } },
               { nexoId: { contains: query.q, mode: 'insensitive' } },
+              { aliases: { some: { alias: { contains: query.q, mode: 'insensitive' } } } },
             ],
           }
         : undefined,
@@ -211,4 +213,20 @@ export const getCollectionProgress = (ownerId: string): Promise<ICollectionProgr
     GROUP BY c.id, c.slug, c.name_ru
     ORDER BY c.slug
   `;
+};
+
+/**
+ * How many copies a member owns in total, and how many of them are listed for sale.
+ * One aggregate row (`count(*) FILTER (…)`): always exactly one row, zeros included.
+ *
+ * @param ownerId - The member.
+ */
+export const getInventorySummary = async (ownerId: string): Promise<IInventorySummary> => {
+  const [row] = await prisma.$queryRaw<[{ total: bigint; for_sale: bigint }]>`
+    SELECT count(*)                         AS total,
+           count(*) FILTER (WHERE for_sale) AS for_sale
+    FROM "inventory_item"
+    WHERE "owner_id" = ${ownerId}::uuid
+  `;
+  return { total: Number(row.total), forSale: Number(row.for_sale) };
 };
