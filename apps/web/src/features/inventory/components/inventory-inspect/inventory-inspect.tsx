@@ -12,6 +12,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { itemDisplayName } from '@/features/items/constants/items.constants';
 import { RarityTag } from '@/features/items/components/rarity-tag/rarity-tag';
+import type { TModelSource } from '@/features/mode-viewer';
 
 import { ItemIcon } from '@/components/item-icon/item-icon';
 
@@ -49,7 +50,7 @@ const SWAP = {
 
 // ============================================ DYNAMIC IMPORTS ============================================
 
-/** Three.js is large: downloaded only when a 3D item is shown, and only in the browser. */
+/** Three.js is large: downloaded only when the panel shows an item, and only in the browser. */
 const ModelViewer = dynamic(
   () => import('@/features/mode-viewer').then((module) => module.ModelViewer),
   { ssr: false, loading: () => <CircularProgress size={28} color="inherit" /> },
@@ -100,21 +101,32 @@ export const InventoryInspect = ({
 
   const { item, edition } = entry;
   const name: string = itemDisplayName({ ...item, primaryAlias: item.aliases[0]?.alias ?? null });
-  const modelFile: string | null =
-    item.asset?.kind === 'three_d' ? (item.asset.modelFile ?? null) : null;
+  const asset = item.asset;
+
+  // A real 3D model when the pack has one, otherwise the flat icon extruded like a held item
+  const source: TModelSource | null = asset?.modelFile
+    ? { kind: 'model', file: asset.modelFile }
+    : asset?.iconFile
+      ? { kind: 'icon', file: asset.iconFile }
+      : null;
 
   // ====== RENDER PARTS ======
 
+  const icon = (
+    <ItemIcon file={asset?.iconFile ?? null} size={ICON_SIZE_PX} framed={false} loading="eager" />
+  );
+
   // A fresh viewer per model (`key`): the previous WebGL scene is disposed by its cleanup
-  const preview = modelFile ? (
-    <ModelViewer key={modelFile} modelFile={modelFile} label={name} fill />
-  ) : (
-    <ItemIcon
-      file={item.asset?.iconFile ?? null}
-      size={ICON_SIZE_PX}
-      framed={false}
-      loading="eager"
+  const preview = source ? (
+    <ModelViewer
+      key={`${source.kind}:${source.file}`}
+      source={source}
+      label={name}
+      fill
+      fallback={icon}
     />
+  ) : (
+    icon
   );
 
   const where = edition && (

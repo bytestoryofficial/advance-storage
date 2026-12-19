@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 
 import { ErrorState } from '@/components/error-state/error-state';
 import { ItemIcon } from '@/components/item-icon/item-icon';
+import type { TModelSource } from '@/features/mode-viewer';
 import { DropsTable } from './drops-table';
 import {
   BackLink,
@@ -94,10 +95,12 @@ export const ItemDetails = ({ id }: IItemDetailsProps) => {
       <MutedText>This item doesn&apos;t drop from any case.</MutedText>
     );
 
-  const modelFile: string | null = item.asset?.kind === 'three_d' ? item.asset.modelFile : null;
-  const viewer = modelFile ? (
-    <ModelViewer modelFile={modelFile} label={itemDisplayName(item)} />
-  ) : null;
+  const source: TModelSource | null = item.asset?.modelFile
+    ? { kind: 'model', file: item.asset.modelFile }
+    : item.asset?.iconFile
+      ? { kind: 'icon', file: item.asset.iconFile }
+      : null;
+  const viewer = source ? <ModelViewer source={source} label={itemDisplayName(item)} /> : null;
 
   return (
     <>

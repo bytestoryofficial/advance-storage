@@ -1,23 +1,25 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import { createViewer, IViewer } from '@/lib/three-libs/create-viewer';
 
 import { CanvasHost, Fallback, Stage, StageSkeleton } from './model-viewer.styles';
-import { modelBundleQueries } from '../../model-bundle.query';
+import { modelBundleQueries, type TModelSource } from '../../model-bundle.query';
 
 // ==================================== TYPES ===================================/
 
 interface IModelViewerProps {
-  /** Bundle file name from the API (`asset.modelFile`). */
-  modelFile: string;
+  /** A 3D bundle (`asset.modelFile`), or a flat icon (`asset.iconFile`) to extrude. */
+  source: TModelSource;
   /** The item's name. */
   label: string;
   /** Fill the parent instead of using its own square frame. Default: `false`. */
   fill?: boolean;
+  /** Shown instead of the "3D unavailable" text when the model can't be shown (e.g. the 2D icon). */
+  fallback?: ReactNode;
 }
 
 // ==================================== HELPER ===================================/
@@ -35,12 +37,12 @@ const isWebGLAvailable = (): boolean => {
 
 // ==================================== COMPONENT ===================================/
 
-export const ModelViewer = ({ modelFile, label, fill = false }: IModelViewerProps) => {
+export const ModelViewer = ({ source, label, fill = false, fallback }: IModelViewerProps) => {
   const t = useTranslations('item');
   const hostRef = useRef<HTMLDivElement>(null);
   const [webGL] = useState<boolean>(isWebGLAvailable);
 
-  const { data: bundle, isError } = useQuery(modelBundleQueries.detail(modelFile));
+  const { data: bundle, isError } = useQuery(modelBundleQueries.viewer(source));
 
   useEffect(() => {
     const host: HTMLDivElement | null = hostRef.current;
@@ -53,7 +55,7 @@ export const ModelViewer = ({ modelFile, label, fill = false }: IModelViewerProp
     return () => viewer.dispose();
   }, [bundle]);
 
-  if (!webGL || isError) return <Fallback>{t('model3dUnavailable')}</Fallback>;
+  if (!webGL || isError) return fallback ?? <Fallback>{t('model3dUnavailable')}</Fallback>;
 
   return (
     <Stage role="img" aria-label={t('model3dLabel', { name: label })} data-fill={fill}>
