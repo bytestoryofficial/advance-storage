@@ -3,7 +3,7 @@ import { styled, type Theme } from '@mui/material/styles';
 import { appEntrance } from '@/lib/motion/app-reveal';
 import { rise } from '@/lib/motion/motion-entrance';
 
-import { CONTENT_MAX_WIDTH_PX } from './app-shell.constants';
+import { CONTENT_MAX_WIDTH_PX, HEADER_HEIGHT_PX, TICKER_HEIGHT_PX } from './app-shell.constants';
 import { WORDMARK_CLASS } from '../logo/logo.styles';
 
 // ============================================ HELPERS ============================================
@@ -29,6 +29,19 @@ export const ShellRoot = styled('div')(({ theme }) => ({
   flexDirection: 'column',
   minHeight: '100dvh',
   backgroundColor: theme.vars.palette.background.default,
+
+  [theme.breakpoints.up('md')]: {
+    '--app-header-height': `${HEADER_HEIGHT_PX + TICKER_HEIGHT_PX}px`,
+  },
+}));
+
+export const HeaderBar = styled('div')(({ theme }) => ({
+  [theme.breakpoints.up('md')]: {
+    position: 'sticky',
+    top: 0,
+    zIndex: theme.zIndex.appBar,
+    backgroundColor: theme.vars.palette.background.default,
+  },
 }));
 
 export const ShellHeader = styled('header')(({ theme }) => ({

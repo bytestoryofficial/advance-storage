@@ -2,8 +2,6 @@ import IconButton from '@mui/material/IconButton';
 import { styled } from '@mui/material/styles';
 import * as m from 'motion/react-m';
 
-import { pageEntrance } from '@/lib/motion/page-entrance';
-import { rise } from '@/lib/motion/motion-entrance';
 import { rarityVariables } from '@/theme/theme.rarity';
 import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
 
@@ -18,8 +16,6 @@ export const PanelRoot = styled('aside')(({ theme }) => ({
   borderRadius: 14,
   border: `1px solid ${theme.vars.palette.divider}`,
   backgroundColor: theme.vars.palette.surface.panel,
-  // Next to the first cards: title 0–3, toolbar 4
-  ...pageEntrance(rise, 5),
   ...rarityVariables(theme),
 }));
 
@@ -62,7 +58,7 @@ export const StageLine = styled('span')({
 
 // ============================================ DETAILS ============================================
 
-/** Re-keyed per item, so every new selection fades and rises in. */
+/** Re-keyed per item, so every new selection fades in from slightly above. */
 export const Details = styled(m.div)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',

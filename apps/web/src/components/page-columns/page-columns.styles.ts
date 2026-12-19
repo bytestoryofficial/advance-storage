@@ -1,5 +1,8 @@
 import { styled } from '@mui/material/styles';
 
+import { pageEntrance } from '@/lib/motion/page-entrance';
+import { rise } from '@/lib/motion/motion-entrance';
+
 // ============================================ STYLES ============================================
 
 /** Content left, a side column right. Below ~900 px the side column wraps under (or above) it. */
@@ -20,16 +23,21 @@ export const SideColumn = styled('div')({
   maxWidth: 380,
 });
 
-/**
- * A side column that stays in view while the content scrolls (the inventory's inspect panel).
- * On narrow screens it moves *above* the content instead: there is no "beside" to stick to.
- */
 export const StickySideColumn = styled(SideColumn)(({ theme }) => ({
-  position: 'sticky',
-  top: theme.spacing(3),
+  ...pageEntrance(rise, 5),
 
+  [theme.breakpoints.up('md')]: {
+    position: 'sticky',
+    top: `calc(var(--app-header-height, 0px) + ${theme.spacing(3)})`,
+    maxHeight: `calc(100dvh - var(--app-header-height, 0px) - ${theme.spacing(6)})`,
+    overflowY: 'auto',
+    scrollbarWidth: 'thin',
+    scrollbarColor: `${theme.vars.palette.fieldLine} transparent`,
+  },
+}));
+
+export const PanelSideColumn = styled(StickySideColumn)(({ theme }) => ({
   [theme.breakpoints.down('md')]: {
-    position: 'static',
     order: -1,
     maxWidth: 'none',
   },

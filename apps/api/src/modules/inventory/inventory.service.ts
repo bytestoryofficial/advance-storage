@@ -31,6 +31,10 @@ const toPage = <T extends { id: string }>(rows: T[], limit: number): IPage<T> =>
 const isForeignKeyViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003';
 
+/** Prisma's "record to update or delete was not found" (`P2025`): here, not this member's item. */
+const isRecordNotFound = (error: unknown): boolean =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025';
+
 // ============================================ QUERIES ============================================
 
 /**
@@ -129,16 +133,19 @@ export const updateInventoryItem = async (
   id: string,
   patch: IUpdateInventoryItemBody,
 ): Promise<TUpdateResult> => {
-  const [item] = await prisma.inventoryItem.updateManyAndReturn({
-    where: { id, ownerId },
-    // Every field of the patch; Prisma skips the `undefined` ones
-    data: patch,
-    select: INVENTORY_SELECT,
-  });
+  try {
+    const item: IInventoryItem = await prisma.inventoryItem.update({
+      where: { id, ownerId },
+      data: patch,
+      select: INVENTORY_SELECT,
+    });
 
-  if (!item) return { ok: false, reason: 'not_found' };
+    return { ok: true, item };
+  } catch (error: unknown) {
+    if (isRecordNotFound(error)) return { ok: false, reason: 'not_found' };
 
-  return { ok: true, item };
+    throw error;
+  }
 };
 
 /** Deletes one of the owner's items; `false` if it doesn't exist or belongs to someone else. */

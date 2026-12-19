@@ -1,7 +1,7 @@
 import ButtonBase from '@mui/material/ButtonBase';
 import { styled } from '@mui/material/styles';
 
-import { grow, rise } from '@/lib/motion/motion-entrance';
+import { grow } from '@/lib/motion/motion-entrance';
 import { pageEntrance } from '@/lib/motion/page-entrance';
 
 import { DURATION_MS, EASE_OUT, EASE_OUT_CSS } from '@/theme/theme.motion';
@@ -16,7 +16,6 @@ export const ProgressRoot = styled('aside')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   gap: theme.spacing(2.25),
-  ...pageEntrance(rise, ENTRANCE_SLOT),
 }));
 
 export const Eyebrow = styled('p')(({ theme }) => ({

@@ -4,6 +4,8 @@ import { keyframes } from '@emotion/react';
 import { appEntrance } from '@/lib/motion/app-reveal';
 import { fade } from '@/lib/motion/motion-entrance';
 
+import { TICKER_HEIGHT_PX } from '../app-shell.constants';
+
 // ============================================ ANIMATION ============================================
 
 const slide = keyframes`
@@ -19,9 +21,10 @@ interface ITickerTrackProps {
 // ============================================ STYLES ============================================
 
 export const TickerRoot = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  height: TICKER_HEIGHT_PX,
   overflow: 'hidden',
-  minHeight: 44,
-  paddingBlock: theme.spacing(1.25),
   borderBlock: `1px solid ${theme.vars.palette.divider}`,
 
   ...appEntrance(fade, 5),

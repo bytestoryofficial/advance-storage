@@ -9,7 +9,7 @@ import { PageTitle } from '@/components/page-title/page-title';
 import {
   ColumnsRoot,
   MainColumn,
-  StickySideColumn,
+  PanelSideColumn,
 } from '@/components/page-columns/page-columns.styles';
 
 import { isSaleStatus, MIN_SEARCH_LENGTH } from '../../constants/inventory.constants';
@@ -131,7 +131,7 @@ export const InventoryView = () => {
         />
       </MainColumn>
 
-      <StickySideColumn>
+      <PanelSideColumn>
         <InventoryInspect
           entry={activeEntry}
           onToggleSale={handleToggleSale}
@@ -139,7 +139,7 @@ export const InventoryView = () => {
           isSaving={isSavingActive}
           hasError={hasActiveError}
         />
-      </StickySideColumn>
+      </PanelSideColumn>
 
       <DeleteItemDialog
         open={isRemoveOpen}

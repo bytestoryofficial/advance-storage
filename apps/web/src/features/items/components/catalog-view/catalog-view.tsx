@@ -2,7 +2,11 @@
 
 import { CollectionProgress } from '@/features/inventory';
 
-import { ColumnsRoot, MainColumn, SideColumn } from '@/components/page-columns/page-columns.styles';
+import {
+  ColumnsRoot,
+  MainColumn,
+  StickySideColumn,
+} from '@/components/page-columns/page-columns.styles';
 
 import { CatalogFilters } from '../catalog-filters/catalog-filters';
 import { CatalogHeader } from '../catalog-header/catalog-header';
@@ -32,12 +36,12 @@ export const CatalogView = () => {
         <CatalogGrid filters={filters} />
       </MainColumn>
 
-      <SideColumn>
+      <StickySideColumn>
         <CollectionProgress
           activeSlug={collection}
           onSelect={handleParam(CATALOG_PARAMS.collection)}
         />
-      </SideColumn>
+      </StickySideColumn>
     </ColumnsRoot>
   );
 };

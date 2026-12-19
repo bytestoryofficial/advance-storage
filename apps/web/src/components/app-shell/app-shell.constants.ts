@@ -22,3 +22,7 @@ export const NAV_LINKS: readonly INavLink[] = [
 
 /** Widest the content gets on big screens; the header, main and footer all align to it. */
 export const CONTENT_MAX_WIDTH_PX: number = 1760;
+
+export const HEADER_HEIGHT_PX: number = 88;
+
+export const TICKER_HEIGHT_PX: number = 44;

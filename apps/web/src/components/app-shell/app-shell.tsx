@@ -11,7 +11,14 @@ import { AccountMenu } from './account-menu/account-menu';
 import { CaseTicker } from './case-ticker/case-ticker';
 import { Logo } from '../logo/logo';
 
-import { HeaderEnd, ShellFooter, ShellHeader, ShellMain, ShellRoot } from './app-shell.styles';
+import {
+  HeaderBar,
+  HeaderEnd,
+  ShellFooter,
+  ShellHeader,
+  ShellMain,
+  ShellRoot,
+} from './app-shell.styles';
 import { PillNav } from './pill-nav';
 
 // ============================================ TYPES ============================================
@@ -31,19 +38,21 @@ export const AppShell = ({ children }: IAppShellProps) => {
 
   return (
     <ShellRoot>
-      <ShellHeader>
-        <Logo />
+      <HeaderBar>
+        <ShellHeader>
+          <Logo />
 
-        <PillNav />
+          <PillNav />
 
-        <HeaderEnd>
-          <LocaleSwitcher />
-          <ThemeModeToggle />
-          <AccountMenu />
-        </HeaderEnd>
-      </ShellHeader>
+          <HeaderEnd>
+            <LocaleSwitcher />
+            <ThemeModeToggle />
+            <AccountMenu />
+          </HeaderEnd>
+        </ShellHeader>
 
-      <CaseTicker />
+        <CaseTicker />
+      </HeaderBar>
 
       <ShellMain>{children}</ShellMain>
 

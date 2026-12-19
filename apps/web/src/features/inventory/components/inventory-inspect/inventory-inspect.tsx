@@ -40,7 +40,7 @@ const ICON_SIZE_PX: number = 128;
 
 /** A short swap: the panel answers a click, it shouldn't make you wait. */
 const SWAP = {
-  initial: { opacity: 0, y: 12 },
+  initial: { opacity: 0, y: -12 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -8 },
   transition: { duration: 0.35 },
