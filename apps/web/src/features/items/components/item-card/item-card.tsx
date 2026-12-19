@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { ItemIcon } from '@/components/item-icon/item-icon';
 
-import { itemDisplayName } from '../../constants/items.constants';
+import { ITEM_PAGE_ENABLED, itemDisplayName } from '../../constants/items.constants';
 import type { TItemListEntry } from '../../items.types';
 import { RarityTag } from '../rarity-tag/rarity-tag';
 
@@ -18,6 +18,7 @@ import {
   IconArea,
   Meta,
   NameLink,
+  NameText,
   OwnedBadge,
   RarityLine,
   TagSlot,
@@ -59,6 +60,14 @@ export const ItemCard = ({ item, ownedCount, onAdd }: IItemCardProps) => {
     </OwnedBadge>
   );
 
+  const nameElement = ITEM_PAGE_ENABLED ? (
+    <NameLink href={`/items/${item.id}`} title={name}>
+      {name}
+    </NameLink>
+  ) : (
+    <NameText title={name}>{name}</NameText>
+  );
+
   return (
     <CardRoot data-rarity={item.rarity}>
       <IconArea>
@@ -73,9 +82,7 @@ export const ItemCard = ({ item, ownedCount, onAdd }: IItemCardProps) => {
       </IconArea>
 
       <Body>
-        <NameLink href={`/items/${item.id}`} title={name}>
-          {name}
-        </NameLink>
+        {nameElement}
 
         <Footer>
           <Meta>{meta}</Meta>

@@ -65,6 +65,11 @@ const stretchedName = {
 /** The catalog card's name: a link to the item page, covering the whole card. */
 export const NameLink = styled(Link)(stretchedName);
 
+export const NameText = styled('span')({
+  ...stretchedName,
+  '&::after': { content: 'none' },
+});
+
 /** The inventory card's name: a button that selects the card, covering the whole card. */
 export const NameButton = styled('button')({
   ...stretchedName,

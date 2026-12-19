@@ -1,5 +1,7 @@
 import { TItemDetails, TItemKind, TItemRarity } from '../items.types';
 
+export const ITEM_PAGE_ENABLED: boolean = false;
+
 export const ITEM_KIND_LABELS: Readonly<Record<TItemKind, string>> = {
   weapon: 'Weapon',
   tool: 'Tool',
