@@ -13,7 +13,7 @@ const INNER_RADIUS_PX: number = HEIGHT_PX / 2 - INSET_PX;
 
 // ============================================ STYLES ============================================
 
-export const NavRoot = styled('nav')(({ theme }) => ({
+export const NavRoot = styled(m.nav)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: 2,

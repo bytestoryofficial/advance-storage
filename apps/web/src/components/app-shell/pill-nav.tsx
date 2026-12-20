@@ -61,5 +61,9 @@ export const PillNav = () => {
     );
   });
 
-  return <NavRoot aria-label={t('label')}>{items}</NavRoot>;
+  return (
+    <NavRoot aria-label={t('label')} layout layoutRoot>
+      {items}
+    </NavRoot>
+  );
 };
