@@ -18,6 +18,7 @@ import { ItemCard } from '../item-card/item-card';
 import { itemQueries } from '../../items.queries';
 
 import { EntranceGridItem } from '@/components/card-grid/entrance-grid-item';
+import { useEntranceBatch } from '@/components/card-grid/use-entrance-batch';
 import {
   GridList,
   MoreError,
@@ -86,6 +87,10 @@ export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
   const { data: owned } = useQuery(inventoryQueries.owned());
   const quickAdd = useQuickAdd();
 
+  const cardCount: number =
+    data?.pages.reduce((sum: number, page: TItemsPage) => sum + page.items.length, 0) ?? 0;
+  const { listKey, batchStart } = useEntranceBatch(filters, isPlaceholderData, cardCount);
+
   const sentinelRef = useInfiniteSentinel<HTMLDivElement>(
     () => void fetchNextPage(),
     hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
@@ -112,25 +117,25 @@ export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
     );
   }
 
-  const cards = data.pages.flatMap((page: TItemsPage, pageIndex: number) =>
-    page.items.map((item: TItemListEntry, indexInPage: number) => (
-      <EntranceGridItem
-        key={item.id}
-        globalIndex={pageIndex * page.items.length + indexInPage}
-        indexInPage={indexInPage}
-        isInEntranceWave={!hasEntered}
-        isVisible={isVisible}
-        waveDelay={delayOf(FIRST_CARD_SLOT)}
-        onEntered={() => setHasEntered(true)}
-      >
-        <ItemCard
-          item={item}
-          ownedCount={owned?.[item.id] ?? 0}
-          onAdd={() => quickAdd.mutate(item.id)}
-        />
-      </EntranceGridItem>
-    )),
-  );
+  const entries: TItemListEntry[] = data.pages.flatMap((page: TItemsPage) => page.items);
+
+  const cards = entries.map((item: TItemListEntry, globalIndex: number) => (
+    <EntranceGridItem
+      key={item.id}
+      globalIndex={globalIndex}
+      batchIndex={globalIndex - batchStart}
+      isInEntranceWave={!hasEntered}
+      isVisible={isVisible}
+      waveDelay={delayOf(FIRST_CARD_SLOT)}
+      onEntered={() => setHasEntered(true)}
+    >
+      <ItemCard
+        item={item}
+        ownedCount={owned?.[item.id] ?? 0}
+        onAdd={() => quickAdd.mutate(item.id)}
+      />
+    </EntranceGridItem>
+  ));
 
   const moreSkeletons = isFetchingNextPage && renderSkeletons(NEXT_PAGE_SKELETONS, 'next');
 
@@ -144,10 +149,15 @@ export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
 
   return (
     <>
-      <GridList aria-busy={isFetchingNextPage || isPlaceholderData} data-stale={isPlaceholderData}>
+      <GridList
+        key={listKey}
+        aria-busy={isFetchingNextPage || isPlaceholderData}
+        data-stale={isPlaceholderData}
+      >
         {cards}
         {moreSkeletons}
       </GridList>
+
       {moreError}
       {sentinel}
     </>

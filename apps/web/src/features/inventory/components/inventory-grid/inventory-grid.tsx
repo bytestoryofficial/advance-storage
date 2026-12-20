@@ -8,8 +8,9 @@ import { usePageEntranceMotion } from '@/lib/motion/page-entrance';
 
 import { useInfiniteSentinel } from '@/hooks/use-infinite-sentinel';
 
-import { ErrorState } from '@/components/error-state/error-state';
 import { EntranceGridItem } from '@/components/card-grid/entrance-grid-item';
+import { useEntranceBatch } from '@/components/card-grid/use-entrance-batch';
+import { ErrorState } from '@/components/error-state/error-state';
 import {
   GridList,
   MoreError,
@@ -21,8 +22,8 @@ import {
 } from '@/components/card-grid/card-grid.styles';
 
 import { inventoryQueries } from '../../inventory.queries';
-import type { IInventoryFilters, TInventoryItem, TInventoryPage } from '../../inventory.types';
 import { InventoryCard } from '../inventory-card/inventory-card';
+import type { IInventoryFilters, TInventoryItem, TInventoryPage } from '../../inventory.types';
 
 // ============================================ CONSTANTS ============================================
 
@@ -54,7 +55,6 @@ const renderSkeletons = (count: number, prefix: string) =>
 
 interface IInventoryGridProps {
   filters: IInventoryFilters;
-  /** The copy shown in the inspect panel: its card is highlighted. */
   activeId: string | null;
   onSelect: (id: string) => void;
 }
@@ -80,6 +80,10 @@ export const InventoryGrid = ({ filters, activeId, onSelect }: IInventoryGridPro
     isPlaceholderData,
   } = useInfiniteQuery(inventoryQueries.list(filters));
   const { isVisible, delayOf } = usePageEntranceMotion();
+
+  const cardCount: number =
+    data?.pages.reduce((sum: number, page: TInventoryPage) => sum + page.items.length, 0) ?? 0;
+  const { listKey, batchStart } = useEntranceBatch(filters, isPlaceholderData, cardCount);
 
   const sentinelRef = useInfiniteSentinel<HTMLDivElement>(
     () => void fetchNextPage(),
@@ -115,25 +119,23 @@ export const InventoryGrid = ({ filters, activeId, onSelect }: IInventoryGridPro
 
   // ====== CARDS ======
 
-  const cards = data.pages.flatMap((page: TInventoryPage, pageIndex: number) =>
-    page.items.map((entry: TInventoryItem, indexInPage: number) => (
-      <EntranceGridItem
-        key={entry.id}
-        globalIndex={pageIndex * page.items.length + indexInPage}
-        indexInPage={indexInPage}
-        isInEntranceWave={!hasEntered}
-        isVisible={isVisible}
-        waveDelay={delayOf(FIRST_CARD_SLOT)}
-        onEntered={() => setHasEntered(true)}
-      >
-        <InventoryCard
-          entry={entry}
-          isSelected={entry.id === activeId}
-          onSelect={() => onSelect(entry.id)}
-        />
-      </EntranceGridItem>
-    )),
-  );
+  const cards = entries.map((entry: TInventoryItem, globalIndex: number) => (
+    <EntranceGridItem
+      key={entry.id}
+      globalIndex={globalIndex}
+      batchIndex={globalIndex - batchStart}
+      isInEntranceWave={!hasEntered}
+      isVisible={isVisible}
+      waveDelay={delayOf(FIRST_CARD_SLOT)}
+      onEntered={() => setHasEntered(true)}
+    >
+      <InventoryCard
+        entry={entry}
+        isSelected={entry.id === activeId}
+        onSelect={() => onSelect(entry.id)}
+      />
+    </EntranceGridItem>
+  ));
 
   const moreSkeletons = isFetchingNextPage && renderSkeletons(NEXT_PAGE_SKELETONS, 'next');
 
@@ -147,10 +149,15 @@ export const InventoryGrid = ({ filters, activeId, onSelect }: IInventoryGridPro
 
   return (
     <>
-      <GridList aria-busy={isFetchingNextPage || isPlaceholderData} data-stale={isPlaceholderData}>
+      <GridList
+        key={listKey}
+        aria-busy={isFetchingNextPage || isPlaceholderData}
+        data-stale={isPlaceholderData}
+      >
         {cards}
         {moreSkeletons}
       </GridList>
+
       {moreError}
       {sentinel}
     </>

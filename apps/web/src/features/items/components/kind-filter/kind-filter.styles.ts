@@ -78,5 +78,5 @@ export const AllIcon = styled('svg')({
 
 export const Count = styled('span')({
   fontVariantNumeric: 'tabular-nums',
-  opacity: 0.55,
+  opacity: 0.75,
 });

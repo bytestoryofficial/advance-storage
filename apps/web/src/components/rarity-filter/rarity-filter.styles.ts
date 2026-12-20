@@ -30,11 +30,11 @@ export const Chips = styled('div')(({ theme }) => ({
 
 export const Chip = styled(ButtonBase)(({ theme }) => ({
   ...rarityVariables(theme),
-  padding: theme.spacing(0.625, 1.25),
+  padding: theme.spacing(0.625, 1.5),
   borderRadius: 12,
   fontSize: 11,
   fontWeight: 600,
-  letterSpacing: '0.08em',
+  letterSpacing: '0.02em',
   textTransform: 'uppercase',
   color: 'var(--rarity)',
   backgroundColor: 'color-mix(in srgb, var(--rarity) 14%, transparent)',

@@ -19,8 +19,8 @@ const MAX_STAGGERED: number = 12;
 interface IEntranceGridItemProps {
   /** Position among all loaded cells: the stagger inside the entrance wave. */
   globalIndex: number;
-  /** Position within its own page: the stagger for cells loaded by scrolling. */
-  indexInPage: number;
+  /** Position among the cells that mounted together: the stagger for cells after the entrance. */
+  batchIndex: number;
   /** The page's entrance hasn't finished: this cell is part of it. */
   isInEntranceWave: boolean;
   isVisible: boolean;
@@ -40,7 +40,7 @@ interface IEntranceGridItemProps {
  */
 export const EntranceGridItem = ({
   globalIndex,
-  indexInPage,
+  batchIndex,
   isInEntranceWave,
   isVisible,
   waveDelay,
@@ -50,7 +50,7 @@ export const EntranceGridItem = ({
   const [delay] = useState<number>(() =>
     isInEntranceWave
       ? waveDelay + Math.min(globalIndex, MAX_STAGGERED) * STAGGER_S
-      : Math.min(indexInPage, MAX_STAGGERED) * STAGGER_S,
+      : Math.min(Math.max(batchIndex, 0), MAX_STAGGERED) * STAGGER_S,
   );
 
   return (
