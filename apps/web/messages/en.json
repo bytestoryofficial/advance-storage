@@ -156,6 +156,51 @@
     "model3dLabel": "3D model of {name}",
     "model3dUnavailable": "3D preview isn’t available."
   },
+  "itemPage": {
+    "eyebrow": "( 07 ) — Item",
+    "breadcrumb": "Breadcrumb",
+    "catalog": "Catalog",
+    "from": "from",
+    "notFound": "This item doesn't exist.",
+    "rarity": "Rarity",
+    "rarityTier": "{position} / {total}",
+    "owned": {
+      "label": "In your inventory",
+      "copies": "{count, plural, one {copy} other {copies}}",
+      "add": "Add a copy",
+      "open": "Open in inventory"
+    },
+    "drops": {
+      "title": "Drops from",
+      "edition": "edition {number}",
+      "none": "Doesn't drop from any case."
+    },
+    "facts": {
+      "nexoId": "Nexo ID",
+      "eiId": "EI ID",
+      "render": "Render",
+      "aliases": "Aliases",
+      "none": "None"
+    },
+    "render": {
+      "flat": "Flat icon",
+      "three_d": "3D model",
+      "unknown": "Unknown model",
+      "animated": "{render} · animated",
+      "missing": "Not in the current pack"
+    },
+    "viewer": {
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "hint": "Drag to rotate",
+      "hintZoom": "Drag to rotate · Scroll to zoom",
+      "noModel": "No model in the current pack"
+    },
+    "related": {
+      "title": "More from",
+      "seeAll": "See all"
+    }
+  },
   "progress": {
     "eyebrow": "( 05 ) — Progress",
     "title": "Your",

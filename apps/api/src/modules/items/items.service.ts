@@ -1,4 +1,5 @@
 import { Prisma, prisma } from '@advance-storage/db';
+import { nameStyleSchema } from '@advance-storage/shared/schemas/item-name';
 
 import { cached, invalidate } from '../../lib/cache.js';
 import { bpToPercent } from '../../lib/drop-chance.js';
@@ -26,7 +27,7 @@ const CATALOG_TTL_SECONDS: number = 300;
 
 /** Single source of truth for item cache keys; bump `v1` when the item DTO changes shape. */
 const itemKeys = {
-  detail: (id: string): string => `catalog:item:v6:${id}`,
+  detail: (id: string): string => `catalog:item:v7:${id}`,
 } as const;
 
 /** One hour: the marquee is decoration, so a fresh mix every hour is plenty. */
@@ -79,6 +80,7 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
     select: {
       ...LIST_SELECT,
       eiId: true,
+      nameStyle: true,
       aliases: { select: { alias: true }, orderBy: { alias: 'asc' } },
       editions: {
         orderBy: [{ edition: { collection: { slug: 'asc' } } }, { edition: { editionNo: 'asc' } }],
@@ -96,10 +98,12 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
 
   if (!row) return null;
 
-  const { aliases, editions, ...item } = row;
+  const { aliases, editions, nameStyle, ...item } = row;
 
   return {
     ...item,
+    // JSON from the database is checked, not trusted: a broken style falls back to the plain name
+    nameStyle: nameStyleSchema.safeParse(nameStyle).data ?? null,
     primaryAlias: aliases[0]?.alias ?? null,
     aliases: aliases.map((entry: { alias: string }): string => entry.alias),
     drops: editions.map((entry: (typeof editions)[number]): IItemDrop => ({

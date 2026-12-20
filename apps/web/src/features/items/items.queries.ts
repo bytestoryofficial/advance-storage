@@ -15,6 +15,11 @@ const toQuery = (filters: IItemFilters, cursor: string | null = null) => ({
   ...(filters.collection ? { collection: filters.collection } : {}),
 });
 
+// ============================================ CONSTANTS ============================================
+
+/** Cards in «More from this case», plus one: the current item may be among them. */
+export const RELATED_ITEMS_LIMIT: number = 7;
+
 // ============================================ QUERIES ============================================
 
 export const itemQueries = {
@@ -47,6 +52,20 @@ export const itemQueries = {
       staleTime: 5 * 60_000,
     });
   },
+
+  /** The first items of a case, for the item page's «More from this case» row. */
+  related: (collection: string) =>
+    queryOptions({
+      queryKey: [...itemQueries.all, 'related', collection] as const,
+      queryFn: ({ signal }) =>
+        request(() =>
+          apiRouter.items.$get(
+            { query: { collection, limit: String(RELATED_ITEMS_LIMIT) } },
+            { init: { signal } },
+          ),
+        ),
+      staleTime: 5 * 60_000,
+    }),
 
   list: (filters: IItemFilters) =>
     infiniteQueryOptions({

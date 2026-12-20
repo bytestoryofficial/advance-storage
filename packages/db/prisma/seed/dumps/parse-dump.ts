@@ -1,3 +1,5 @@
+import type { TNameSegment, TNameStyle } from '@advance-storage/shared/schemas/item-name';
+
 import type { TItemKind, TItemRarity } from '../contract';
 
 import { parseGiveCommand, type IGiveCommand, type ISnbtCompound, type TSnbt } from './snbt';
@@ -10,6 +12,8 @@ export interface IDumpItem {
   ref: string;
   eiId: string | null;
   nameRu: string;
+  /** The same name with its colours, or `null` for items without a custom name. */
+  nameStyle: TNameStyle | null;
   baseItem: string;
   kind: TItemKind;
   rarity: TItemRarity;
@@ -39,6 +43,26 @@ const RARITY_LINE: RegExp = /^(\S+)\s*┃┃\s*([\d.]+)%$/;
 /** Emoji and their joiners, used as decoration in names (`🔥 Ключ…🔥`). */
 const DECORATION: RegExp = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu;
 
+/** Minecraft's 16 named text colours, as the game draws them. */
+const NAMED_COLORS: Readonly<Record<string, string>> = {
+  black: '#000000',
+  dark_blue: '#0000AA',
+  dark_green: '#00AA00',
+  dark_aqua: '#00AAAA',
+  dark_red: '#AA0000',
+  dark_purple: '#AA00AA',
+  gold: '#FFAA00',
+  gray: '#AAAAAA',
+  dark_gray: '#555555',
+  blue: '#5555FF',
+  green: '#55FF55',
+  aqua: '#55FFFF',
+  red: '#FF5555',
+  light_purple: '#FF55FF',
+  yellow: '#FFFF55',
+  white: '#FFFFFF',
+};
+
 const EI_ID_KEY: string = 'executableitems:ei-id';
 const VOUCHER_EI_ID: RegExp = /(^|_)blocks_\d+$/;
 const EXCELLENT_CRATES_KEY: string = 'excellentcrates:crate_key.id';
@@ -63,6 +87,87 @@ export const flattenText = (node: TSnbt | undefined): string => {
   const compound: ISnbtCompound | null = asCompound(node);
 
   return compound ? flattenText(compound.text) + flattenText(compound.extra) : '';
+};
+
+// ============================================ NAME STYLE ============================================
+
+type TTextStyle = Omit<TNameSegment, 'text'>;
+
+const PLAIN_STYLE: TTextStyle = {
+  color: null,
+  bold: false,
+  italic: false,
+  underlined: false,
+  strikethrough: false,
+};
+
+/** `#8fdcff` and `gold` as `#8FDCFF` and `#FFAA00`; anything else as `null`. */
+const toHexColor = (value: TSnbt | undefined): string | null => {
+  const color: string | null = asString(value);
+
+  if (!color) return null;
+  if (/^#[0-9a-f]{6}$/i.test(color)) return color.toUpperCase();
+
+  return NAMED_COLORS[color] ?? null;
+};
+
+/** A format flag (`bold: 1b`), or the parent's value when the component doesn't set it. */
+const readFlag = (value: TSnbt | undefined, inherited: boolean): boolean =>
+  value === undefined ? inherited : value === 1 || value === true;
+
+/** Every text run of a chat component in order, each with the style it inherits from its parents. */
+const collectSegments = (node: TSnbt | undefined, parent: TTextStyle): TNameSegment[] => {
+  if (typeof node === 'string') return node ? [{ text: node, ...parent }] : [];
+  if (Array.isArray(node)) return node.flatMap((child: TSnbt) => collectSegments(child, parent));
+
+  const compound: ISnbtCompound | null = asCompound(node);
+
+  if (!compound) return [];
+
+  const style: TTextStyle = {
+    color: toHexColor(compound.color) ?? parent.color,
+    bold: readFlag(compound.bold, parent.bold),
+    italic: readFlag(compound.italic, parent.italic),
+    underlined: readFlag(compound.underlined, parent.underlined),
+    strikethrough: readFlag(compound.strikethrough, parent.strikethrough),
+  };
+
+  return [...collectSegments(compound.text, style), ...collectSegments(compound.extra, style)];
+};
+
+const sameStyle = (a: TTextStyle, b: TTextStyle): boolean =>
+  a.color === b.color &&
+  a.bold === b.bold &&
+  a.italic === b.italic &&
+  a.underlined === b.underlined &&
+  a.strikethrough === b.strikethrough;
+
+/**
+ * A custom name with its colours, cleaned like `nameRu` (no emoji, single spaces, trimmed),
+ * so its text always equals `nameRu`. Neighbours in one style are merged: a gradient keeps
+ * one segment per letter, a one-colour name becomes a single segment.
+ */
+export const readNameStyle = (node: TSnbt | undefined): TNameStyle | null => {
+  const segments: TNameSegment[] = [];
+
+  for (const segment of collectSegments(node, PLAIN_STYLE)) {
+    const previous: TNameSegment | undefined = segments.at(-1);
+    let text: string = segment.text.replace(DECORATION, '').replace(/\s+/g, ' ');
+
+    // One space across a segment border, and none at the very start
+    if (!previous || previous.text.endsWith(' ')) text = text.trimStart();
+    if (!text) continue;
+
+    if (previous && sameStyle(previous, segment)) previous.text += text;
+    else segments.push({ ...segment, text });
+  }
+
+  const last: TNameSegment | undefined = segments.at(-1);
+
+  if (last) last.text = last.text.trimEnd();
+  if (last && !last.text) segments.pop();
+
+  return segments.length > 0 ? segments : null;
 };
 
 /** Lower case, `ё` -> `е`, single spaces: the form names are compared in. */
@@ -161,6 +266,7 @@ export const toDumpItem = ({ itemId, components }: IGiveCommand): IDumpItem => {
     ref,
     eiId,
     nameRu,
+    nameStyle: readNameStyle(components['minecraft:custom_name']),
     baseItem: itemId,
     kind: crateRef
       ? 'key'

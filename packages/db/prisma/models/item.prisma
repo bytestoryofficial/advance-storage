@@ -39,6 +39,8 @@ model Item {
   nexoId    String?    @unique @map("nexo_id")
   eiId      String?    @unique @map("ei_id")
   nameRu    String?    @map("name_ru")
+  /// The name as the server draws it: colour and gradient segments, see `nameStyleSchema`
+  nameStyle Json?      @map("name_style")
   kind      ItemKind
   rarity    ItemRarity @default(unknown)
   modelRef  String?    @map("model_ref")

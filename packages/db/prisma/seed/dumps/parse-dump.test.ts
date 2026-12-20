@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { kindFromBaseItem, parseDump, rarityFromName, toDumpItem } from './parse-dump.js';
+import {
+  kindFromBaseItem,
+  parseDump,
+  rarityFromName,
+  readNameStyle,
+  toDumpItem,
+} from './parse-dump.js';
 import { parseGiveCommand, parseSnbt, SnbtSyntaxError } from './snbt.js';
 
 // ============================================ FIXTURES ============================================
@@ -74,6 +80,8 @@ describe('toDumpItem', () => {
       ref: 'ei:Lumi_Bastion_Compass',
       eiId: 'Lumi_Bastion_Compass',
       nameRu: 'Бастионный Компас',
+      // Covered in detail by the readNameStyle tests below
+      nameStyle: expect.any(Array),
       baseItem: 'minecraft:recovery_compass',
       kind: 'tool',
       rarity: 'secret',
@@ -131,5 +139,69 @@ describe('rarityFromName / kindFromBaseItem', () => {
     expect(kindFromBaseItem('minecraft:iron_shovel')).toBe('tool');
     expect(kindFromBaseItem('diamond_boots')).toBe('armor');
     expect(kindFromBaseItem('minecraft:grass_block')).toBe('other');
+  });
+});
+
+describe('readNameStyle', () => {
+  /** The name style of one dump line, and its plain text joined back. */
+  const styleOf = (line: string) => toDumpItem(parseGiveCommand(line)).nameStyle;
+  const textOf = (line: string): string =>
+    (styleOf(line) ?? []).map((segment) => segment.text).join('');
+
+  it('turns named colours into hex and keeps the inherited bold', () => {
+    expect(styleOf(COMPASS)).toEqual([
+      {
+        text: 'Бастионный Компас',
+        color: '#FFAA00',
+        bold: true,
+        italic: false,
+        underlined: false,
+        strikethrough: false,
+      },
+    ]);
+  });
+
+  it('cleans the text exactly like nameRu: no emoji, single spaces, trimmed', () => {
+    const item = toDumpItem(parseGiveCommand(RANK_KEY));
+
+    expect(textOf(RANK_KEY)).toBe(item.nameRu);
+    expect(textOf(CANDLE_KEY)).toBe('Мистический ключ');
+  });
+
+  it('merges neighbours in one style and keeps a gradient letter by letter', () => {
+    expect(styleOf(CANDLE_KEY)).toHaveLength(1);
+
+    const gradient = readNameStyle({
+      extra: [
+        { color: '#D84848', text: 'Т' },
+        { color: '#D94F4E', text: 'о' },
+        { color: '#D94F4E', text: 'п' },
+      ],
+      text: '',
+    });
+
+    expect(gradient?.map((segment) => [segment.text, segment.color])).toEqual([
+      ['Т', '#D84848'],
+      ['оп', '#D94F4E'],
+    ]);
+  });
+
+  it('lets a child override its parent and inherit the rest', () => {
+    const style = readNameStyle({
+      color: 'gold',
+      bold: 1,
+      extra: [{ text: 'a' }, { color: 'red', bold: 0, text: 'b' }],
+      text: '',
+    });
+
+    expect(style?.map((segment) => [segment.text, segment.color, segment.bold])).toEqual([
+      ['a', '#FFAA00', true],
+      ['b', '#FF5555', false],
+    ]);
+  });
+
+  it('is null without a custom name', () => {
+    expect(readNameStyle(undefined)).toBeNull();
+    expect(readNameStyle({ text: '🔥 ' })).toBeNull();
   });
 });

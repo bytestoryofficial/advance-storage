@@ -163,6 +163,51 @@
     "model3dLabel": "3D-модель: {name}",
     "model3dUnavailable": "3D-перегляд недоступний."
   },
+  "itemPage": {
+    "eyebrow": "( 07 ) — Предмет",
+    "breadcrumb": "Навігація",
+    "catalog": "Каталог",
+    "from": "з",
+    "notFound": "Такого предмета немає.",
+    "rarity": "Рідкість",
+    "rarityTier": "{position} / {total}",
+    "owned": {
+      "label": "У вашому інвентарі",
+      "copies": "{count, plural, one {копія} few {копії} many {копій} other {копії}}",
+      "add": "Додати копію",
+      "open": "Відкрити в інвентарі"
+    },
+    "drops": {
+      "title": "Випадає з",
+      "edition": "випуск {number}",
+      "none": "Не випадає з жодного кейса."
+    },
+    "facts": {
+      "nexoId": "Nexo ID",
+      "eiId": "EI ID",
+      "render": "Відображення",
+      "aliases": "Псевдоніми",
+      "none": "Немає"
+    },
+    "render": {
+      "flat": "Пласка іконка",
+      "three_d": "3D-модель",
+      "unknown": "Невідома модель",
+      "animated": "{render} · анімована",
+      "missing": "Немає в поточному паку"
+    },
+    "viewer": {
+      "fullscreen": "На весь екран",
+      "exitFullscreen": "Вийти з повноекранного режиму",
+      "hint": "Тягніть, щоб обертати",
+      "hintZoom": "Тягніть, щоб обертати · Коліщатко для масштабу",
+      "noModel": "Моделі немає в поточному паку"
+    },
+    "related": {
+      "title": "Ще з",
+      "seeAll": "Дивитися всі"
+    }
+  },
   "progress": {
     "eyebrow": "( 05 ) — Прогрес",
     "title": "Ваша",

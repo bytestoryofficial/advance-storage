@@ -65,6 +65,7 @@ export const seedDumpCases = async (
         ref: item.ref,
         eiId: item.eiId,
         nameRu: item.nameRu || (vanillaNames[item.baseItem] ?? ''),
+        nameStyle: item.nameStyle,
         kind: kindOverrides[item.ref] ?? (item.kind === 'other' ? null : item.kind),
         rarity: item.rarity,
         baseItem: item.baseItem,

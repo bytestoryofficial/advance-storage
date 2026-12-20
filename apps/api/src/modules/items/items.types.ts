@@ -1,4 +1,5 @@
 import type { ItemKind, ItemRarity, ModelKind, Prisma } from '@advance-storage/db';
+import type { TNameStyle } from '@advance-storage/shared/schemas/item-name';
 
 export interface IItemListEntry {
   id: string;
@@ -29,6 +30,8 @@ export interface IItemDrop {
 
 export interface IItemDetails extends IItemListEntry {
   eiId: string | null;
+  /** The name with its in-game colours; `null` when the dumps have none or it's malformed. */
+  nameStyle: TNameStyle | null;
   aliases: string[];
   drops: IItemDrop[];
   asset: {

@@ -353,6 +353,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@advance-storage/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@prisma/adapter-pg':
         specifier: ^7.10.1
         version: 7.10.1

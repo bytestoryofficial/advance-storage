@@ -163,6 +163,51 @@
     "model3dLabel": "3D-модель: {name}",
     "model3dUnavailable": "3D-просмотр недоступен."
   },
+  "itemPage": {
+    "eyebrow": "( 07 ) — Предмет",
+    "breadcrumb": "Навигация",
+    "catalog": "Каталог",
+    "from": "из",
+    "notFound": "Такого предмета нет.",
+    "rarity": "Редкость",
+    "rarityTier": "{position} / {total}",
+    "owned": {
+      "label": "В вашем инвентаре",
+      "copies": "{count, plural, one {копия} few {копии} many {копий} other {копии}}",
+      "add": "Добавить копию",
+      "open": "Открыть в инвентаре"
+    },
+    "drops": {
+      "title": "Выпадает из",
+      "edition": "выпуск {number}",
+      "none": "Не выпадает ни из одного кейса."
+    },
+    "facts": {
+      "nexoId": "Nexo ID",
+      "eiId": "EI ID",
+      "render": "Отображение",
+      "aliases": "Псевдонимы",
+      "none": "Нет"
+    },
+    "render": {
+      "flat": "Плоская иконка",
+      "three_d": "3D-модель",
+      "unknown": "Неизвестная модель",
+      "animated": "{render} · анимированная",
+      "missing": "Нет в текущем паке"
+    },
+    "viewer": {
+      "fullscreen": "На весь экран",
+      "exitFullscreen": "Выйти из полноэкранного режима",
+      "hint": "Тяните, чтобы вращать",
+      "hintZoom": "Тяните, чтобы вращать · Колесо для масштаба",
+      "noModel": "Модели нет в текущем паке"
+    },
+    "related": {
+      "title": "Ещё из",
+      "seeAll": "Смотреть все"
+    }
+  },
   "progress": {
     "eyebrow": "( 05 ) — Прогресс",
     "title": "Ваша",

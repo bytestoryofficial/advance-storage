@@ -1,6 +1,6 @@
 import { TItemDetails, TItemKind, TItemRarity } from '../items.types';
 
-export const ITEM_PAGE_ENABLED: boolean = false;
+export const ITEM_PAGE_ENABLED: boolean = true;
 
 export const ITEM_KIND_LABELS: Readonly<Record<TItemKind, string>> = {
   weapon: 'Weapon',
@@ -51,6 +51,15 @@ export const ITEM_KIND_GROUP_ORDER: readonly TItemKindGroup[] = Object.keys(
 export const isItemKindGroup = (value: string): value is TItemKindGroup =>
   Object.hasOwn(ITEM_KIND_GROUPS, value);
 
+/**
+ * The type chip an item kind belongs to: shields sit under «Броня».
+ * Every kind is in exactly one group, so the fallback only guards future kinds.
+ */
+export const kindGroupOf = (kind: TItemKind): TItemKindGroup =>
+  ITEM_KIND_GROUP_ORDER.find((group: TItemKindGroup) =>
+    (ITEM_KIND_GROUPS[group] as readonly TItemKind[]).includes(kind),
+  ) ?? 'other';
+
 /** Every rarity, lowest to highest: the order of the filter chips. */
 export const ITEM_RARITIES: readonly TItemRarity[] = [
   'unknown',
@@ -82,9 +91,3 @@ export const itemDisplayName = (item: {
 
 /** The asset kind, derived from the API: `'flat' | 'three_d' | 'unknown'`. */
 export type TAssetKind = NonNullable<TItemDetails['asset']>['kind'];
-
-export const RENDER_LABELS: Readonly<Record<TAssetKind, string>> = {
-  flat: 'Flat icon',
-  three_d: '3D model',
-  unknown: 'Unknown model',
-};

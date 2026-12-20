@@ -1,3 +1,5 @@
+import type { TNameStyle } from '@advance-storage/shared/schemas/item-name';
+
 import type { TItemKind, TItemRarity } from '../contract';
 import { normalizeName } from '../dumps/parse-dump';
 import type { TTx } from '../types';
@@ -13,6 +15,8 @@ export interface ICatalogItemInput {
   ref: string;
   eiId: string | null;
   nameRu: string;
+  /** The name's in-game colours. `null` keeps the current style. */
+  nameStyle: TNameStyle | null;
   /** `null` keeps the current kind (new items get `other`). */
   kind: TItemKind | null;
   /** `null` keeps the current rarity (new items get `unknown`). */
@@ -111,8 +115,10 @@ const findItem = async (tx: TTx, input: ICatalogItemInput): Promise<IItemRow | n
  * Creates or updates one catalog item and points its aliases at it.
  *
  * - Matching order is in {@link findItem}, so a re-seed always lands on the same row.
- * - `eiId` and `nameRu` only fill empty fields: manual edits and Nexo data win.
- * - `kind`, `rarity` and `baseItem` are overwritten when given: the dump is the source of truth.
+ * - `eiId` only fills an empty field.
+ * - `nameRu` only fills an empty field too, unless the dump has the name's colours: then the
+ *   in-game name replaces it, since the colours are drawn over exactly that text.
+ * - `nameStyle`, `kind`, `rarity` and `baseItem` are overwritten when given: the dump is the source of truth.
  * - Aliases that point at another item are moved to this one.
  *
  * Must run inside a transaction.
@@ -129,7 +135,9 @@ export const upsertCatalogItem = async (tx: TTx, input: ICatalogItemInput): Prom
           where: { id: existing.id },
           data: {
             eiId: existing.eiId ?? input.eiId,
-            nameRu: existing.nameRu ?? nameRu,
+            ...(input.nameStyle
+              ? { nameRu, nameStyle: input.nameStyle }
+              : { nameRu: existing.nameRu ?? nameRu }),
             ...(input.kind ? { kind: input.kind } : {}),
             ...(input.rarity ? { rarity: input.rarity } : {}),
             ...(input.baseItem ? { baseItem: input.baseItem } : {}),
@@ -142,6 +150,7 @@ export const upsertCatalogItem = async (tx: TTx, input: ICatalogItemInput): Prom
           data: {
             eiId: input.eiId,
             nameRu,
+            nameStyle: input.nameStyle ?? undefined,
             kind: input.kind ?? 'other',
             rarity: input.rarity ?? 'unknown',
             baseItem: input.baseItem,
