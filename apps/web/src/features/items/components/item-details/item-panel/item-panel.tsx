@@ -55,7 +55,7 @@ export const ItemPanel = ({ item }: IItemPanelProps) => {
     <PanelRoot aria-labelledby="item-title">
       <TitleBlock>
         <Eyebrow>{t('eyebrow')}</Eyebrow>
-        <Title id="item-title">
+        <Title id="item-title" lang="ru">
           <ItemName name={itemDisplayName(item)} nameStyle={item.nameStyle} />
         </Title>
         <Meta>

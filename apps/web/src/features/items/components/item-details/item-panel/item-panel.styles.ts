@@ -39,14 +39,21 @@ export const Eyebrow = styled('p')(({ theme }) => ({
   color: theme.vars.palette.text.secondary,
 }));
 
-/** Long names wrap anywhere instead of pushing the panel wider. */
+/**
+ * Sized for the panel (at most 460 px wide), so names of about 12 letters fit on one line.
+ * Longer words are hyphenated by the browser, which needs the name's language (`lang="ru"`),
+ * and lines are balanced, so a name never ends with one short line.
+ */
 export const Title = styled('h1')(({ theme }) => ({
   ...theme.typography.h1,
   margin: 0,
-  fontSize: 'clamp(2.5rem, 4vw, 3.5rem)',
-  lineHeight: 0.98,
-  letterSpacing: '-0.04em',
-  overflowWrap: 'anywhere',
+  fontSize: 'clamp(2rem, 3vw, 2.75rem)',
+  lineHeight: 1.02,
+  letterSpacing: '-0.035em',
+  hyphens: 'auto',
+  textWrap: 'balance',
+  // Last resort for pack IDs (`bahamut_weapon_set`), which hyphenation can't split
+  overflowWrap: 'break-word',
 }));
 
 // ============================================ META ============================================

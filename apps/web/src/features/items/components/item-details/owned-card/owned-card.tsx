@@ -54,14 +54,17 @@ export const OwnedCard = ({ item }: IOwnedCardProps) => {
           color="inherit"
           endIcon={<AddRounded />}
           onClick={() => quickAdd.mutate(item.id)}
+          fullWidth
         >
           {t('add')}
         </Button>
+
         <Button
           component={Link}
           href={inventoryHref}
           variant="pill"
           endIcon={<ArrowForwardRounded />}
+          fullWidth
         >
           {t('open')}
         </Button>

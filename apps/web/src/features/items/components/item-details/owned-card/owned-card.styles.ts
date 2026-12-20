@@ -43,8 +43,7 @@ export const CountUnit = styled('span')(({ theme }) => ({
 /** Two pill buttons; they stack when the panel is narrow. */
 export const Actions = styled('div')(({ theme }) => ({
   display: 'flex',
+  flexDirection: 'column',
   flexWrap: 'wrap',
-  gap: theme.spacing(1),
-
-  '& > *': { flex: '1 1 180px' },
+  gap: theme.spacing(2),
 }));
