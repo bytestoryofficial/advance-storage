@@ -1,8 +1,12 @@
 'use client';
 
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
+import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import Button from '@mui/material/Button';
 import { useState } from 'react';
+import Link from 'next/link';
 
 import { usePageEntranceMotion } from '@/lib/motion/page-entrance';
 
@@ -10,6 +14,7 @@ import { useInfiniteSentinel } from '@/hooks/use-infinite-sentinel';
 
 import { EntranceGridItem } from '@/components/card-grid/entrance-grid-item';
 import { useEntranceBatch } from '@/components/card-grid/use-entrance-batch';
+import { EMPTY_STATE_ICONS, EmptyState } from '@/components/empty-state/empty-state';
 import { ErrorState } from '@/components/error-state/error-state';
 import {
   GridList,
@@ -17,13 +22,11 @@ import {
   Sentinel,
   SkeletonCard,
   StateBox,
-  StateHint,
-  StateTitle,
 } from '@/components/card-grid/card-grid.styles';
 
-import { inventoryQueries } from '../../inventory.queries';
-import { InventoryCard } from '../inventory-card/inventory-card';
 import type { IInventoryFilters, TInventoryItem, TInventoryPage } from '../../inventory.types';
+import { InventoryCard } from '../inventory-card/inventory-card';
+import { inventoryQueries } from '../../inventory.queries';
 
 // ============================================ CONSTANTS ============================================
 
@@ -57,6 +60,7 @@ interface IInventoryGridProps {
   filters: IInventoryFilters;
   activeId: string | null;
   onSelect: (id: string) => void;
+  onClearFilters: () => void;
 }
 
 // ============================================ COMPONENT ============================================
@@ -65,7 +69,12 @@ interface IInventoryGridProps {
  * The member's copies as cards, with infinite scroll, the entrance wave,
  * and the loading, empty and error states.
  */
-export const InventoryGrid = ({ filters, activeId, onSelect }: IInventoryGridProps) => {
+export const InventoryGrid = ({
+  filters,
+  activeId,
+  onSelect,
+  onClearFilters,
+}: IInventoryGridProps) => {
   const t = useTranslations('inventory');
   const [hasEntered, setHasEntered] = useState<boolean>(false);
   const {
@@ -109,11 +118,25 @@ export const InventoryGrid = ({ filters, activeId, onSelect }: IInventoryGridPro
   if (entries.length === 0) {
     const isFiltered: boolean = filters.q !== '' || filters.status !== 'all';
 
+    const action = isFiltered ? (
+      <Button variant="pill" endIcon={<RestartAltRounded />} onClick={onClearFilters}>
+        {t('clearFilters')}
+      </Button>
+    ) : (
+      <Button component={Link} href="/" variant="pill" endIcon={<ArrowForwardRounded />}>
+        {t('emptyAction')}
+      </Button>
+    );
+
     return (
-      <StateBox>
-        <StateTitle>{t('emptyTitle')}</StateTitle>
-        <StateHint>{isFiltered ? t('emptyFilteredHint') : t('emptyHint')}</StateHint>
-      </StateBox>
+      <EmptyState
+        icon={isFiltered ? EMPTY_STATE_ICONS.search : EMPTY_STATE_ICONS.inventory}
+        title={t('emptyTitle')}
+        hint={isFiltered ? t('emptyFilteredHint') : t('emptyHint')}
+        action={action}
+        entranceSlot={hasEntered ? undefined : FIRST_CARD_SLOT}
+        onEntered={() => setHasEntered(true)}
+      />
     );
   }
 

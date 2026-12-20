@@ -124,7 +124,8 @@
     "eyebrow": "( 03 ) — Каталог",
     "title": "Усі",
     "titleAccent": "предмети",
-    "emptyTitle": "Тут поки порожньо",
+    "emptyTitle": "Нічого не знайдено",
+    "clearFilters": "Скинути фільтри",
     "emptyHint": "Немає предметів за цими фільтрами. Спробуйте інший пошук або категорію.",
     "search": "Пошук",
     "searchPlaceholder": "Назва або ID предмета",
@@ -178,6 +179,7 @@
     "titleAccent": "інвентар",
     "search": "Пошук",
     "searchPlaceholder": "Назва або ID предмета",
+    "emptyTitle": "Тут поки порожньо",
     "statusLabel": "Статус",
     "status": {
       "all": "Усі",
@@ -186,7 +188,8 @@
     },
     "forSale": "На продажу",
     "edition": "{case} · вид. {edition}",
-    "emptyTitle": "Тут поки порожньо",
+    "emptyAction": "Відкрити каталог",
+    "clearFilters": "Скинути фільтри",
     "emptyHint": "Додавайте предмети з каталогу кнопкою +.",
     "emptyFilteredHint": "Немає предметів за цим пошуком або статусом.",
     "listedForSale": "Виставлено на продаж",
@@ -212,9 +215,17 @@
     "all": "Усі",
     "label": "Фільтр за типом предмета",
     "group": {
-      "weapon": "Зброя", "armor": "Броня", "tool": "Інструменти", "cosmetic": "Косметика",
-      "key": "Ключі", "voucher": "Ваучери", "case_container": "Кейси", "decor": "Декор",
-      "event_item": "Івентові", "trophy": "Трофеї", "other": "Інше"
+      "weapon": "Зброя",
+      "armor": "Броня",
+      "tool": "Інструменти",
+      "cosmetic": "Косметика",
+      "key": "Ключі",
+      "voucher": "Ваучери",
+      "case_container": "Кейси",
+      "decor": "Декор",
+      "event_item": "Івентові",
+      "trophy": "Трофеї",
+      "other": "Інше"
     }
   }
 }

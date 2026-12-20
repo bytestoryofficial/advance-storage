@@ -38,6 +38,7 @@ interface ICatalogFilters {
   type: TItemKindGroup | '';
   // Sets one parameter (or removes it when empty) w/o a server round-trip
   setParam: (name: TCatalogParam, value: string) => void;
+  clearAll: () => void;
 }
 
 // ============================================ HOOK ============================================
@@ -77,5 +78,9 @@ export const useCatalogFilters = (): ICatalogFilters => {
     window.history.replaceState(null, '', queryString ? `${pathname}?${queryString}` : pathname);
   };
 
-  return { filters, facetFilters, search, collection, rarity, type, setParam };
+  const clearAll = (): void => {
+    window.history.replaceState(null, '', pathname);
+  };
+
+  return { filters, facetFilters, search, collection, rarity, type, setParam, clearAll };
 };

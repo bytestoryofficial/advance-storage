@@ -1,7 +1,9 @@
 'use client';
 
+import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { Button } from '@mui/material';
 import { useState } from 'react';
 
 import { inventoryQueries } from '@/features/inventory/inventory.queries';
@@ -17,6 +19,7 @@ import type { IItemFilters, TItemListEntry, TItemsPage } from '../../items.types
 import { ItemCard } from '../item-card/item-card';
 import { itemQueries } from '../../items.queries';
 
+import { EMPTY_STATE_ICONS, EmptyState } from '@/components/empty-state/empty-state';
 import { EntranceGridItem } from '@/components/card-grid/entrance-grid-item';
 import { useEntranceBatch } from '@/components/card-grid/use-entrance-batch';
 import {
@@ -25,8 +28,6 @@ import {
   Sentinel,
   SkeletonCard,
   StateBox,
-  StateHint,
-  StateTitle,
 } from '@/components/card-grid/card-grid.styles';
 
 // ============================================ CONSTANTS ============================================
@@ -37,8 +38,8 @@ const FIRST_PAGE_SKELETONS: number = 12;
 /** Placeholders at the end while the next page loads: one row. */
 const NEXT_PAGE_SKELETONS: number = 6;
 
-/** The page's entrance order: eyebrow 0, words 1–2, count 3, filters 4, so the first cards start at 5. */
-const FIRST_CARD_SLOT: number = 5;
+/** The page's entrance order: eyebrow 0, words 1–2, count 3, filters 4, type chips 5, so the first cards start at 6. */
+const FIRST_CARD_SLOT: number = 6;
 
 // ============================================ HELPERS ============================================
 
@@ -59,6 +60,7 @@ const renderSkeletons = (count: number, prefix: string) =>
 
 interface ICatalogGridProps {
   filters: IItemFilters;
+  onClearFilters: () => void;
 }
 
 // ============================================ COMPONENT ============================================
@@ -69,7 +71,7 @@ interface ICatalogGridProps {
  * Entrance: the first page's cards rise in right after the title (in the page's entrance mode),
  * each a little after its neighbour. Cards from later pages rise in as soon as they arrive.
  */
-export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
+export const CatalogGrid = ({ filters, onClearFilters }: ICatalogGridProps) => {
   const t = useTranslations('catalog');
   const [hasEntered, setHasEntered] = useState<boolean>(false);
   const {
@@ -108,12 +110,22 @@ export const CatalogGrid = ({ filters }: ICatalogGridProps) => {
     );
   }
 
-  if (data.pages[0].items.length === 0) {
+  const isEmpty: boolean = data.pages[0].items.length === 0;
+
+  if (isEmpty) {
     return (
-      <StateBox>
-        <StateTitle>{t('emptyTitle')}</StateTitle>
-        <StateHint>{t('emptyHint')}</StateHint>
-      </StateBox>
+      <EmptyState
+        icon={EMPTY_STATE_ICONS.search}
+        title={t('emptyTitle')}
+        hint={t('emptyHint')}
+        action={
+          <Button variant="pill" endIcon={<RestartAltRounded />} onClick={onClearFilters}>
+            {t('clearFilters')}
+          </Button>
+        }
+        entranceSlot={hasEntered ? undefined : FIRST_CARD_SLOT}
+        onEntered={() => setHasEntered(true)}
+      />
     );
   }
 

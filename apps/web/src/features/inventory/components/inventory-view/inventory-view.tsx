@@ -128,6 +128,10 @@ export const InventoryView = () => {
           filters={filters}
           activeId={activeEntry?.id ?? null}
           onSelect={setSelectedId}
+          onClearFilters={() => {
+            setParam('q', '');
+            setParam('status', '');
+          }}
         />
       </MainColumn>
 

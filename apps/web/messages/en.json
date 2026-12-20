@@ -117,14 +117,15 @@
     "eyebrow": "( 03 ) — Catalog",
     "title": "All",
     "titleAccent": "items",
-    "emptyTitle": "Nothing here yet",
     "emptyHint": "No items match these filters. Try another search or category.",
     "search": "Search",
     "searchPlaceholder": "Name or item ID",
     "case": "Case",
     "allCases": "All cases",
     "add": "Add {name} to inventory",
-    "owned": "In your inventory: {count}"
+    "owned": "In your inventory: {count}",
+    "emptyTitle": "Nothing found",
+    "clearFilters": "Clear filters"
   },
   "item": {
     "model3d": "3D",
@@ -179,7 +180,9 @@
     },
     "forSale": "For sale",
     "edition": "{case} · ed. {edition}",
+    "emptyAction": "Open catalog",
     "emptyTitle": "Nothing here yet",
+    "clearFilters": "Clear filters",
     "emptyHint": "Add items from the catalog with the + button.",
     "emptyFilteredHint": "No items match this search or status.",
     "listedForSale": "Listed for sale",
@@ -205,9 +208,17 @@
     "label": "Filter by item type",
     "all": "All",
     "group": {
-      "weapon": "Weapons", "armor": "Armor", "tool": "Tools", "cosmetic": "Cosmetics",
-      "key": "Keys", "voucher": "Vouchers", "case_container": "Cases", "decor": "Decor",
-      "event_item": "Event items", "trophy": "Trophies", "other": "Other"
+      "weapon": "Weapons",
+      "armor": "Armor",
+      "tool": "Tools",
+      "cosmetic": "Cosmetics",
+      "key": "Keys",
+      "voucher": "Vouchers",
+      "case_container": "Cases",
+      "decor": "Decor",
+      "event_item": "Event items",
+      "trophy": "Trophies",
+      "other": "Other"
     }
   }
 }
