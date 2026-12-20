@@ -1,17 +1,19 @@
 'use client';
 
 import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
+import NorthEastRounded from '@mui/icons-material/NorthEastRounded';
 import LabelOffRounded from '@mui/icons-material/LabelOffRounded';
 import LocalOfferRounded from '@mui/icons-material/LocalOfferRounded';
-import Button from '@mui/material/Button';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import CircularProgress from '@mui/material/CircularProgress';
-import { useQuery } from '@tanstack/react-query';
-import { AnimatePresence } from 'motion/react';
-import dynamic from 'next/dynamic';
 import { useFormatter, useTranslations } from 'next-intl';
+import { AnimatePresence } from 'motion/react';
+import Button from '@mui/material/Button';
+import dynamic from 'next/dynamic';
 
 import { itemDisplayName } from '@/features/items/constants/items.constants';
 import { RarityTag } from '@/features/items/components/rarity-tag/rarity-tag';
+import { itemQueries } from '@/features/items/items.queries';
 import type { TModelSource } from '@/features/mode-viewer';
 
 import { ItemIcon } from '@/components/item-icon/item-icon';
@@ -26,6 +28,7 @@ import {
   Empty,
   Fact,
   Facts,
+  ItemPageLink,
   Name,
   PanelRoot,
   RemoveButton,
@@ -88,7 +91,7 @@ export const InventoryInspect = ({
   const t = useTranslations('inventory');
   const tItem = useTranslations('item');
   const format = useFormatter();
-  // Copies are identical cards: the count is what shows that a removal (or a quick add) happened
+  const queryClient = useQueryClient();
   const { data: owned } = useQuery(inventoryQueries.owned());
 
   if (!entry) {
@@ -99,11 +102,14 @@ export const InventoryInspect = ({
     );
   }
 
+  const prefetchItem = (): void => {
+    void queryClient.prefetchQuery(itemQueries.detail(item.id));
+  };
+
   const { item, edition } = entry;
   const name: string = itemDisplayName({ ...item, primaryAlias: item.aliases[0]?.alias ?? null });
   const asset = item.asset;
 
-  // A real 3D model when the pack has one, otherwise the flat icon extruded like a held item
   const source: TModelSource | null = asset?.modelFile
     ? { kind: 'model', file: asset.modelFile }
     : asset?.iconFile
@@ -169,9 +175,19 @@ export const InventoryInspect = ({
         <StageTag>
           <RarityTag rarity={item.rarity} />
         </StageTag>
+
         <StageKind>{tItem(`kind.${item.kind}`)}</StageKind>
         {preview}
+
         <StageLine aria-hidden />
+        <ItemPageLink
+          href={`/items/${item.id}`}
+          aria-label={t('openItemPage', { name })}
+          onMouseEnter={prefetchItem}
+          onFocus={prefetchItem}
+        >
+          <NorthEastRounded aria-hidden />
+        </ItemPageLink>
       </Stage>
 
       {/* `wait`: the old details leave before the new ones enter, so two names never overlap */}

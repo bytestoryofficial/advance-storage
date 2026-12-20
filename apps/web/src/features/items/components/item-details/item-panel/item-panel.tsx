@@ -58,11 +58,13 @@ export const ItemPanel = ({ item }: IItemPanelProps) => {
         <Title id="item-title" lang="ru">
           <ItemName name={itemDisplayName(item)} nameStyle={item.nameStyle} />
         </Title>
+
         <Meta>
           <KindLink href={`/?${CATALOG_PARAMS.type}=${group}`}>
             <KindIcon src={kindGroupIconUrl(group)} alt="" width={16} height={16} />
             {tKind(item.kind)}
           </KindLink>
+
           {fromCase}
         </Meta>
       </TitleBlock>

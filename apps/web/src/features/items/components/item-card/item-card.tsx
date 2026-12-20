@@ -1,14 +1,16 @@
 'use client';
 
-import AddRounded from '@mui/icons-material/AddRounded';
 import CheckRounded from '@mui/icons-material/CheckRounded';
+import AddRounded from '@mui/icons-material/AddRounded';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import { ItemIcon } from '@/components/item-icon/item-icon';
+import { RarityTag } from '../rarity-tag/rarity-tag';
 
 import { ITEM_PAGE_ENABLED, itemDisplayName } from '../../constants/items.constants';
 import type { TItemListEntry } from '../../items.types';
-import { RarityTag } from '../rarity-tag/rarity-tag';
+import { itemQueries } from '../../items.queries';
 
 import {
   AddButton,
@@ -47,11 +49,16 @@ interface IItemCardProps {
 export const ItemCard = ({ item, ownedCount, onAdd }: IItemCardProps) => {
   const t = useTranslations('item');
   const tCatalog = useTranslations('catalog');
+  const queryClient = useQueryClient();
 
   const name: string = itemDisplayName(item);
   const meta: string = [t(`kind.${item.kind}`), item.modelKind === 'three_d' && t('model3d')]
     .filter(Boolean)
     .join(' · ');
+
+  const prefetchDetails = (): void => {
+    void queryClient.prefetchQuery(itemQueries.detail(item.id));
+  };
 
   const ownedBadge = ownedCount > 0 && (
     <OwnedBadge aria-label={tCatalog('owned', { count: ownedCount })}>
@@ -61,7 +68,12 @@ export const ItemCard = ({ item, ownedCount, onAdd }: IItemCardProps) => {
   );
 
   const nameElement = ITEM_PAGE_ENABLED ? (
-    <NameLink href={`/items/${item.id}`} title={name}>
+    <NameLink
+      href={`/items/${item.id}`}
+      title={name}
+      onMouseEnter={prefetchDetails}
+      onFocus={prefetchDetails}
+    >
       {name}
     </NameLink>
   ) : (

@@ -65,6 +65,7 @@ export const Meta = styled('p')(({ theme }) => ({
   gap: theme.spacing(1),
   margin: 0,
   fontWeight: 500,
+  fontSize: 13,
   color: theme.vars.palette.text.secondary,
 }));
 

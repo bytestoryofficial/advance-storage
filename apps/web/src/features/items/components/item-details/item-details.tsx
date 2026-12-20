@@ -13,7 +13,13 @@ import { ItemBreadcrumbs } from './item-breadcrumbs/item-breadcrumbs';
 import { ItemPanel } from './item-panel/item-panel';
 import { ItemStage } from './item-stage/item-stage';
 import { RelatedItems } from './related-items/related-items';
-import { DetailsRoot, Hero, PanelSkeleton, StageSkeleton } from './item-details.styles';
+import {
+  DetailsRoot,
+  Hero,
+  LoadingHero,
+  PanelSkeleton,
+  StageSkeleton,
+} from './item-details.styles';
 
 // ============================================ TYPES ============================================
 
@@ -39,14 +45,14 @@ export const ItemDetails = ({ id }: IItemDetailsProps) => {
 
   if (!item) {
     return (
-      <Hero aria-busy>
+      <LoadingHero aria-busy>
         <StageSkeleton variant="rounded" />
         <PanelSkeleton>
           <Skeleton width="40%" />
           <Skeleton variant="rounded" height={112} />
           <Skeleton variant="rounded" height={160} />
         </PanelSkeleton>
-      </Hero>
+      </LoadingHero>
     );
   }
 

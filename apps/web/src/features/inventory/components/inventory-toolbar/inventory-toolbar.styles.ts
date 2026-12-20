@@ -23,7 +23,7 @@ export const ToolbarRoot = styled('div')(({ theme }) => ({
 export const Tabs = styled('div')(({ theme }) => ({
   display: 'flex',
   gap: theme.spacing(2.25),
-  paddingBottom: theme.spacing(1),
+  paddingBottom: '2px',
 }));
 
 export const Tab = styled(ButtonBase)(({ theme }) => ({

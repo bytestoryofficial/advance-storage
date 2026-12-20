@@ -30,6 +30,7 @@ export const itemQueries = {
       queryKey: [...itemQueries.all, 'detail', id] as const,
       queryFn: ({ signal }) =>
         request(() => apiRouter.items[':id'].$get({ param: { id } }, { init: { signal } })),
+      staleTime: 60_000,
     });
   },
 

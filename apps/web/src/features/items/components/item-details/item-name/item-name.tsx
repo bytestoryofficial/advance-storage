@@ -54,7 +54,6 @@ export const ItemName = ({ name, nameStyle }: IItemNameProps) => {
 
     return (
       <Segment
-        // Segments never reorder, so the index is a stable key
         key={index}
         data-italic={segment.italic}
         data-underlined={segment.underlined}

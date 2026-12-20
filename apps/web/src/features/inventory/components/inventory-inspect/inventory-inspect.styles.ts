@@ -4,6 +4,7 @@ import * as m from 'motion/react-m';
 
 import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
 import { rarityVariables } from '@/theme/theme.rarity';
+import Link from 'next/link';
 
 // ============================================ CONSTANTS ============================================
 
@@ -37,6 +38,35 @@ export const StageTag = styled('div')({
   left: 16,
   zIndex: 1,
 });
+
+export const ItemPageLink = styled(Link)(({ theme }) => ({
+  position: 'absolute',
+  right: 16,
+  bottom: 16,
+  zIndex: 1,
+  width: 40,
+  height: 40,
+  display: 'grid',
+  placeItems: 'center',
+  borderRadius: '50%',
+  border: `1px solid ${theme.vars.palette.divider}`,
+  backgroundColor: theme.vars.palette.background.default,
+  color: theme.vars.palette.text.primary,
+  transition: `border-color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
+
+  '& svg': {
+    fontSize: 18,
+    transition: `transform ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
+  },
+
+  '&:hover': { borderColor: theme.vars.palette.accentText },
+  '&:hover svg': { transform: 'translate(2px, -2px)' },
+
+  '&:focus-visible': {
+    outline: `2px solid ${theme.vars.palette.accentText}`,
+    outlineOffset: 2,
+  },
+}));
 
 export const StageKind = styled('span')(({ theme }) => ({
   ...theme.typography.overline,

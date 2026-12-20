@@ -1,9 +1,10 @@
 import Skeleton from '@mui/material/Skeleton';
 import { styled } from '@mui/material/styles';
 
-import { rarityVariables } from '@/theme/theme.rarity';
-
+import { delayedAppear } from '@/components/card-grid/card-grid.styles';
 import { STAGE_HEIGHT_PX } from './item-stage/item-stage.styles';
+
+import { rarityVariables } from '@/theme/theme.rarity';
 
 // ============================================ LAYOUT ============================================
 
@@ -25,6 +26,8 @@ export const Hero = styled('div')(({ theme }) => ({
   alignItems: 'flex-start',
   gap: theme.spacing(4),
 }));
+
+export const LoadingHero = styled(Hero)(delayedAppear);
 
 // ============================================ LOADING ============================================
 

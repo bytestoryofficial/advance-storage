@@ -243,7 +243,8 @@
     "cancel": "Cancel",
     "removeConfirm": "Remove",
     "actionFailed": "Couldn’t save the change. Try again.",
-    "copies": "Copies owned"
+    "copies": "Copies owned",
+    "openItemPage": "Open the page of {name}"
   },
   "rarityFilter": {
     "eyebrow": "( 06 ) — Rarity",

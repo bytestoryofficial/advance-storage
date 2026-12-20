@@ -77,6 +77,7 @@ export const InventoryToolbar = ({
         value={search}
         onChange={onSearchChange}
       />
+
       <Tabs role="group" aria-label={t('statusLabel')}>
         {tabs}
       </Tabs>

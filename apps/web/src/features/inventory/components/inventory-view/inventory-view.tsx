@@ -118,12 +118,14 @@ export const InventoryView = () => {
           titleAccent={t('titleAccent')}
           count={summary?.total ?? null}
         />
+
         <InventoryToolbar
           search={search}
           status={status}
           onSearchChange={(value: string) => setParam('q', value)}
           onStatusChange={(value: TSaleStatus) => setParam('status', value === 'all' ? '' : value)}
         />
+
         <InventoryGrid
           filters={filters}
           activeId={activeEntry?.id ?? null}

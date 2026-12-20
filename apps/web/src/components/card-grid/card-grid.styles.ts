@@ -19,6 +19,14 @@ const skeletonAppear = keyframes({
   to: { opacity: 1 },
 });
 
+export const delayedAppear = {
+  animation: `${skeletonAppear} ${DURATION_MS.hover}ms ${EASE_OUT_CSS} ${SKELETON_DELAY_MS}ms both`,
+
+  '@media (prefers-reduced-motion: reduce)': {
+    animationDuration: '1ms',
+  },
+};
+
 // ============================================ GRID ============================================
 
 export const GridList = styled('ul')(({ theme }) => ({
@@ -38,7 +46,7 @@ export const GridItem = styled(m.li)({ minWidth: 0 });
 export const SkeletonCard = styled(Skeleton)({
   height: CARD_HEIGHT_PX,
   borderRadius: 14,
-  animation: `${skeletonAppear} ${DURATION_MS.hover}ms ${EASE_OUT_CSS} ${SKELETON_DELAY_MS}ms both`,
+  ...delayedAppear,
 
   '@media (prefers-reduced-motion: reduce)': {
     animationDuration: '1ms',
