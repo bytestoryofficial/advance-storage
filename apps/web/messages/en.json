@@ -144,6 +144,7 @@
       "armor": "Armor",
       "shield": "Shield",
       "key": "Key",
+      "voucher": "Voucher",
       "case_container": "Case",
       "cosmetic": "Cosmetic",
       "decor": "Decor",
@@ -199,5 +200,14 @@
   "rarityFilter": {
     "eyebrow": "( 06 ) — Rarity",
     "label": "Filter by rarity"
+  },
+  "kindFilter": {
+    "label": "Filter by item type",
+    "all": "All",
+    "group": {
+      "weapon": "Weapons", "armor": "Armor", "tool": "Tools", "cosmetic": "Cosmetics",
+      "key": "Keys", "voucher": "Vouchers", "case_container": "Cases", "decor": "Decor",
+      "event_item": "Event items", "trophy": "Trophies", "other": "Other"
+    }
   }
 }

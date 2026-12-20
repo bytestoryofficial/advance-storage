@@ -11,6 +11,7 @@ export const itemKindSchema = z.enum([
   'armor',
   'shield',
   'key',
+  'voucher',
   'case_container',
   'cosmetic',
   'decor',
@@ -18,6 +19,9 @@ export const itemKindSchema = z.enum([
   'trophy',
   'other',
 ]);
+
+export const itemKindOverridesSchema = z.record(z.string().min(1), itemKindSchema);
+export type TItemKindOverrides = z.infer<typeof itemKindOverridesSchema>;
 
 /**
  * Model kinds as written by the pack extractor.

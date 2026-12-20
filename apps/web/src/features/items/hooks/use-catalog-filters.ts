@@ -2,13 +2,23 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 
-import { isItemRarity } from '../constants/items.constants';
-import { IItemFilters, TItemRarity } from '../items.types';
+import { IItemFilters, TItemRarity, TKindFacetFilters } from '../items.types';
+import {
+  isItemKindGroup,
+  isItemRarity,
+  ITEM_KIND_GROUPS,
+  TItemKindGroup,
+} from '../constants/items.constants';
 
 // ============================================ CONSTANTS ============================================
 
 /** The URL parameter name. */
-export const CATALOG_PARAMS = { search: 'q', collection: 'case', rarity: 'rarity' } as const;
+export const CATALOG_PARAMS = {
+  search: 'q',
+  collection: 'case',
+  rarity: 'rarity',
+  type: 'type',
+} as const;
 
 /** Shorter searches aren't sent. */
 export const SEARCH_MIN_LENGTH: number = 2;
@@ -20,10 +30,12 @@ export type TCatalogParam = (typeof CATALOG_PARAMS)[keyof typeof CATALOG_PARAMS]
 interface ICatalogFilters {
   // What the API gets
   filters: IItemFilters;
+  facetFilters: TKindFacetFilters;
   // Raw URL values, for the inputs.
   search: string;
   collection: string;
   rarity: TItemRarity | '';
+  type: TItemKindGroup | '';
   // Sets one parameter (or removes it when empty) w/o a server round-trip
   setParam: (name: TCatalogParam, value: string) => void;
 }
@@ -38,13 +50,20 @@ export const useCatalogFilters = (): ICatalogFilters => {
   const collection: string = searchParams.get(CATALOG_PARAMS.collection) ?? '';
   const rawRarity: string = searchParams.get(CATALOG_PARAMS.rarity) ?? '';
   const rarity: TItemRarity | '' = isItemRarity(rawRarity) ? rawRarity : '';
+  const rawType: string = searchParams.get(CATALOG_PARAMS.type) ?? '';
+  const type: TItemKindGroup | '' = isItemKindGroup(rawType) ? rawType : '';
 
   const query: string = search.trim();
 
-  const filters: IItemFilters = {
+  const facetFilters: TKindFacetFilters = {
     ...(query.length >= SEARCH_MIN_LENGTH ? { q: query } : {}),
     ...(collection ? { collection } : {}),
     ...(rarity ? { rarity } : {}),
+  };
+
+  const filters: IItemFilters = {
+    ...facetFilters,
+    ...(type ? { kind: ITEM_KIND_GROUPS[type] } : {}),
   };
 
   const setParam = (name: TCatalogParam, value: string): void => {
@@ -58,5 +77,5 @@ export const useCatalogFilters = (): ICatalogFilters => {
     window.history.replaceState(null, '', queryString ? `${pathname}?${queryString}` : pathname);
   };
 
-  return { filters, search, collection, rarity, setParam };
+  return { filters, facetFilters, search, collection, rarity, type, setParam };
 };

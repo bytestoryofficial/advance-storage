@@ -16,7 +16,16 @@ export type TItemsPage = TListResponse;
 
 export interface IItemFilters {
   q?: string;
-  kind?: TItemKind;
+  kind?: readonly TItemKind[];
   rarity?: TItemRarity;
   collection?: string;
 }
+
+/**
+ * The filters the kind counts are computed with: every filter except `kind` itself,
+ * so picking «Оружие» doesn't make the other chips' counts drop to 0.
+ */
+export type TKindFacetFilters = Omit<IItemFilters, 'kind'>;
+
+/** Items per kind; kinds with no items are absent. Mirrors the API's `IKindCounts['counts']`. */
+export type TKindCounts = Partial<Record<TItemKind, number>>;

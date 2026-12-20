@@ -40,6 +40,7 @@ const RARITY_LINE: RegExp = /^(\S+)\s*┃┃\s*([\d.]+)%$/;
 const DECORATION: RegExp = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu;
 
 const EI_ID_KEY: string = 'executableitems:ei-id';
+const VOUCHER_EI_ID: RegExp = /(^|_)blocks_\d+$/;
 const EXCELLENT_CRATES_KEY: string = 'excellentcrates:crate_key.id';
 const ADVANCED_CRATES_KEY: string = 'AC.Crate';
 
@@ -87,6 +88,9 @@ export const kindFromBaseItem = (baseItem: string): TItemKind => {
     return 'tool';
   if (/_(helmet|chestplate|leggings|boots)$/.test(id)) return 'armor';
   if (id === 'shield') return 'shield';
+
+  if (id === 'flint_and_steel') return 'tool';
+  if (/_horse_armor$/.test(id)) return 'armor';
 
   return 'other';
 };
@@ -158,7 +162,11 @@ export const toDumpItem = ({ itemId, components }: IGiveCommand): IDumpItem => {
     eiId,
     nameRu,
     baseItem: itemId,
-    kind: crateRef ? 'key' : kindFromBaseItem(itemId),
+    kind: crateRef
+      ? 'key'
+      : eiId && VOUCHER_EI_ID.test(eiId)
+        ? 'voucher'
+        : kindFromBaseItem(itemId),
     model,
     ...readRarityLine(components['minecraft:lore']),
   };
@@ -178,6 +186,6 @@ export const parseDump = (text: string): IDumpItem[] =>
     } catch (error: unknown) {
       const reason: string = error instanceof Error ? error.message : String(error);
 
-      throw new Error(`Dump line ${index + 1}: ${reason}`);
+      throw new Error(`Dump line ${index + 1}: ${reason}`, { cause: error });
     }
   });

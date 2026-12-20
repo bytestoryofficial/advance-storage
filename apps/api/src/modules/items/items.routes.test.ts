@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { prisma } from '@advance-storage/db';
+import { prisma, type ItemKind } from '@advance-storage/db';
 
 import { seedCatalog, type ICatalogFixture } from '../../../test/fixtures.js';
 import { createMemoryRateLimitStore } from '../../lib/rate-limit.js';
@@ -14,6 +14,7 @@ import {
   type IItemDetails,
   type IItemListEntry,
   type IItemsPage,
+  type IKindCounts,
   type IShowcase,
 } from './items.types.js';
 
@@ -35,6 +36,30 @@ afterAll(async (): Promise<void> => {
 /** nexoIds of a page, sorted, so assertions don't depend on id order. */
 const nexoIdsOf = (items: IItemListEntry[]): (string | null)[] =>
   items.map((item: IItemListEntry): string | null => item.nexoId).sort();
+
+/**
+ * Creates an item inside `winter-case`: the catalog only lists items that drop from a case,
+ * so items made for list tests must be in one.
+ *
+ * @param data - The item's Nexo id, name and kind.
+ * @param slotOrder - Must be unique in the edition (the fixture uses 1 and 2).
+ */
+const createCaseItem = async (
+  data: { nexoId: string; nameRu: string; kind: ItemKind },
+  slotOrder: number,
+) => {
+  const edition = await prisma.collectionEdition.findFirstOrThrow({
+    where: { collection: { slug: 'winter-case' } },
+    select: { id: true },
+  });
+
+  return prisma.item.create({
+    data: {
+      ...data,
+      editions: { create: { edition: { connect: { id: edition.id } }, slotOrder } },
+    },
+  });
+};
 
 describe('GET /items', () => {
   it('returns every item and no next page when everything fits', async () => {
@@ -102,12 +127,11 @@ describe('GET /items', () => {
   });
 
   it('finds items by part of the name, case-insensitively', async () => {
-    await prisma.item.create({
-      data: { nexoId: 'snow_sword', nameRu: 'Меч снежного стража', kind: 'weapon' },
-    });
-    await prisma.item.create({
-      data: { nexoId: 'santa_jacket', nameRu: 'Куртка Санты', kind: 'armor' },
-    });
+    await createCaseItem(
+      { nexoId: 'snow_sword', nameRu: 'Меч снежного стража', kind: 'weapon' },
+      10,
+    );
+    await createCaseItem({ nexoId: 'santa_jacket', nameRu: 'Куртка Санты', kind: 'armor' }, 11);
 
     const response = await app.request(`${BASE}?q=${encodeURIComponent('СНЕЖ')}`);
     const body = (await response.json()) as { items: { nameRu: string | null }[] };
@@ -117,9 +141,10 @@ describe('GET /items', () => {
   });
 
   it('finds items by Nexo ID', async () => {
-    await prisma.item.create({
-      data: { nexoId: 'snow_sword', nameRu: 'Меч снежного стража', kind: 'weapon' },
-    });
+    await createCaseItem(
+      { nexoId: 'snow_sword', nameRu: 'Меч снежного стража', kind: 'weapon' },
+      10,
+    );
 
     const response = await app.request(`${BASE}?q=SNOW_SW`);
     const body = (await response.json()) as { items: { nexoId: string | null }[] };
@@ -130,6 +155,16 @@ describe('GET /items', () => {
   it('rejects a search shorter than two characters', async () => {
     const response = await app.request(`${BASE}?q=a`);
 
+    expect(response.status).toBe(400);
+  });
+
+  it('filters by several kinds at once', async () => {
+    const { body } = await getJson<IItemsPage>(`${BASE}?kind=armor,tool`);
+    expect(nexoIdsOf(body.items)).toEqual(['axe', 'helmet']);
+  });
+
+  it('rejects an unknown kind with 400', async () => {
+    const response = await app.request(`${BASE}?kind=weapon,laser`);
     expect(response.status).toBe(400);
   });
 });
@@ -186,5 +221,22 @@ describe('GET /items/showcase', () => {
     const res: Response = await createApp().request('/api/v1/items/showcase');
 
     expect(res.status).not.toBe(400);
+  });
+});
+
+describe('GET /items/kinds', () => {
+  it('counts catalog items per kind', async () => {
+    const { body } = await getJson<IKindCounts>(`${BASE}/kinds`);
+    expect(body.counts).toEqual({ weapon: 1, armor: 1, tool: 1 });
+  });
+
+  it('applies the case filter, and leaves out kinds with no items', async () => {
+    const { body } = await getJson<IKindCounts>(`${BASE}/kinds?collection=winter-case`);
+    expect(body.counts).toEqual({ weapon: 1, armor: 1 });
+  });
+
+  it('is not mistaken for an item id', async () => {
+    const response = await app.request(`${BASE}/kinds`);
+    expect(response.status).toBe(200);
   });
 });

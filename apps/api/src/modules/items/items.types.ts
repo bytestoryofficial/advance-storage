@@ -71,3 +71,13 @@ export interface IShowcaseItem {
 export interface IShowcase {
   items: IShowcaseItem[];
 }
+
+// ============================================ KINDS ============================================
+
+/**
+ * `GET /api/items/kinds`: how many catalog items match the current filters, per kind.
+ * Kinds with no items are absent, not `0`.
+ */
+export interface IKindCounts {
+  counts: Partial<Record<ItemKind, number>>;
+}

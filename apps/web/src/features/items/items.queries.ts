@@ -2,16 +2,16 @@ import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/
 
 import { apiRouter, request } from '@/lib/api';
 
-import { IItemFilters, TItemsPage } from './items.types';
+import { IItemFilters, TItemsPage, TKindFacetFilters } from './items.types';
 
 // ============================================ HELPERS ============================================
 
 /** Filters -> API query parameters. Only what's set is sent. */
-const toQuery = (filters: IItemFilters, cursor: string | null) => ({
+const toQuery = (filters: IItemFilters, cursor: string | null = null) => ({
   ...(cursor ? { cursor } : {}),
   ...(filters.q ? { q: filters.q } : {}),
   ...(filters.rarity ? { rarity: filters.rarity } : {}),
-  ...(filters.kind ? { kind: filters.kind } : {}),
+  ...(filters.kind?.length ? { kind: filters.kind.join(',') } : {}),
   ...(filters.collection ? { collection: filters.collection } : {}),
 });
 
@@ -57,6 +57,17 @@ export const itemQueries = {
         ),
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage: TItemsPage) => lastPage.nextCursor,
+      placeholderData: keepPreviousData,
+    }),
+
+  kindCounts: (filters: TKindFacetFilters) =>
+    queryOptions({
+      queryKey: [...itemQueries.all, 'kinds', filters] as const,
+      queryFn: ({ signal }) =>
+        request(() =>
+          apiRouter.items.kinds.$get({ query: toQuery(filters) }, { init: { signal } }),
+        ),
+      staleTime: 60_000,
       placeholderData: keepPreviousData,
     }),
 };

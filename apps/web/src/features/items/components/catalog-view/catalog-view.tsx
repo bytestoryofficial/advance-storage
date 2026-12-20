@@ -12,6 +12,7 @@ import {
 import { CatalogFilters } from '../catalog-filters/catalog-filters';
 import { CatalogHeader } from '../catalog-header/catalog-header';
 import { CatalogGrid } from '../catalog-grid/catalog-grid';
+import { KindFilter } from '../kind-filter/kind-filter';
 
 import { CATALOG_PARAMS, TCatalogParam, useCatalogFilters } from '../../hooks/use-catalog-filters';
 
@@ -20,7 +21,7 @@ import { CATALOG_PARAMS, TCatalogParam, useCatalogFilters } from '../../hooks/us
  * so the title's count, the filter bar and the grid always show the same filters.
  */
 export const CatalogView = () => {
-  const { filters, search, collection, setParam, rarity } = useCatalogFilters();
+  const { filters, facetFilters, search, collection, setParam, rarity, type } = useCatalogFilters();
 
   const handleParam = (search: TCatalogParam) => (value: string) => setParam(search, value);
 
@@ -33,6 +34,12 @@ export const CatalogView = () => {
           collection={collection}
           onSearchChange={handleParam(CATALOG_PARAMS.search)}
           onCollectionChange={handleParam(CATALOG_PARAMS.collection)}
+        />
+
+        <KindFilter
+          filters={facetFilters}
+          active={type}
+          onChange={handleParam(CATALOG_PARAMS.type)}
         />
         <CatalogGrid filters={filters} />
       </MainColumn>

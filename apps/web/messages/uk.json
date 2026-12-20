@@ -151,6 +151,7 @@
       "armor": "Броня",
       "shield": "Щит",
       "key": "Ключ",
+      "voucher": "Ваучер",
       "case_container": "Кейс",
       "cosmetic": "Косметика",
       "decor": "Декор",
@@ -206,5 +207,14 @@
   "rarityFilter": {
     "eyebrow": "( 06 ) — Рідкість",
     "label": "Фільтр за рідкістю"
+  },
+  "kindFilter": {
+    "all": "Усі",
+    "label": "Фільтр за типом предмета",
+    "group": {
+      "weapon": "Зброя", "armor": "Броня", "tool": "Інструменти", "cosmetic": "Косметика",
+      "key": "Ключі", "voucher": "Ваучери", "case_container": "Кейси", "decor": "Декор",
+      "event_item": "Івентові", "trophy": "Трофеї", "other": "Інше"
+    }
   }
 }

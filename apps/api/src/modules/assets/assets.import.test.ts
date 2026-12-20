@@ -135,19 +135,20 @@ describe('importAssets', () => {
     );
   });
 
-  it('does not link an asset that two items claim through their aliases', async () => {
-    const first = await prisma.item.create({
-      data: { kind: 'tool', aliases: { create: [{ alias: 'minecraft:stick#cmd=7' }] } },
-    });
-    const second = await prisma.item.create({
-      data: { kind: 'tool', aliases: { create: [{ alias: 'minecraft:stick#7' }] } },
+  it('leaves an item whose aliases match two assets for a manual decision', async () => {
+    const item = await prisma.item.create({
+      data: {
+        kind: 'tool',
+        aliases: { create: [{ alias: 'elypack:first' }, { alias: 'elypack:second' }] },
+      },
     });
 
-    const result = await importAssets(manifest({ 'minecraft:stick#cmd=7': flat(ICON_A) }));
+    const result = await importAssets(
+      manifest({ 'elypack:first': flat(ICON_A), 'elypack:second': flat(ICON_B) }),
+    );
 
     expect(result.linkedByAlias).toBe(0);
-    expect((await prisma.item.findUniqueOrThrow({ where: { id: first.id } })).assetKey).toBeNull();
-    expect((await prisma.item.findUniqueOrThrow({ where: { id: second.id } })).assetKey).toBeNull();
+    expect((await prisma.item.findUniqueOrThrow({ where: { id: item.id } })).assetKey).toBeNull();
   });
 
   it("gives items with no custom icon their base item's vanilla icon, shared by several items", async () => {

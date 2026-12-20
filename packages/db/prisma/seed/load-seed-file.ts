@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 
 import {
   dumpCasesFileSchema,
+  itemKindOverridesSchema,
   seedFileSchema,
   vanillaNamesSchema,
   type IDumpCase,
   type ISeedFile,
+  type TItemKindOverrides,
   type TVanillaNames,
 } from './contract';
 
@@ -56,7 +58,7 @@ export function loadDumpCases(fileUrl: URL, dirUrl: URL): IDumpCasesConfig {
     } catch (error: unknown) {
       const reason: string = error instanceof Error ? error.message : String(error);
 
-      throw new Error(`${dumpCase.file}: ${reason}`);
+      throw new Error(`${dumpCase.file}: ${reason}`, { cause: error });
     }
   });
 
@@ -70,4 +72,13 @@ export function loadDumpCases(fileUrl: URL, dirUrl: URL): IDumpCasesConfig {
  */
 export function loadVanillaNames(fileUrl: URL): TVanillaNames {
   return vanillaNamesSchema.parse(JSON.parse(readFileSync(fileUrl, 'utf8')));
+}
+
+/**
+ * Reads the hand-picked item kinds (overrides for items no rule can classify).
+ *
+ * @throws {z.ZodError} If the file is malformed or names an unknown kind.
+ */
+export function loadItemKindOverrides(fileUrl: URL): TItemKindOverrides {
+  return itemKindOverridesSchema.parse(JSON.parse(readFileSync(fileUrl, 'utf8')));
 }

@@ -1,4 +1,4 @@
-import type { IDumpCase, TVanillaNames } from '../contract';
+import type { IDumpCase, TItemKindOverrides, TVanillaNames } from '../contract';
 import type { IDumpItem } from '../dumps/parse-dump';
 import type { TTx } from '../types';
 
@@ -53,6 +53,7 @@ export const seedDumpCases = async (
   tx: TTx,
   dumpCases: IParsedDumpCase[],
   vanillaNames: TVanillaNames,
+  kindOverrides: TItemKindOverrides,
 ): Promise<IDumpCasesResult> => {
   let slots: number = 0;
 
@@ -64,7 +65,7 @@ export const seedDumpCases = async (
         ref: item.ref,
         eiId: item.eiId,
         nameRu: item.nameRu || (vanillaNames[item.baseItem] ?? ''),
-        kind: item.kind,
+        kind: kindOverrides[item.ref] ?? (item.kind === 'other' ? null : item.kind),
         rarity: item.rarity,
         baseItem: item.baseItem,
         aliases: item.model ? [item.model] : [],

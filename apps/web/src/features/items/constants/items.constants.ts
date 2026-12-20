@@ -8,6 +8,7 @@ export const ITEM_KIND_LABELS: Readonly<Record<TItemKind, string>> = {
   armor: 'Armor',
   shield: 'Shield',
   key: 'Key',
+  voucher: 'Voucher',
   case_container: 'Case',
   cosmetic: 'Cosmetic',
   decor: 'Decor',
@@ -15,6 +16,40 @@ export const ITEM_KIND_LABELS: Readonly<Record<TItemKind, string>> = {
   trophy: 'Trophy',
   other: 'Other',
 };
+
+export const kindGroupIconUrl = (group: TItemKindGroup): string => `/kind-icons/${group}.png`;
+
+/**
+ * The type filter's chips, in display order. Each chip is a group of item kinds:
+ * shields count as armor, so «Броня» sends `armor,shield` to the API.
+ */
+export const ITEM_KIND_GROUPS = {
+  weapon: ['weapon'],
+  armor: ['armor', 'shield'],
+  tool: ['tool'],
+  cosmetic: ['cosmetic'],
+  key: ['key'],
+  voucher: ['voucher'],
+  case_container: ['case_container'],
+  decor: ['decor'],
+  event_item: ['event_item'],
+  trophy: ['trophy'],
+  other: ['other'],
+} as const satisfies Readonly<Record<string, readonly TItemKind[]>>;
+
+export type TItemKindGroup = keyof typeof ITEM_KIND_GROUPS;
+
+/** Chip order. Object keys keep insertion order, so this follows the object above. */
+export const ITEM_KIND_GROUP_ORDER: readonly TItemKindGroup[] = Object.keys(
+  ITEM_KIND_GROUPS,
+) as TItemKindGroup[];
+
+/**
+ * Narrows a raw URL value to a group, so `?type=laser` is ignored.
+ * `Object.hasOwn`, not `in`: `'toString' in ITEM_KIND_GROUPS` is true.
+ */
+export const isItemKindGroup = (value: string): value is TItemKindGroup =>
+  Object.hasOwn(ITEM_KIND_GROUPS, value);
 
 /** Every rarity, lowest to highest: the order of the filter chips. */
 export const ITEM_RARITIES: readonly TItemRarity[] = [

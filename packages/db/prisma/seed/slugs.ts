@@ -2,6 +2,8 @@ export const SEED_FILE_URL: URL = new URL('../../seed/advance-storage.seed.json'
 
 export const SET_SLUGS: ReadonlySet<string> = new Set(['halloween_2024']);
 
+export const ITEM_KINDS_FILE_URL: URL = new URL('../../seed/item-kinds.json', import.meta.url);
+
 // ============================================ EXTRA CASES ============================================
 
 /** Cases dumped from the game: which file holds each case's `/give` lines. */

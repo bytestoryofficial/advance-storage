@@ -11,11 +11,12 @@ import {
   type IItemDrop,
   type IItemListEntry,
   type IItemsPage,
+  type IKindCounts,
   type IShowcase,
   type IShowcaseItem,
 } from './items.types.js';
 
-import type { IListItemsQuery } from './items.schemas.js';
+import type { IKindCountsQuery, IListItemsQuery } from './items.schemas.js';
 import { shuffle } from '../../lib/shuffle.js';
 
 // ============================================ CONSTANTS ============================================
@@ -33,6 +34,8 @@ const SHOWCASE_TTL_SECONDS: number = 60 * 60;
 
 const SHOWCASE_CACHED_NAME: string = 'items:showcase';
 
+type TItemFilter = Pick<IListItemsQuery, 'q' | 'kind' | 'rarity' | 'collection'>;
+
 // ============================================ HELPERS ============================================
 
 const getMore = (items: IItemListEntry[], hasMore: boolean): string | null =>
@@ -47,8 +50,8 @@ const getMore = (items: IItemListEntry[], hasMore: boolean): string | null =>
  *
  * @param query - The validated list query.
  */
-const buildFilter = (query: IListItemsQuery): Prisma.ItemWhereInput => ({
-  kind: query.kind,
+const buildFilter = (query: TItemFilter): Prisma.ItemWhereInput => ({
+  kind: query.kind ? { in: query.kind } : undefined,
   rarity: query.rarity,
   OR: query.q
     ? [
@@ -154,6 +157,18 @@ export const listItems = async (query: IListItemsQuery): Promise<IItemsPage> => 
   const items: IItemListEntry[] = (hasMore ? rows.slice(0, query.limit) : rows).map(toListEntry);
 
   return { items, nextCursor: getMore(items, hasMore), total };
+};
+
+export const countItemsByKind = async (query: IKindCountsQuery): Promise<IKindCounts> => {
+  const rows = await prisma.item.groupBy({
+    by: ['kind'],
+    where: buildFilter(query),
+    _count: { _all: true },
+  });
+
+  return {
+    counts: Object.fromEntries(rows.map((row) => [row.kind, row._count._all])),
+  };
 };
 
 /**

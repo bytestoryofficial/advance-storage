@@ -3,11 +3,18 @@ import { prisma } from '../../src/client.js';
 import type { ILegacyItem, IPackItem, ISeedCase, ISeedFile } from './contract';
 import {
   loadDumpCases,
+  loadItemKindOverrides,
   loadSeedFile,
   loadVanillaNames,
   type IDumpCasesConfig,
 } from './load-seed-file';
-import { DUMP_CASES_FILE_URL, DUMPS_DIR_URL, SEED_FILE_URL, VANILLA_NAMES_FILE_URL } from './slugs';
+import {
+  DUMP_CASES_FILE_URL,
+  DUMPS_DIR_URL,
+  ITEM_KINDS_FILE_URL,
+  SEED_FILE_URL,
+  VANILLA_NAMES_FILE_URL,
+} from './slugs';
 
 import {
   dedupeByAlias,
@@ -46,6 +53,7 @@ const isShown = (slug: string): boolean =>
 
 const dumpCases = allDumpCases.filter((dumpCase) => isShown(dumpCase.slug));
 const vanillaNames = loadVanillaNames(VANILLA_NAMES_FILE_URL);
+const itemKindOverrides = loadItemKindOverrides(ITEM_KINDS_FILE_URL);
 
 const startedAt: number = performance.now();
 
@@ -75,7 +83,12 @@ try {
       });
 
       const legacy: ILegacyUpsertResult = await upsertLegacyItems(tx, legacyItems);
-      const extra: IDumpCasesResult = await seedDumpCases(tx, dumpCases, vanillaNames);
+      const extra: IDumpCasesResult = await seedDumpCases(
+        tx,
+        dumpCases,
+        vanillaNames,
+        itemKindOverrides,
+      );
 
       return { legacy, extra };
     },

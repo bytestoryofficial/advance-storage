@@ -6,6 +6,7 @@ enum ItemKind {
   armor
   shield
   key
+  voucher
   case_container
   cosmetic
   decor
