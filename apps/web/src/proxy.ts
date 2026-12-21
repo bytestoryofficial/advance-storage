@@ -5,7 +5,7 @@ import { LOGIN_ROUTE, REGISTER_ROUTE } from '@/lib/routes';
 // ============================================ CONSTANTS ============================================
 
 /** Dev cookie name, and the `__Host-` name used in production. */
-const SESSION_COOKIES: readonly string[] = ['session', '__Host-session'];
+const SESSION_COOKIES: readonly string[] = ['session', '__Host-session', '__Host-session-dev'];
 
 /** Pages for logged-out users only. */
 const PUBLIC_PAGES: readonly string[] = [LOGIN_ROUTE, REGISTER_ROUTE];

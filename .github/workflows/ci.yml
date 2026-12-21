@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push may cancel old checks of a pull request, but never a deploy halfway through
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -69,3 +70,16 @@ jobs:
       - run: pnpm db:generate
       # One package at a time: db and api share the same test database
       - run: pnpm -r --workspace-concurrency=1 --if-present test
+
+  # After both checks pass on a push: branch dev deploys the dev stack, main deploys prod.
+  # Pull requests only run the checks above
+  deploy:
+    needs: [check, test]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      stack: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+    secrets: inherit

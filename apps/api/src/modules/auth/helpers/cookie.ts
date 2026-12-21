@@ -11,7 +11,8 @@ const IS_PRODUCTION: boolean = env.NODE_ENV === 'production';
  * `__Host-` prefix in production: the browser then enforces Secure, Path=/ and no Domain,
  * so no subdomain can overwrite the cookie. Plain name in dev, where there's no HTTPS.
  */
-export const SESSION_COOKIE: string = IS_PRODUCTION ? '__Host-session' : 'session';
+export const SESSION_COOKIE: string =
+  env.SESSION_COOKIE_NAME ?? (IS_PRODUCTION ? '__Host-session' : 'session');
 
 // ============================================ PUBLIC API ============================================
 

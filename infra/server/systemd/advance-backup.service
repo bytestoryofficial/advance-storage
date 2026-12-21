@@ -1,0 +1,9 @@
+[Unit]
+Description=advance-storage: back up the prod database
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=deploy
+ExecStart=/srv/advance-storage/infra/server/backup.sh

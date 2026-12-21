@@ -17,6 +17,10 @@ const envSchema = z.object({
   TRUST_PROXY: z.stringbool().default(false),
   /** Folder with the exported pack files (pack-tools `export`). Relative paths resolve from the API's working directory. */
   ASSETS_DIR: z.string().min(1).default('../../storage/pack/files'),
+  SESSION_COOKIE_NAME: z
+    .string()
+    .regex(/^[\w-]+$/)
+    .optional(),
 });
 
 export type TEnv = z.infer<typeof envSchema>;
