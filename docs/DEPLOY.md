@@ -153,7 +153,10 @@ The dev password (the user name can be anything):
 
 ```bash
 cd /srv/advance-storage/infra/edge
-sudo docker run --rm -it httpd:2.4-alpine htpasswd -nB maks | tr -d '\r' | sudo tee nginx/dev.htpasswd >/dev/null
+sudo -v
+# The password goes in through stdin: no prompt in the pipe, nothing in the shell history
+read -rsp 'New dev password: ' DEVPW; echo
+printf '%s\n' "$DEVPW" | sudo docker run --rm -i httpd:2.4-alpine htpasswd -niB maks | sudo tee nginx/dev.htpasswd >/dev/null; unset DEVPW
 sudo chown root:101 nginx/dev.htpasswd && sudo chmod 640 nginx/dev.htpasswd   # 101 is nginx in the image
 ```
 

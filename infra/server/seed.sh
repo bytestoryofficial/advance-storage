@@ -24,7 +24,7 @@ compose() {
 }
 
 echo "Seeding the catalog of $STACK"
-compose run --rm migrate pnpm seed
+compose run --rm migrate prisma db seed
 
 echo "Importing the pack's icons and models"
 compose run --rm --no-deps api node --import tsx src/scripts/import-assets.ts /data/pack/manifest.json

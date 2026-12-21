@@ -43,13 +43,19 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
 
 FROM build AS migrate
 WORKDIR /repo/packages/db
-# No update checks: there's no internet to reach
-ENV CHECKPOINT_DISABLE=1
+# Prisma's migration engine needs OpenSSL, which the slim image doesn't have
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
+# Binaries run directly, not through pnpm: pnpm checks the dependencies first and tries to reinstall them,
+# but they're fixed when the image is built. No update checks either: there's no internet to reach
+ENV PATH=/repo/packages/db/node_modules/.bin:$PATH \
+  CHECKPOINT_DISABLE=1
 # The Prisma CLI downloads its engine on first use, but on the server this container has no internet:
 # fetch it now, while building
-RUN DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm exec prisma version
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build prisma version
 USER node
-CMD ["pnpm", "migrate:deploy"]
+CMD ["prisma", "migrate", "deploy"]
 
 # ============================================ RUNTIME ============================================
 
