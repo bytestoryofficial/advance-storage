@@ -7,6 +7,11 @@ import { decodePng, encodePng, type IRgbaImage } from '../src/helpers/png';
 
 // ============================================ HELPERS ============================================
 
+// Only the part of an exported model bundle these tests read
+interface IBakedBundle {
+  textures: Record<string, { file: string }>;
+}
+
 /** A solid-colour image; RGBA values 0–255. */
 const solid = (width: number, height: number, rgba: readonly number[]): IRgbaImage => ({
   width,
@@ -137,9 +142,11 @@ describe('exportPack with tints', () => {
     );
 
     const entry = manifest.items['minecraft:grass_block'];
-    const bundle = JSON.parse(new TextDecoder().decode(output.get(entry?.model ?? '')));
+    const bundle: IBakedBundle = JSON.parse(
+      new TextDecoder().decode(output.get(entry?.model ?? '')),
+    ) as IBakedBundle;
     const pixel = (variable: string): number[] => [
-      ...decodePng(output.get(bundle.textures[variable].file)!).data.slice(0, 3),
+      ...decodePng(output.get(bundle.textures[variable]!.file)!).data.slice(0, 3),
     ];
 
     expect(pixel('top')).toEqual([0x7c, 0xbd, 0x6b]);

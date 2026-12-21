@@ -6,8 +6,6 @@
  * so it always has to be followed by a bake.
  */
 
-/* eslint-disable no-console -- a CLI talks to the terminal */
-
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 

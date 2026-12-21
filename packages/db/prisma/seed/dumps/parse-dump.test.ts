@@ -81,7 +81,7 @@ describe('toDumpItem', () => {
       eiId: 'Lumi_Bastion_Compass',
       nameRu: 'Бастионный Компас',
       // Covered in detail by the readNameStyle tests below
-      nameStyle: expect.any(Array),
+      nameStyle: expect.any(Array) as unknown,
       baseItem: 'minecraft:recovery_compass',
       kind: 'tool',
       rarity: 'secret',
