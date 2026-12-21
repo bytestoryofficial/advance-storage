@@ -29,8 +29,11 @@ compose run --rm migrate prisma db seed
 echo "Importing the pack's icons and models"
 compose run --rm --no-deps api node --import tsx src/scripts/import-assets.ts /data/pack/manifest.json
 
-# Cached catalog pages would still show the old names for a few minutes
+# Cached catalog pages and the showcase would still show the old data for up to an hour.
+# The API prefixes every cache key with "as:" (KEY_PREFIX in apps/api/src/lib/cache.ts)
 echo "Clearing the catalog cache"
-compose exec -T redis sh -c 'redis-cli -a "$REDIS_PASSWORD" --no-auth-warning --scan --pattern "catalog:*" | xargs -r redis-cli -a "$REDIS_PASSWORD" --no-auth-warning del >/dev/null'
+compose exec -T redis sh -c 'for pattern in "as:catalog:*" "as:items:*"; do
+  redis-cli -a "$REDIS_PASSWORD" --no-auth-warning --scan --pattern "$pattern" | xargs -r redis-cli -a "$REDIS_PASSWORD" --no-auth-warning del >/dev/null
+done'
 
 echo "Done"
