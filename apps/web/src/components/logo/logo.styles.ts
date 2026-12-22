@@ -45,8 +45,6 @@ export const RightFace = styled('path')(({ theme }) => ({
   fill: theme.vars.palette.text.secondary,
 }));
 
-export const Latch = styled('path')(({ theme }) => ({ stroke: theme.vars.palette.primary.main }));
-
 export const Wordmark = styled('span')({
   fontSize: 17,
   fontWeight: 700,
