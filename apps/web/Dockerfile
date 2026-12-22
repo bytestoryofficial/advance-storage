@@ -35,6 +35,9 @@ RUN DATABASE_URL=postgresql://build:build@localhost:5432/build \
 ARG API_ORIGIN=http://api:3001
 ENV API_ORIGIN=${API_ORIGIN}
 
+ARG NEXT_PUBLIC_SENTRY_DSN=
+ENV NEXT_PUBLIC_SENTRY_DSN=${NEXT_PUBLIC_SENTRY_DSN}
+
 RUN pnpm --filter @advance-storage/web build
 
 # ============================================ RUNTIME ============================================

@@ -12,6 +12,7 @@ export default defineConfig(
       'packs/**',
       'coverage/**',
       'apps/web/**',
+      'scripts/github/**',
     ],
   },
   js.configs.recommended,

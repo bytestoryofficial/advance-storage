@@ -1,20 +1,19 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
 
 import { collectionQueries } from '../../queries';
 
-import { CardSkeleton, EmptyText, Grid, Toolbar } from './collection-grid.styles';
+import { CardSkeleton, EmptyText, Grid } from './collection-grid.styles';
 import { CollectionCard } from '../collection-card/collection-card';
 import { ErrorState } from '@/components/error-state/error-state';
-import { KindFilter } from '../kind-filter/kind-filter';
 
 import { staggerList } from '@/lib/motion/motion-variants';
 
 import { TCollectionEntry } from '../../collections.types';
 
-import { isCollectionKind, TKindFilter } from '../../constants/collections.constants';
+import { isCollectionKind } from '../../constants/collections.constants';
 
 // ============================================ CONSTANTS ============================================
 
@@ -23,8 +22,6 @@ const SKELETON_CARDS: number = 8;
 // ============================================ COMPONENTS ============================================
 
 export const CollectionGrid = () => {
-  const router = useRouter();
-  const pathname: string = usePathname();
   const searchParams = useSearchParams();
 
   const kindParam: string | null = searchParams.get('kind');
@@ -34,16 +31,6 @@ export const CollectionGrid = () => {
     ...collectionQueries.list(kind),
     placeholderData: keepPreviousData,
   });
-
-  const handleKindChange = (next: TKindFilter): void => {
-    const params = new URLSearchParams(searchParams);
-
-    if (next === 'all') params.delete('kind');
-    else params.set('kind', next);
-
-    const query: string = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  };
 
   let content;
 
@@ -79,12 +66,5 @@ export const CollectionGrid = () => {
     );
   }
 
-  return (
-    <>
-      {/* <Toolbar>
-        <KindFilter value={kind ?? 'all'} onChange={handleKindChange} />
-      </Toolbar> */}
-      {content}
-    </>
-  );
+  return <>{content}</>;
 };
