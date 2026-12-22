@@ -76,6 +76,9 @@ services:
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME}
       ASSETS_DIR: /data/pack/files
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      SENTRY_DSN: ${SENTRY_DSN_API:-}
+      SENTRY_ENVIRONMENT: ${STACK}
+      SENTRY_RELEASE: ${IMAGE_TAG}
     volumes:
       - ${PACK_DIR}:/data/pack:ro
     read_only: true
@@ -94,6 +97,10 @@ services:
   web:
     <<: *hardened
     image: ${REGISTRY}/advance-storage-web:${IMAGE_TAG}
+    environment:
+      SENTRY_DSN: ${SENTRY_DSN_WEB:-}
+      SENTRY_ENVIRONMENT: ${STACK}
+      SENTRY_RELEASE: ${IMAGE_TAG}
     read_only: true
     tmpfs: [/tmp, /app/apps/web/.next/cache]
     networks:

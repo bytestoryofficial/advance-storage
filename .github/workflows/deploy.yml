@@ -38,6 +38,8 @@ jobs:
           - image: advance-storage-web
             dockerfile: apps/web/Dockerfile
             target: runtime
+            # The browser's Sentry DSN is baked into the bundle at build time (a public value, so a variable)
+            build-args: NEXT_PUBLIC_SENTRY_DSN=${{ vars.SENTRY_DSN_WEB }}
     steps:
       - uses: actions/checkout@v6
       - uses: docker/setup-buildx-action@v4
@@ -53,6 +55,8 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           target: ${{ matrix.target }}
+          # Empty for the images without build arguments
+          build-args: ${{ matrix.build-args }}
           push: true
           tags: |
             ${{ env.REGISTRY }}/${{ matrix.image }}:sha-${{ github.sha }}
