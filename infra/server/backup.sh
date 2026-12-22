@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Dumps the prod database into /srv/advance-storage/backups and keeps the last 14 days.
+# Dumps the prod database into /srv/advance-storage/backups and keeps the last 14 days,
+# then sends an encrypted copy to Backblaze B2 with restic.
 # Runs every night from advance-backup.timer; can also be run by hand before risky changes.
 set -euo pipefail
 
@@ -23,3 +24,23 @@ chmod 600 "$file"
 find "$DIR" -name 'prod-*.dump' -mtime "+$KEEP_DAYS" -delete
 
 echo "Backup: $file ($(du -h "$file" | cut -f1))"
+
+# ====== OFF-SERVER COPY ======
+
+# Encrypted here before upload: B2 only ever sees restic's encrypted chunks.
+# prod.env goes too: a restored dump needs the stack's passwords to run
+offsite() {
+  docker run --rm \
+    --env-file "$ROOT/restic.env" \
+    -v "$DIR:/data/backups:ro" \
+    -v "$ROOT/prod.env:/data/prod.env:ro" \
+    -v advance-restic-cache:/root/.cache/restic \
+    restic/restic:0.19.1 "$@"
+}
+
+offsite backup --host advance-storage --tag nightly --quiet /data
+
+# Keep 14 daily, 8 weekly and 12 monthly snapshots; prune removes data no snapshot uses
+offsite forget --host advance-storage --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune --quiet
+
+echo "Off-server copy: done"
