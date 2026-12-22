@@ -57,5 +57,3 @@ packs/
 storage/
 scripts/github
 
-# Dev basic-auth password hash: created on the server only
-infra/edge/nginx/dev.htpasswd

@@ -15,7 +15,6 @@ services:
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./nginx/snippets:/etc/nginx/snippets:ro
-      - ./nginx/dev.htpasswd:/etc/nginx/dev.htpasswd:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /srv/advance-storage/edge/acme:/var/www/acme:ro
     networks: [edge-prod, edge-dev]

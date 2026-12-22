@@ -6,7 +6,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-20
+## [1.0.0] - 2026-12-22
 
 ### Added
 
@@ -19,6 +19,9 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Seeds from in-game `/give` dumps: cases, items, drop chances, rarities, name colours
 - 3D view for flat items, vanilla icons as a fallback
 - "Remember me" sign-in
+- Deployment: Docker images, Nginx with TLS for the server IP, separate prod and dev stacks on one VPS
+- CI/CD: every push to `dev` deploys dev, every merge to `main` deploys prod, through a locked-down deploy key
+- Nightly database backups, copying prod data to dev without sessions or invites
 
 ### Changed
 

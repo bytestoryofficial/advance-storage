@@ -6,10 +6,10 @@ How advance-storage runs in production, how to set up the server once, and the d
 
 One VPS (Contabo Cloud VPS 6, Ubuntu 24.04) runs two copies of the app:
 
-| Stack | Branch | URL                      | Access                               |
-| ----- | ------ | ------------------------ | ------------------------------------ |
-| prod  | `main` | `https://SERVER_IP`      | public                               |
-| dev   | `dev`  | `https://SERVER_IP:8443` | basic auth first (holds prod's data) |
+| Stack | Branch | URL                      | Access                              |
+| ----- | ------ | ------------------------ | ----------------------------------- |
+| prod  | `main` | `https://SERVER_IP`      | public                              |
+| dev   | `dev`  | `https://SERVER_IP:8443` | the app's login (holds prod's data) |
 
 ```
 internet
@@ -42,7 +42,7 @@ Every deploy: build 3 images (`api`, `migrate`, `web`) tagged `sha-<commit>`, pu
 | `apps/web/Dockerfile`                   | Next.js standalone image                                    |
 | `infra/compose.app.yaml`                | One stack: postgres, redis, migrate, api, web               |
 | `infra/stack.env.example`               | Template for `/srv/advance-storage/{prod,dev}.env`          |
-| `infra/edge/`                           | Nginx: TLS, routing, basic auth, rate limit, headers        |
+| `infra/edge/`                           | Nginx: TLS, routing, rate limit, headers                    |
 | `infra/server/deploy-gate.sh`           | The only command the CI key may run                         |
 | `infra/server/deploy.sh`                | Pull, migrate, start, wait                                  |
 | `infra/server/seed.sh`                  | Catalog seed, asset import, cache clear                     |
@@ -148,17 +148,6 @@ Refused: only 'deploy <dev|prod> <tag>' is allowed
 ### 5. Nginx and the certificate
 
 Nginx can't start with configs that point to a certificate that doesn't exist yet, so it starts with port 80 only.
-
-The dev password (the user name can be anything):
-
-```bash
-cd /srv/advance-storage/infra/edge
-sudo -v
-# The password goes in through stdin: no prompt in the pipe, nothing in the shell history
-read -rsp 'New dev password: ' DEVPW; echo
-printf '%s\n' "$DEVPW" | sudo docker run --rm -i httpd:2.4-alpine htpasswd -niB maks | sudo tee nginx/dev.htpasswd >/dev/null; unset DEVPW
-sudo chown root:101 nginx/dev.htpasswd && sudo chmod 640 nginx/dev.htpasswd   # 101 is nginx in the image
-```
 
 Start with port 80 only:
 
@@ -277,7 +266,7 @@ sudo IMAGE_TAG="$(cat dev.tag)" docker compose -p as-dev --env-file dev.env -f i
   run --rm --no-deps api node --import tsx src/scripts/create-admin.ts YourNick
 ```
 
-Open `https://SERVER_IP:8443`. The browser warns about nothing: the certificate is real. Basic auth first, then the app's login.
+Open `https://SERVER_IP:8443`. The browser warns about nothing: the certificate is real.
 
 ### Prod
 

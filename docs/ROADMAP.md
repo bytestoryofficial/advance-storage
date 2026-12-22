@@ -4,12 +4,12 @@
 
 Catalog, resource pack pipeline, 3D viewer, invite-only accounts, inventory.
 
-## v1.0.0 — in progress
+## v1.0.0 ✅
 
 - Full redesign: new visual style, design tokens in the theme
 - Refactoring and fixes from the MVP review
 - Collection progress: owned vs. missing items per case
-- Deployment: Hetzner VPS, Docker, Nginx, TLS, CI/CD, backups
+- Deployment: Contabo VPS, Docker, Nginx, TLS, CI/CD, backups
 
 ## v2.0.0 — planned
 
