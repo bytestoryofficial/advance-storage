@@ -6,6 +6,9 @@ import { requireUser } from '../../middleware/session.js';
 import {
   addInventoryItems,
   deleteInventoryItem,
+  getCollectionProgress,
+  getInventorySummary,
+  getOwnedCounts,
   listInventory,
   listMarket,
   updateInventoryItem,
@@ -20,7 +23,13 @@ import {
 
 import { validate } from '../../lib/validate.js';
 
-import type { TAddResult, TUpdateResult } from './inventory.types.js';
+import type {
+  ICollectionProgress,
+  IInventorySummary,
+  TAddResult,
+  TOwnedCounts,
+  TUpdateResult,
+} from './inventory.types.js';
 import { type IAppEnv } from '../../types.js';
 
 /**
@@ -34,6 +43,31 @@ export const inventoryRoutes = new Hono<IAppEnv>()
     const list = await listInventory(userId, query);
 
     return context.json(list, 200);
+  })
+  .get('/owned', requireUser, async (context) => {
+    const userId = context.get('user').id;
+    const owned: TOwnedCounts = await getOwnedCounts(userId);
+
+    context.header('Cache-Control', 'private, no-store');
+
+    return context.json({ owned }, 200);
+  })
+  .get('/summary', requireUser, async (context) => {
+    const userId = context.get('user').id;
+
+    const summary: IInventorySummary = await getInventorySummary(userId);
+
+    context.header('Cache-Control', 'private, no-store');
+
+    return context.json(summary, 200);
+  })
+  .get('/progress', requireUser, async (context) => {
+    const userId = context.get('user').id;
+    const collections: ICollectionProgress[] = await getCollectionProgress(userId);
+
+    context.header('Cache-Control', 'private, no-store');
+
+    return context.json({ collections }, 200);
   })
   .post('/', requireUser, validate('json', addInventoryItemsBodySchema), async (context) => {
     const userId: string = context.get('user').id;
@@ -64,14 +98,7 @@ export const inventoryRoutes = new Hono<IAppEnv>()
 
       const result: TUpdateResult = await updateInventoryItem(userId, id, payload);
 
-      if (!result.ok) {
-        if (result.reason === 'not_found')
-          throw new HTTPException(404, { message: `Inventory item ${id} not found` });
-
-        throw new HTTPException(400, {
-          message: 'A listed item needs a price in sapphires, matix or both',
-        });
-      }
+      if (!result.ok) throw new HTTPException(404, { message: `Inventory item ${id} not found` });
 
       return context.json({ item: result.item });
     },

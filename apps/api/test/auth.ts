@@ -6,7 +6,8 @@ import { hashPassword } from '../src/modules/auth/helpers/password.js';
 import type { createApp } from '../src/create-app.js';
 
 export const TEST_PASSWORD: string = 'correct horse battery staple';
-export const DAY_MS: number = 24 * 60 * 60 * 1000;
+export const HOUR_MS: number = 60 * 60 * 1000;
+export const DAY_MS: number = 24 * HOUR_MS;
 
 /** Creates a user directly in the database; returns its id. */
 export const createUser = async (
@@ -33,7 +34,7 @@ export const loginAs = async (
   const res: Response = await app.request('/api/v1/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password: TEST_PASSWORD }),
+    body: JSON.stringify({ username, password: TEST_PASSWORD, remember: false }),
   });
 
   return (res.headers.get('set-cookie') ?? '').split(';')[0] ?? '';

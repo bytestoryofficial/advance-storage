@@ -1,0 +1,118 @@
+x-hardened: &hardened
+  restart: unless-stopped
+  security_opt: ['no-new-privileges:true']
+  cap_drop: [ALL]
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pg_data:/var/lib/postgresql
+    shm_size: 128mb
+    networks: [backend]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { memory: '${POSTGRES_MEMORY:-1g}' }
+
+  redis:
+    image: redis:8
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - 'yes'
+      - --requirepass
+      - '${REDIS_PASSWORD}'
+      - --maxmemory
+      - '${REDIS_MAXMEMORY:-128mb}'
+      - --maxmemory-policy
+      - allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks: [backend]
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    deploy:
+      resources:
+        limits: { memory: '${REDIS_MEMORY:-256m}' }
+
+  migrate:
+    image: ${REGISTRY}/advance-storage-migrate:${IMAGE_TAG}
+    profiles: [tools]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    volumes:
+      - ${PACK_DIR}:/data/pack:ro
+    networks: [backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *hardened
+    image: ${REGISTRY}/advance-storage-api:${IMAGE_TAG}
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      CORS_ORIGIN: ${PUBLIC_ORIGIN}
+      TRUST_PROXY: 'true'
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME}
+      ASSETS_DIR: /data/pack/files
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - ${PACK_DIR}:/data/pack:ro
+    read_only: true
+    tmpfs: [/tmp]
+    networks:
+      backend:
+      edge:
+        aliases: ['${STACK}-api']
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: '${API_MEMORY:-512m}', cpus: '${API_CPUS:-1.5}' }
+
+  web:
+    <<: *hardened
+    image: ${REGISTRY}/advance-storage-web:${IMAGE_TAG}
+    read_only: true
+    tmpfs: [/tmp, /app/apps/web/.next/cache]
+    networks:
+      edge:
+        aliases: ['${STACK}-web']
+    deploy:
+      resources:
+        limits: { memory: '${WEB_MEMORY:-512m}', cpus: '${WEB_CPUS:-1.5}' }
+
+networks:
+  backend:
+    internal: true
+
+  # One edge network per stack, joined by Nginx: both stacks have services named api and web,
+  # and on a shared network those names would point at prod and dev at random
+  edge:
+    external: true
+    name: advance-edge-${STACK:?Set STACK in the env file}
+
+volumes:
+  pg_data:
+  redis_data:

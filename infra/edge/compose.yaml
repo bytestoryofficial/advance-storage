@@ -1,0 +1,34 @@
+# The only containers that face the internet: Nginx in front of both stacks.
+# Certificates come from Certbot on the host (/etc/letsencrypt), mounted read-only.
+# Run from /srv/advance-storage/infra/edge: sudo docker compose up -d
+
+services:
+  nginx:
+    image: nginx:stable-alpine
+    # A fixed name, so the certificate renewal hook can reload it
+    container_name: advance-edge-nginx
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '8443:8443'
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /srv/advance-storage/edge/acme:/var/www/acme:ro
+    networks: [edge-prod, edge-dev]
+    healthcheck:
+      test: ['CMD-SHELL', 'nginx -t -q || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+# Nginx joins both stacks' edge networks; each stack sees only its own
+networks:
+  edge-prod:
+    external: true
+    name: advance-edge-prod
+  edge-dev:
+    external: true
+    name: advance-edge-dev

@@ -178,17 +178,34 @@ describe('inventory', () => {
     expect((await send('DELETE', `/inventory/${id}`, maks)).status).toBe(404);
     expect(await prisma.inventoryItem.count()).toBe(1);
   });
+
+  it('summarizes the inventory: all copies and listed ones, own items only', async () => {
+    const [sword] = await add(maks, { itemId: fixture.swordId, quantity: 3 });
+    await add(vasya, { itemId: fixture.swordId });
+    await send('PATCH', `/inventory/${sword?.id}`, maks, { forSale: true });
+
+    const res: Response = await send('GET', '/inventory/summary', maks);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ total: 3, forSale: 1 });
+  });
 });
 
 describe('listing on the market', () => {
-  it('refuses to list without a price, and lists with one', async () => {
+  it('lists without an asking price (v1), and unlists again', async () => {
     const [item] = await add(maks, { itemId: fixture.swordId });
     const path: string = `/inventory/${item?.id ?? ''}`;
 
-    expect((await send('PATCH', path, maks, { forSale: true })).status).toBe(400);
-
-    const listed: Response = await send('PATCH', path, maks, { forSale: true, askSapphires: 900 });
+    const listed: Response = await send('PATCH', path, maks, { forSale: true });
     expect(listed.status).toBe(200);
+    expect(((await listed.json()) as { item: IInventoryItem }).item).toMatchObject({
+      forSale: true,
+      askSapphires: null,
+      askMatix: null,
+    });
+
+    const unlisted: Response = await send('PATCH', path, maks, { forSale: false });
+    expect(((await unlisted.json()) as { item: IInventoryItem }).item.forSale).toBe(false);
   });
 
   it('shows only listed items, with the seller, to every member', async () => {

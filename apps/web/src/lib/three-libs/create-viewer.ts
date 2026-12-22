@@ -37,11 +37,13 @@ import { assetUrl } from '@/lib/assets';
 // ============================================ TYPES ============================================
 
 export interface IViewerOptions {
-  /** Spin slowly until the user grabs the model. Off for reduced motion. */
+  /** Spin slowly, pausing while the user drags the model. Off for reduced motion. */
   autoRotate: boolean;
 }
 
 export interface IViewer {
+  /** Wheel and pinch zoom. Off by default: it captures the wheel, so the page stops scrolling. */
+  setZoom: (enabled: boolean) => void;
   /** Stops rendering and frees everything the viewer created, GPU memory included. */
   dispose: () => void;
 }
@@ -50,6 +52,10 @@ export interface IViewer {
 
 /** Free space around the model, so it never touches the edges while rotating. */
 const FRAME_MARGIN: number = 1.1;
+
+/** Zoom limits of the orthographic camera: 1 is the framed model. */
+const MIN_ZOOM: number = 0.75;
+const MAX_ZOOM: number = 3;
 
 /**
  * Places an orthographic camera in front of the model (+Z, like the game's inventory camera),
@@ -127,12 +133,18 @@ export const createViewer = (
   controls.target.copy(sphere.center);
   controls.enableDamping = true;
   controls.enablePan = false;
-  // Zoom would capture the mouse wheel and stop the page from scrolling
+  // Zoom captures the mouse wheel and stops the page from scrolling, so it starts off
   controls.enableZoom = false;
+  controls.minZoom = MIN_ZOOM;
+  controls.maxZoom = MAX_ZOOM;
   controls.autoRotate = options.autoRotate;
   controls.autoRotateSpeed = 1.5;
+  // Dragging takes over the rotation; the spin resumes once the model is let go
   controls.addEventListener('start', () => {
     controls.autoRotate = false;
+  });
+  controls.addEventListener('end', () => {
+    controls.autoRotate = options.autoRotate;
   });
   controls.update();
 
@@ -200,6 +212,10 @@ export const createViewer = (
   // ---------- Cleanup ----------
 
   return {
+    setZoom: (enabled: boolean) => {
+      controls.enableZoom = enabled;
+    },
+
     dispose: () => {
       // First, so textures still loading are freed when they arrive
       disposed = true;

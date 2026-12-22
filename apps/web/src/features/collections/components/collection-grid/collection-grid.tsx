@@ -3,14 +3,14 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import { staggerList } from '@/lib/motion-features';
-
 import { collectionQueries } from '../../queries';
 
 import { CardSkeleton, EmptyText, Grid, Toolbar } from './collection-grid.styles';
 import { CollectionCard } from '../collection-card/collection-card';
 import { ErrorState } from '@/components/error-state/error-state';
 import { KindFilter } from '../kind-filter/kind-filter';
+
+import { staggerList } from '@/lib/motion/motion-variants';
 
 import { TCollectionEntry } from '../../collections.types';
 
@@ -81,9 +81,9 @@ export const CollectionGrid = () => {
 
   return (
     <>
-      <Toolbar>
+      {/* <Toolbar>
         <KindFilter value={kind ?? 'all'} onChange={handleKindChange} />
-      </Toolbar>
+      </Toolbar> */}
       {content}
     </>
   );

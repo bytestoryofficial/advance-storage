@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "slug": "daily",
+      "nameRu": "Ежедневный кейс",
+      "kind": "case",
+      "file": "dumps/daily.txt"
+    },
+    {
+      "slug": "fairy",
+      "nameRu": "Война Света",
+      "kind": "case",
+      "file": "dumps/war_of_light.txt"
+    },
+    {
+      "slug": "three_elements",
+      "nameRu": "Хранитель трёх стихий",
+      "kind": "case",
+      "file": "dumps/three_elements.txt"
+    },
+    {
+      "slug": "mystic",
+      "nameRu": "Мистический кейс",
+      "kind": "case",
+      "file": "dumps/mystic.txt"
+    },
+    {
+      "slug": "mad_hatter",
+      "nameRu": "Безумный Шляпник",
+      "kind": "case",
+      "file": "dumps/mad_hatter.txt"
+    },
+    {
+      "slug": "bahamut",
+      "nameRu": "Черный Бахамут",
+      "kind": "case",
+      "file": "dumps/bahamut.txt"
+    }
+  ],
+  "retiredCollections": ["beats", "starlight"],
+  "visibleCollections": ["daily", "mystic", "three_elements", "fairy", "mad_hatter", "bahamut"]
+}

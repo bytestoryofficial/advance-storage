@@ -18,7 +18,9 @@ export const INVENTORY_SELECT = {
       nexoId: true,
       nameRu: true,
       kind: true,
-      asset: { select: { iconFile: true } },
+      rarity: true,
+      aliases: { select: { alias: true }, orderBy: { alias: 'asc' }, take: 1 },
+      asset: { select: { iconFile: true, modelFile: true, kind: true } },
     },
   },
   edition: { select: { editionNo: true, collection: { select: { slug: true, nameRu: true } } } },
@@ -42,5 +44,23 @@ export interface IPage<T> {
 export type TAddResult =
   { ok: true; items: IInventoryItem[] } | { ok: false; reason: 'unknown_item' | 'not_in_edition' };
 
-export type TUpdateResult =
-  { ok: true; item: IInventoryItem } | { ok: false; reason: 'not_found' | 'price_required' };
+export type TUpdateResult = { ok: true; item: IInventoryItem } | { ok: false; reason: 'not_found' };
+
+/** How many copies of each item a member owns: `{ [itemId]: count }`. */
+export type TOwnedCounts = Record<string, number>;
+
+/** One case's completion for one member. */
+export interface ICollectionProgress {
+  slug: string;
+  nameRu: string | null;
+  /** Distinct items of the latest edition the member owns at least one copy of. */
+  owned: number;
+  /** Items in the latest edition. */
+  total: number;
+}
+
+/** The member's inventory at a glance */
+export interface IInventorySummary {
+  total: number;
+  forSale: number;
+}

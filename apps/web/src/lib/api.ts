@@ -28,17 +28,44 @@ type TSuccessBody<R> =
 
 // ============================================ ERRORS ============================================
 
+interface IApiErrorOptions {
+  /** HTTP status. `0` when the request never reached the server. */
+  status: number;
+  /** Machine-readable code from the API's error body. */
+  code: TErrorCode | 'NETWORK_ERROR' | 'UNKNOWN';
+  /** Human-readable message. */
+  message: string;
+  /** The API's request id, to find this request in the server logs. */
+  requestId?: string;
+  /** Per-field validation problems, for form errors. */
+  details?: IValidationIssue[];
+  /** From the `Retry-After` header on 429/503. */
+  retryAfterSeconds?: number;
+}
+
 /** An error response from the API, with its machine-readable code. */
 export class ApiError extends Error {
-  public constructor(
-    public readonly status: number,
-    public readonly code: TErrorCode | 'NETWORK_ERROR' | 'UNKNOWN',
-    message: string,
-    public readonly requestId?: string,
-    public readonly details?: IValidationIssue[],
-  ) {
+  public readonly status: number;
+  public readonly code: IApiErrorOptions['code'];
+  public readonly requestId?: string;
+  public readonly details?: IValidationIssue[];
+  public readonly retryAfterSeconds?: number;
+
+  public constructor({
+    status,
+    code,
+    message,
+    requestId,
+    details,
+    retryAfterSeconds,
+  }: IApiErrorOptions) {
     super(message);
     this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.requestId = requestId;
+    this.details = details;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -50,6 +77,25 @@ const isAbortError = (error: unknown): boolean =>
 
 export const isUnauthorizedError = (error: unknown): boolean =>
   error instanceof ApiError && error.status === 401;
+
+/**
+ * Reads a `Retry-After` header. It has two legal forms:
+ * – anumber of seconds (`"120"`)
+ * – HTTP date (`"Wed, 16 Dec 2026 12:00:00 GMT"`).
+ *
+ * @returns Whole seconds from now, or `undefined` when the header is missing or unreadable.
+ */
+const parseRetryAfter = (header: string | null): number | undefined => {
+  if (!header) return undefined;
+
+  const seconds: number = Number(header);
+
+  if (Number.isFinite(seconds)) return Math.max(0, Math.ceil(seconds));
+
+  const date: number = Date.parse(header);
+
+  return Number.isNaN(date) ? undefined : Math.max(0, Math.ceil((date - Date.now()) / 1000));
+};
 
 /**
  * Returns the body of a successful response, or throws an `ApiError`.
@@ -67,13 +113,14 @@ export const unwrap = async <R extends ClientResponse<unknown>>(
   const body = (await response.json().catch((): null => null)) as IErrorBody | null;
   const code = body?.error.code as TErrorCode | undefined;
 
-  throw new ApiError(
-    response.status,
-    code ?? 'UNKNOWN',
-    body?.error.message ?? `Request failed with status ${response.status}`,
-    body?.error.requestId,
-    body?.error.details,
-  );
+  throw new ApiError({
+    status: response.status,
+    code: code ?? 'UNKNOWN',
+    message: body?.error.message ?? `Request failed with status ${response.status}`,
+    requestId: body?.error.requestId,
+    details: body?.error.details,
+    retryAfterSeconds: parseRetryAfter(response.headers.get('Retry-After')),
+  });
 };
 
 /**
@@ -94,7 +141,11 @@ export const request = async <R extends ClientResponse<unknown>>(
   } catch (error: unknown) {
     if (isAbortError(error)) throw error;
 
-    throw new ApiError(0, 'NETWORK_ERROR', 'Could not reach the server. Check your connection.');
+    throw new ApiError({
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: 'Could not reach the server. Check your connection.',
+    });
   }
 
   return unwrap(response);

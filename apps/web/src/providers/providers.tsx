@@ -14,14 +14,19 @@ import { type ReactNode } from 'react';
 
 import { authQueries } from '@/features/auth/auth.queries';
 
+import { PageTransitionProvider } from './page-transition-provider';
+
 import { ApiError, isUnauthorizedError } from '@/lib/api';
 
+import { DEFAULT_MODE, MODE_STORAGE_KEY } from '@/theme/theme.constants';
+import { EASE_OUT } from '@/theme/theme.motion';
 import { theme } from '@/theme/theme';
 
 // ============================================ CONSTANTS ============================================
 
 const STALE_TIME_MS: number = 60_000;
 const MAX_RETRIES: number = 2;
+const DEFAULT_TRANSITION = { duration: 0.5, ease: EASE_OUT } as const;
 
 // ============================================ HELPERS ============================================
 
@@ -36,7 +41,8 @@ const shouldRetry = (failureCount: number, error: unknown): boolean => {
 };
 
 /** Animations + gestures + layout (`layoutId`), loaded after the first render. */
-const loadMotionFeatures = () => import('@/lib/motion-features').then((module) => module.default);
+const loadMotionFeatures = () =>
+  import('@/lib/motion/motion-features').then((module) => module.default);
 
 const createQueryClient = (): QueryClient => {
   /**
@@ -89,10 +95,15 @@ export const Providers = ({ children }: IProvidersProps) => {
   return (
     <QueryClientProvider client={queryClient}>
       <LazyMotion features={loadMotionFeatures} strict>
-        <MotionConfig reducedMotion="user">
-          <ThemeProvider theme={theme}>
+        <MotionConfig reducedMotion="user" transition={DEFAULT_TRANSITION}>
+          <ThemeProvider
+            theme={theme}
+            defaultMode={DEFAULT_MODE}
+            modeStorageKey={MODE_STORAGE_KEY}
+            disableTransitionOnChange
+          >
             <CssBaseline />
-            {children}
+            <PageTransitionProvider>{children}</PageTransitionProvider>
           </ThemeProvider>
         </MotionConfig>
       </LazyMotion>

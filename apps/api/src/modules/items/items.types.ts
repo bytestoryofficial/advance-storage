@@ -1,10 +1,14 @@
-import type { ItemKind, ModelKind } from '@advance-storage/db';
+import type { ItemKind, ItemRarity, ModelKind, Prisma } from '@advance-storage/db';
+import type { TNameStyle } from '@advance-storage/shared/schemas/item-name';
 
 export interface IItemListEntry {
   id: string;
   nexoId: string | null;
   nameRu: string | null;
+  /** The item's first alias: the only name legacy items have (no `nexoId`, no `nameRu`). */
+  primaryAlias: string | null;
   kind: ItemKind;
+  rarity: ItemRarity;
   modelKind: ModelKind;
   animated: boolean;
   asset: { iconFile: string | null } | null;
@@ -13,6 +17,7 @@ export interface IItemListEntry {
 export interface IItemsPage {
   items: IItemListEntry[];
   nextCursor: string | null;
+  total: number | null;
 }
 
 export interface IItemDrop {
@@ -25,6 +30,8 @@ export interface IItemDrop {
 
 export interface IItemDetails extends IItemListEntry {
   eiId: string | null;
+  /** The name with its in-game colours; `null` when the dumps have none or it's malformed. */
+  nameStyle: TNameStyle | null;
   aliases: string[];
   drops: IItemDrop[];
   asset: {
@@ -40,7 +47,40 @@ export const LIST_SELECT = {
   nexoId: true,
   nameRu: true,
   kind: true,
+  rarity: true,
   modelKind: true,
   animated: true,
   asset: { select: { iconFile: true } },
-} as const;
+  // One alias is enough for a name; ordered, so it's the same one every time
+  aliases: { select: { alias: true }, orderBy: { alias: 'asc' }, take: 1 },
+} as const satisfies Prisma.ItemSelect;
+
+// ============================================ SHOWCASE ============================================
+
+/** How many items the guest pages shows */
+export const SHOWCASE_SIZE: number = 12;
+
+/** All what a decorative icon needs */
+export const SHOWCASE_SELECT = {
+  id: true,
+  asset: { select: { iconFile: true } },
+} as const satisfies Prisma.ItemSelect;
+
+export interface IShowcaseItem {
+  id: string;
+  iconFile: string;
+}
+
+export interface IShowcase {
+  items: IShowcaseItem[];
+}
+
+// ============================================ KINDS ============================================
+
+/**
+ * `GET /api/items/kinds`: how many catalog items match the current filters, per kind.
+ * Kinds with no items are absent, not `0`.
+ */
+export interface IKindCounts {
+  counts: Partial<Record<ItemKind, number>>;
+}

@@ -1,4 +1,4 @@
-import { staggerItem } from '@/lib/motion-features';
+import { staggerItem } from '@/lib/motion/motion-variants';
 import { pluralize } from '@/lib/format';
 
 import { CardItem, CardLink, CardMeta, CardTitle, KindChip } from './collection-card.styles';

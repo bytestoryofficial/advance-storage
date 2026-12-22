@@ -109,3 +109,13 @@ export const createPackFiles = (entries: ReadonlyMap<string, Uint8Array>): IPack
     list: (prefix: string) => [...merged.keys()].filter((path: string) => path.startsWith(prefix)),
   };
 };
+
+/**
+ * Stacks two file views: `top` wins, `base` fills the gaps.
+ * Used to put the server pack over the vanilla client, so models and textures
+ * the pack doesn't ship (e.g. `minecraft:block/cube_all`, `item/purple_candle`) still resolve.
+ */
+export const layerPackFiles = (top: IPackFiles, base: IPackFiles): IPackFiles => ({
+  read: (path: string) => top.read(path) ?? base.read(path),
+  list: (prefix: string) => [...new Set([...top.list(prefix), ...base.list(prefix)])],
+});

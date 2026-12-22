@@ -6,6 +6,7 @@ enum ItemKind {
   armor
   shield
   key
+  voucher
   case_container
   cosmetic
   decor
@@ -20,20 +21,35 @@ enum ModelKind {
   unknown
 }
 
+enum ItemRarity {
+  unknown
+  common
+  uncommon
+  rare
+  elite
+  epic
+  secret
+  legendary
+}
+
 // =========================== MODELS =========================== //
 
 model Item {
-  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  nexoId    String?   @unique @map("nexo_id")
-  eiId      String?   @unique @map("ei_id")
-  nameRu    String?   @map("name_ru")
+  id        String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  nexoId    String?    @unique @map("nexo_id")
+  eiId      String?    @unique @map("ei_id")
+  nameRu    String?    @map("name_ru")
+  /// The name as the server draws it: colour and gradient segments, see `nameStyleSchema`
+  nameStyle Json?      @map("name_style")
   kind      ItemKind
-  modelRef  String?   @map("model_ref")
-  modelKind ModelKind @default(unknown) @map("model_kind")
-  animated  Boolean   @default(false)
-  assetKey  String?   @unique @map("asset_key")
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  rarity    ItemRarity @default(unknown)
+  modelRef  String?    @map("model_ref")
+  modelKind ModelKind  @default(unknown) @map("model_kind")
+  animated  Boolean    @default(false)
+  baseItem  String?    @map("base_item")
+  assetKey  String?    @map("asset_key")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
   aliases        ItemAlias[]
   editions       EditionItem[]
@@ -42,6 +58,7 @@ model Item {
 
   @@index([nameRu(ops: raw("gin_trgm_ops"))], type: Gin, map: "item_name_ru_trgm_idx")
   @@index([nexoId(ops: raw("gin_trgm_ops"))], type: Gin, map: "item_nexo_id_trgm_idx")
+  @@index([assetKey])
   @@map("item")
 }
 
@@ -64,7 +81,7 @@ model ItemAsset {
   customModelData Int?      @map("custom_model_data")
   updatedAt       DateTime  @default(now()) @map("updated_at")
 
-  item Item?
+  items Item[]
 
   @@map("item_asset")
 }

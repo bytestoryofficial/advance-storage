@@ -9,10 +9,13 @@ import type {
 import {
   INVENTORY_SELECT,
   MARKET_SELECT,
+  type ICollectionProgress,
   type IInventoryItem,
+  type IInventorySummary,
   type IMarketListing,
   type IPage,
   type TAddResult,
+  type TOwnedCounts,
   type TUpdateResult,
 } from './inventory.types.js';
 
@@ -27,6 +30,10 @@ const toPage = <T extends { id: string }>(rows: T[], limit: number): IPage<T> =>
 
 const isForeignKeyViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003';
+
+/** Prisma's "record to update or delete was not found" (`P2025`): here, not this member's item. */
+const isRecordNotFound = (error: unknown): boolean =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025';
 
 // ============================================ QUERIES ============================================
 
@@ -48,6 +55,7 @@ export const listInventory = async (
             OR: [
               { nameRu: { contains: query.q, mode: 'insensitive' } },
               { nexoId: { contains: query.q, mode: 'insensitive' } },
+              { aliases: { some: { alias: { contains: query.q, mode: 'insensitive' } } } },
             ],
           }
         : undefined,
@@ -114,42 +122,30 @@ export const addInventoryItems = async (
 };
 
 /**
- * Updates one of the owner's items.
+ * Changes one of the member's own items. Filtering by `{ id, ownerId }` makes someone else's
+ * item look exactly like a missing one.
  *
- * Reads the current row first to check the merged result: `{ forSale: true }` alone is
- * fine if an asking price is already stored, and an error if it isn't.
- * Filtering by `{ id, ownerId }`.
+ * v1: an item can be listed without an asking price (the listing is just a flag).
+ * The market in v2 brings prices back, and with them a rule that a listing needs one.
  */
 export const updateInventoryItem = async (
   ownerId: string,
   id: string,
   patch: IUpdateInventoryItemBody,
 ): Promise<TUpdateResult> => {
-  const current = await prisma.inventoryItem.findFirst({
-    where: { id, ownerId },
-    select: { forSale: true, askSapphires: true, askMatix: true },
-  });
+  try {
+    const item: IInventoryItem = await prisma.inventoryItem.update({
+      where: { id, ownerId },
+      data: patch,
+      select: INVENTORY_SELECT,
+    });
 
-  if (!current) return { ok: false, reason: 'not_found' };
+    return { ok: true, item };
+  } catch (error: unknown) {
+    if (isRecordNotFound(error)) return { ok: false, reason: 'not_found' };
 
-  const forSale: boolean = patch.forSale ?? current.forSale;
-  const askSapphires: number | null =
-    patch.askSapphires === undefined ? current.askSapphires : patch.askSapphires;
-  const askMatix: number | null = patch.askMatix === undefined ? current.askMatix : patch.askMatix;
-
-  if (forSale && askSapphires === null && askMatix === null)
-    return { ok: false, reason: 'price_required' };
-
-  const [item] = await prisma.inventoryItem.updateManyAndReturn({
-    where: { id, ownerId },
-    // Every field of the patch; Prisma skips the `undefined` ones
-    data: patch,
-    select: INVENTORY_SELECT,
-  });
-
-  if (!item) return { ok: false, reason: 'not_found' };
-
-  return { ok: true, item };
+    throw error;
+  }
 };
 
 /** Deletes one of the owner's items; `false` if it doesn't exist or belongs to someone else. */
@@ -157,4 +153,72 @@ export const deleteInventoryItem = async (ownerId: string, id: string): Promise<
   const { count } = await prisma.inventoryItem.deleteMany({ where: { id, ownerId } });
 
   return count === 1;
+};
+
+/**
+ * Copies owned per item, for one member. One grouped query over their rows (`ownerId` is
+ * indexed), so it costs the same however big the catalog is.
+ *
+ * @param ownerId - The member.
+ */
+export const getOwnedCounts = async (ownerId: string): Promise<TOwnedCounts> => {
+  const groups = await prisma.inventoryItem.groupBy({
+    by: ['itemId'],
+    where: { ownerId },
+    _count: { _all: true },
+  });
+
+  return Object.fromEntries(groups.map((group) => [group.itemId, group._count._all]));
+};
+
+/**
+ * Per case: how many of its latest edition's items the member owns (copies count once).
+ * One query, done by Postgres:
+ * - `latest`: each collection's newest edition (`DISTINCT ON` keeps the first row per
+ *   collection, and the `ORDER BY` makes that the highest `edition_no`)
+ * - `owned`: the member's distinct item ids
+ * - the join counts every edition item, and the `LEFT JOIN` counts only the owned ones
+ *
+ * @param ownerId - The member.
+ */
+export const getCollectionProgress = (ownerId: string): Promise<ICollectionProgress[]> => {
+  return prisma.$queryRaw<ICollectionProgress[]>`
+    WITH latest AS (
+      SELECT DISTINCT ON (e.collection_id) e.id, e.collection_id, e.created_at
+      FROM collection_edition e
+      ORDER BY e.collection_id, e.edition_no DESC
+    ),
+    owned AS (
+      SELECT DISTINCT item_id
+      FROM inventory_item
+      WHERE owner_id = ${ownerId}::uuid
+    )
+    SELECT
+      c.slug,
+      c.name_ru AS "nameRu",
+      COUNT(o.item_id)::int AS owned,
+      COUNT(*)::int AS total
+    FROM latest l
+    JOIN collection c ON c.id = l.collection_id
+    JOIN edition_item ei ON ei.edition_id = l.id
+    LEFT JOIN owned o ON o.item_id = ei.item_id
+    GROUP BY c.id, c.slug, c.name_ru, l.created_at
+    ORDER BY l.created_at DESC, c.slug
+  `;
+};
+
+/**
+ * How many copies a member owns in total, and how many of them are listed for sale.
+ * One aggregate row (`count(*) FILTER (…)`): always exactly one row, zeros included.
+ *
+ * @param ownerId - The member.
+ */
+export const getInventorySummary = async (ownerId: string): Promise<IInventorySummary> => {
+  const [row] = await prisma.$queryRaw<[{ total: bigint; for_sale: bigint }]>`
+    SELECT count(*)                         AS total,
+           count(*) FILTER (WHERE for_sale) AS for_sale
+    FROM "inventory_item"
+    WHERE "owner_id" = ${ownerId}::uuid
+  `;
+  return { total: Number(row.total), forSale: Number(row.for_sale) };
 };

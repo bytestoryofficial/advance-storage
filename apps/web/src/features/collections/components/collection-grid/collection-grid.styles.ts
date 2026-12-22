@@ -2,8 +2,6 @@ import { styled } from '@mui/material/styles';
 import { Skeleton } from '@mui/material';
 import { m } from 'motion/react';
 
-import { tokens } from '@/theme/theme';
-
 export const Toolbar = styled('div')(({ theme }) => ({
   marginBottom: theme.spacing(3),
 }));
@@ -23,7 +21,7 @@ export const CardSkeleton = styled(Skeleton)({
   transform: 'none',
 });
 
-export const EmptyText = styled('p')({
+export const EmptyText = styled('p')(({ theme }) => ({
   margin: 0,
-  color: tokens.muted,
-});
+  color: theme.vars.palette.text.secondary,
+}));

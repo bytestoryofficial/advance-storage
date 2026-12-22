@@ -1,15 +1,13 @@
 import { styled } from '@mui/material/styles';
 
-import { tokens } from '@/theme/theme';
-
 export const Option = styled('li')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: theme.spacing(1.5),
 }));
 
-export const OptionMeta = styled('span')({
+export const OptionMeta = styled('span')(({ theme }) => ({
   display: 'block',
-  color: tokens.muted,
+  color: theme.vars.palette.text.secondary,
   fontSize: 12,
-});
+}));

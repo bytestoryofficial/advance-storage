@@ -1,72 +1,47 @@
+import Skeleton from '@mui/material/Skeleton';
 import { styled } from '@mui/material/styles';
-import { Skeleton } from '@mui/material';
-import Link from 'next/link';
 
-import { tokens } from '@/theme/theme';
+import { delayedAppear } from '@/components/card-grid/card-grid.styles';
+import { STAGE_HEIGHT_PX } from './item-stage/item-stage.styles';
 
-export const BackLink = styled(Link)(({ theme }) => ({
-  display: 'inline-block',
-  marginBottom: theme.spacing(2),
-  color: tokens.muted,
-  fontSize: 13,
-  textDecoration: 'none',
+import { rarityVariables } from '@/theme/theme.rarity';
 
-  '&:hover': { color: tokens.accent },
-}));
+// ============================================ LAYOUT ============================================
 
-export const Header = styled('header')(({ theme }) => ({
+/** The page. Sets `--rarity` from `data-rarity`, so every block below can use the item's colour. */
+export const DetailsRoot = styled('div')(({ theme }) => ({
   display: 'flex',
-  alignItems: 'center',
+  flexDirection: 'column',
+  gap: theme.spacing(3.5),
+  ...rarityVariables(theme),
+}));
+
+/**
+ * The stage and the panel side by side; the panel wraps under the stage on narrow screens.
+ * Top-aligned, so a long panel doesn't stretch the stage.
+ */
+export const Hero = styled('div')(({ theme }) => ({
+  display: 'flex',
   flexWrap: 'wrap',
-  gap: theme.spacing(1.5),
-  marginBottom: theme.spacing(2),
+  alignItems: 'flex-start',
+  gap: theme.spacing(4),
 }));
 
-export const Title = styled('h1')(({ theme }) => ({
-  ...theme.typography.h1,
-  margin: 0,
-}));
+export const LoadingHero = styled(Hero)(delayedAppear);
 
-/** Label/value pairs: a two-column grid that stays aligned whatever the label length. */
-export const Facts = styled('dl')(({ theme }) => ({
-  display: 'grid',
-  gridTemplateColumns: 'max-content 1fr',
-  gap: theme.spacing(1, 3),
-  margin: theme.spacing(0, 0, 4),
+// ============================================ LOADING ============================================
 
-  '& dt': { color: tokens.muted },
-  '& dd': { margin: 0, display: 'flex', flexWrap: 'wrap', gap: theme.spacing(0.5) },
-}));
-
-export const Code = styled('code')({
-  fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
-  fontSize: 13,
-});
-
-export const SectionTitle = styled('h2')(({ theme }) => ({
-  ...theme.typography.h2,
-  margin: theme.spacing(0, 0, 1.5),
-}));
-
-export const MutedText = styled('p')({
-  margin: 0,
-  color: tokens.muted,
-});
-
-export const TableLink = styled(Link)({
-  color: tokens.text,
-  textDecoration: 'none',
-  fontWeight: 600,
-
-  '&:hover': { color: tokens.accent },
-});
-
-export const ViewerPlaceholder = styled(Skeleton)(({ theme }) => ({
-  width: '100%',
-  maxWidth: 360,
-  height: 'auto',
-  aspectRatio: '1 / 1',
-  marginBottom: theme.spacing(4),
-  borderRadius: 8,
+export const StageSkeleton = styled(Skeleton)({
+  flex: '999 1 560px',
+  height: STAGE_HEIGHT_PX,
+  borderRadius: 28,
   transform: 'none',
+});
+
+export const PanelSkeleton = styled('div')(({ theme }) => ({
+  flex: '1 1 340px',
+  maxWidth: 460,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(2),
 }));

@@ -20,3 +20,16 @@ export interface IInventoryFilters {
 
 /** What a row's menu can ask the table to do. */
 export type TInventoryAction = 'edit' | 'sell' | 'unlist' | 'delete';
+
+type TOwnedResponse = InferResponseType<typeof apiRouter.inventory.owned.$get, 200>;
+
+export type TOwnedCounts = TOwnedResponse['owned'];
+
+type TProgressResponse = InferResponseType<typeof apiRouter.inventory.progress.$get, 200>;
+
+export type TCollectionProgress = TProgressResponse['collections'][number];
+
+type TSummaryResponse = InferResponseType<typeof apiRouter.inventory.summary.$get, 200>;
+
+/** Total and listed copies: the title count and the status tab counts. */
+export type TInventorySummary = TSummaryResponse;

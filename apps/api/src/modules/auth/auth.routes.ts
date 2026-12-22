@@ -26,7 +26,7 @@ import { type IAppEnv } from '../../types.js';
  */
 export const authRoutes = new Hono<IAppEnv>()
   .post('/login', validate('json', loginBodySchema), async (context) => {
-    const { username, password } = context.req.valid('json');
+    const { username, password, remember } = context.req.valid('json');
     const user: IAuthUser | null = await checkCredentials(username, password);
 
     if (!user) throw new HTTPException(401, { message: 'Invalid username or password' });
@@ -34,8 +34,8 @@ export const authRoutes = new Hono<IAppEnv>()
     const previousToken: string | undefined = readSessionCookie(context);
     if (previousToken) await revokeSession(previousToken);
 
-    const session: INewSession = await createSession(user.id);
-    setSessionCookie(context, session.token, session.expiresAt);
+    const session: INewSession = await createSession(user.id, remember);
+    setSessionCookie(context, session.token, session.expiresAt, session.persistent);
 
     return context.json({ user });
   })
@@ -50,8 +50,8 @@ export const authRoutes = new Hono<IAppEnv>()
       throw new HTTPException(400, { message: 'Invite code is invalid, used or expired' });
     }
 
-    const session: INewSession = await createSession(result.user.id);
-    setSessionCookie(context, session.token, session.expiresAt);
+    const session: INewSession = await createSession(result.user.id, false);
+    setSessionCookie(context, session.token, session.expiresAt, false);
 
     return context.json({ user: result.user }, 201);
   })

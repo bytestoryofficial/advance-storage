@@ -8,6 +8,8 @@ import { Frame, PixelImage, Placeholder } from './item-icon.styles';
 
 // ============================================ TYPES ============================================
 
+type TLoading = 'lazy' | 'eager';
+
 interface IItemIconProps {
   // file name from API
   file: string | null;
@@ -15,12 +17,17 @@ interface IItemIconProps {
   size?: number;
   // if the item doesn't have a name
   alt?: string;
+  // `eager` – for icons visible right away, default - `lazy`
+  loading?: TLoading;
+  // draw the iventory-slot frame aroung the icon, default - `true`
+  framed?: boolean;
 }
 
 interface IIconImageProps {
   file: string;
   size: number;
   alt: string;
+  loading: TLoading;
 }
 
 // ============================================ Components ============================================
@@ -31,7 +38,7 @@ interface IIconImageProps {
  * A plain `<img>`, not `next/image`: icons are tiny pixel art that must stay sharp
  * (no resizing or re-encoding)
  */
-const IconImage = ({ file, size, alt }: IIconImageProps) => {
+const IconImage = ({ file, size, alt, loading }: IIconImageProps) => {
   const [failed, setFailed] = useState<boolean>(false);
 
   if (failed) return <Placeholder style={{ width: size, height: size }} aria-hidden />;
@@ -42,7 +49,7 @@ const IconImage = ({ file, size, alt }: IIconImageProps) => {
       width={size}
       height={size}
       alt={alt}
-      loading="lazy"
+      loading={loading}
       decoding="async"
       onError={() => setFailed(true)}
     />
@@ -54,14 +61,18 @@ const IconImage = ({ file, size, alt }: IIconImageProps) => {
  *
  * @example <ItemIcon file={item.iconFile} size={48} />
  */
-export const ItemIcon = ({ file, size = 32, alt = '' }: IItemIconProps) => {
-  return (
-    <Frame>
-      {file ? (
-        <IconImage key={file} file={file} size={size} alt={alt} />
-      ) : (
-        <Placeholder style={{ width: size, height: size }} aria-hidden />
-      )}
-    </Frame>
+export const ItemIcon = ({
+  file,
+  size = 32,
+  alt = '',
+  loading = 'lazy',
+  framed = true,
+}: IItemIconProps) => {
+  const icon = file ? (
+    <IconImage key={file} file={file} size={size} alt={alt} loading={loading} />
+  ) : (
+    <Placeholder style={{ width: size, height: size }} aria-hidden />
   );
+
+  return framed ? <Frame>{icon}</Frame> : icon;
 };

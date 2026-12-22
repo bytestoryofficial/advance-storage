@@ -3,8 +3,6 @@ import Chip from '@mui/material/Chip';
 import * as m from 'motion/react-m';
 import Link from 'next/link';
 
-import { tokens } from '@/theme/theme';
-
 export const CardItem = styled(m.li)({});
 
 export const CardLink = styled(Link)(({ theme }) => ({
@@ -13,20 +11,20 @@ export const CardLink = styled(Link)(({ theme }) => ({
   gap: theme.spacing(1),
   height: '100%',
   padding: theme.spacing(2),
-  border: `1px solid ${tokens.line}`,
+  border: `1px solid ${theme.vars.palette.divider}`,
   borderRadius: 8,
-  backgroundColor: tokens.panel,
-  color: tokens.text,
+  backgroundColor: theme.vars.palette.surface.panel,
+  color: theme.vars.palette.text.primary,
   textDecoration: 'none',
   transition: 'border-color 120ms ease, background-color 120ms ease',
 
   '&:hover': {
-    borderColor: tokens.accent,
-    backgroundColor: tokens.panelHover,
+    borderColor: theme.vars.palette.primary.main,
+    backgroundColor: theme.vars.palette.surface.hover,
   },
 
   '&:focus-visible': {
-    outline: `2px solid ${tokens.accent}`,
+    outline: `2px solid ${theme.vars.palette.primary.main}`,
     outlineOffset: 2,
   },
 }));
@@ -40,9 +38,9 @@ export const CardTitle = styled('h2')(({ theme }) => ({
   margin: 0,
 }));
 
-export const CardMeta = styled('p')({
+export const CardMeta = styled('p')(({ theme }) => ({
   margin: 0,
   marginTop: 'auto',
-  color: tokens.muted,
+  color: theme.vars.palette.text.secondary,
   fontSize: 12,
-});
+}));

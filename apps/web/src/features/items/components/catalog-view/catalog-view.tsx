@@ -1,0 +1,57 @@
+'use client';
+
+import { CollectionProgress } from '@/features/inventory';
+
+import { RarityFilter } from '@/components/rarity-filter/rarity-filter';
+import {
+  ColumnsRoot,
+  MainColumn,
+  FittedSideColumn,
+} from '@/components/page-columns/page-columns.styles';
+
+import { CatalogFilters } from '../catalog-filters/catalog-filters';
+import { CatalogHeader } from '../catalog-header/catalog-header';
+import { CatalogGrid } from '../catalog-grid/catalog-grid';
+import { KindFilter } from '../kind-filter/kind-filter';
+
+import { CATALOG_PARAMS, TCatalogParam, useCatalogFilters } from '../../hooks/use-catalog-filters';
+
+/**
+ * The catalog page's content. Reads the filters from the URL once and hands them down,
+ * so the title's count, the filter bar and the grid always show the same filters.
+ */
+export const CatalogView = () => {
+  const { filters, facetFilters, search, collection, setParam, rarity, type, clearAll } =
+    useCatalogFilters();
+
+  const handleParam = (search: TCatalogParam) => (value: string) => setParam(search, value);
+
+  return (
+    <ColumnsRoot>
+      <MainColumn>
+        <CatalogHeader filters={filters} />
+        <CatalogFilters
+          search={search}
+          collection={collection}
+          onSearchChange={handleParam(CATALOG_PARAMS.search)}
+          onCollectionChange={handleParam(CATALOG_PARAMS.collection)}
+        />
+
+        <KindFilter
+          filters={facetFilters}
+          active={type}
+          onChange={handleParam(CATALOG_PARAMS.type)}
+        />
+        <CatalogGrid filters={filters} onClearFilters={clearAll} />
+      </MainColumn>
+
+      <FittedSideColumn>
+        <CollectionProgress
+          activeSlug={collection}
+          onSelect={handleParam(CATALOG_PARAMS.collection)}
+        />
+        <RarityFilter active={rarity} onChange={handleParam(CATALOG_PARAMS.rarity)} />
+      </FittedSideColumn>
+    </ColumnsRoot>
+  );
+};

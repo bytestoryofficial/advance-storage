@@ -1,12 +1,16 @@
 import { HTTPException } from 'hono/http-exception';
 import { Hono } from 'hono';
 
-import { itemIdParamsSchema, listItemsQuerySchema } from './items.schemas.js';
-import { getItemById, listItems } from './items.service.js';
+import {
+  itemIdParamsSchema,
+  kindCountsQuerySchema,
+  listItemsQuerySchema,
+} from './items.schemas.js';
+import { countItemsByKind, getItemById, getShowcase, listItems } from './items.service.js';
 
 import { validate } from '../../lib/validate.js';
 
-import type { IItemDetails, IItemsPage } from './items.types.js';
+import type { IItemDetails, IItemsPage, IKindCounts, IShowcase } from './items.types.js';
 import type { IAppEnv } from '../../types.js';
 
 /**
@@ -19,6 +23,17 @@ export const itemRoutes = new Hono<IAppEnv>()
   .get('/', validate('query', listItemsQuerySchema), async (context) => {
     const page: IItemsPage = await listItems(context.req.valid('query'));
     return context.json(page);
+  })
+  .get('/showcase', async (context) => {
+    const showcase: IShowcase = await getShowcase();
+
+    context.header('Cache-Control', 'public, max-age=300');
+
+    return context.json(showcase, 200);
+  })
+  .get('/kinds', validate('query', kindCountsQuerySchema), async (context) => {
+    const counts: IKindCounts = await countItemsByKind(context.req.valid('query'));
+    return context.json(counts);
   })
   .get('/:id', validate('param', itemIdParamsSchema), async (context) => {
     const { id } = context.req.valid('param');

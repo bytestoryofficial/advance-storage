@@ -1,17 +1,24 @@
-import { prisma } from '@advance-storage/db';
+import { Prisma, prisma } from '@advance-storage/db';
+import { nameStyleSchema } from '@advance-storage/shared/schemas/item-name';
 
 import { cached, invalidate } from '../../lib/cache.js';
 import { bpToPercent } from '../../lib/drop-chance.js';
 
 import {
   LIST_SELECT,
+  SHOWCASE_SELECT,
+  SHOWCASE_SIZE,
   type IItemDetails,
   type IItemDrop,
   type IItemListEntry,
   type IItemsPage,
+  type IKindCounts,
+  type IShowcase,
+  type IShowcaseItem,
 } from './items.types.js';
 
-import type { IListItemsQuery } from './items.schemas.js';
+import type { IKindCountsQuery, IListItemsQuery } from './items.schemas.js';
+import { shuffle } from '../../lib/shuffle.js';
 
 // ============================================ CONSTANTS ============================================
 
@@ -20,13 +27,44 @@ const CATALOG_TTL_SECONDS: number = 300;
 
 /** Single source of truth for item cache keys; bump `v1` when the item DTO changes shape. */
 const itemKeys = {
-  detail: (id: string): string => `catalog:item:v3:${id}`,
+  detail: (id: string): string => `catalog:item:v7:${id}`,
 } as const;
+
+/** One hour: the marquee is decoration, so a fresh mix every hour is plenty. */
+const SHOWCASE_TTL_SECONDS: number = 60 * 60;
+
+const SHOWCASE_CACHED_NAME: string = 'items:showcase';
+
+type TItemFilter = Pick<IListItemsQuery, 'q' | 'kind' | 'rarity' | 'collection'>;
 
 // ============================================ HELPERS ============================================
 
 const getMore = (items: IItemListEntry[], hasMore: boolean): string | null =>
   hasMore ? (items.at(-1)?.id ?? null) : null;
+
+// ============================================= FILTER ======================================================
+
+/**
+ * The filters shared by a page of results and their total: everything except the cursor.
+ * The catalog only lists items that drop from a visible case: items of hidden cases, and
+ * pack items a dump replaced, belong to no edition and stay out (still reachable by id).
+ *
+ * @param query - The validated list query.
+ */
+const buildFilter = (query: TItemFilter): Prisma.ItemWhereInput => ({
+  kind: query.kind ? { in: query.kind } : undefined,
+  rarity: query.rarity,
+  OR: query.q
+    ? [
+        { nameRu: { contains: query.q, mode: 'insensitive' } },
+        { nexoId: { contains: query.q, mode: 'insensitive' } },
+        { aliases: { some: { alias: { contains: query.q, mode: 'insensitive' } } } },
+      ]
+    : undefined,
+  editions: query.collection
+    ? { some: { edition: { collection: { slug: query.collection } } } }
+    : { some: {} },
+});
 
 // ============================================ LOADERS (DATABASE) ============================================
 
@@ -42,6 +80,7 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
     select: {
       ...LIST_SELECT,
       eiId: true,
+      nameStyle: true,
       aliases: { select: { alias: true }, orderBy: { alias: 'asc' } },
       editions: {
         orderBy: [{ edition: { collection: { slug: 'asc' } } }, { edition: { editionNo: 'asc' } }],
@@ -59,10 +98,13 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
 
   if (!row) return null;
 
-  const { aliases, editions, ...item } = row;
+  const { aliases, editions, nameStyle, ...item } = row;
 
   return {
     ...item,
+    // JSON from the database is checked, not trusted: a broken style falls back to the plain name
+    nameStyle: nameStyleSchema.safeParse(nameStyle).data ?? null,
+    primaryAlias: aliases[0]?.alias ?? null,
     aliases: aliases.map((entry: { alias: string }): string => entry.alias),
     drops: editions.map((entry: (typeof editions)[number]): IItemDrop => ({
       collectionSlug: entry.edition.collection.slug,
@@ -74,6 +116,20 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
     asset: item.asset,
   };
 };
+
+// ============================================ MAPPERS ============================================
+
+type TListRow = Prisma.ItemGetPayload<{ select: typeof LIST_SELECT }>;
+
+/**
+ * A list row -> the API shape: the one selected alias becomes `primaryAlias`.
+ *
+ * @param row - One item as selected with `LIST_SELECT`.
+ */
+const toListEntry = ({ aliases, ...row }: TListRow): IItemListEntry => ({
+  ...row,
+  primaryAlias: aliases[0]?.alias ?? null,
+});
 
 // ============================================ QUERIES (cached) ============================================
 
@@ -89,30 +145,34 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
  * `q` matches the Russian name, `nexoId` or any alias (case-insensitive).
  */
 export const listItems = async (query: IListItemsQuery): Promise<IItemsPage> => {
-  const rows: IItemListEntry[] = await prisma.item.findMany({
-    where: {
-      id: query.cursor ? { gt: query.cursor } : undefined,
-      kind: query.kind,
-      OR: query.q
-        ? [
-            { nameRu: { contains: query.q, mode: 'insensitive' } },
-            { nexoId: { contains: query.q, mode: 'insensitive' } },
-            { aliases: { some: { alias: { contains: query.q, mode: 'insensitive' } } } },
-          ]
-        : undefined,
-      editions: query.collection
-        ? { some: { edition: { collection: { slug: query.collection } } } }
-        : undefined,
-    },
-    orderBy: { id: 'asc' },
-    take: query.limit + 1,
-    select: LIST_SELECT,
-  });
+  const filter: Prisma.ItemWhereInput = buildFilter(query);
+
+  const [rows, total] = await Promise.all([
+    prisma.item.findMany({
+      where: { ...filter, id: query.cursor ? { gt: query.cursor } : undefined },
+      orderBy: { id: 'asc' },
+      take: query.limit + 1,
+      select: LIST_SELECT,
+    }),
+    query.cursor ? Promise.resolve(null) : prisma.item.count({ where: filter }),
+  ]);
 
   const hasMore: boolean = rows.length > query.limit;
-  const items: IItemListEntry[] = hasMore ? rows.slice(0, query.limit) : rows;
+  const items: IItemListEntry[] = (hasMore ? rows.slice(0, query.limit) : rows).map(toListEntry);
 
-  return { items, nextCursor: getMore(items, hasMore) };
+  return { items, nextCursor: getMore(items, hasMore), total };
+};
+
+export const countItemsByKind = async (query: IKindCountsQuery): Promise<IKindCounts> => {
+  const rows = await prisma.item.groupBy({
+    by: ['kind'],
+    where: buildFilter(query),
+    _count: { _all: true },
+  });
+
+  return {
+    counts: Object.fromEntries(rows.map((row) => [row.kind, row._count._all])),
+  };
 };
 
 /**
@@ -121,6 +181,28 @@ export const listItems = async (query: IListItemsQuery): Promise<IItemsPage> => 
  */
 export const getItemById = (id: string): Promise<IItemDetails | null> => {
   return cached(itemKeys.detail(id), CATALOG_TTL_SECONDS, () => loadItemById(id));
+};
+
+/**
+ * A random set of items with baked icons for guest pages
+ *
+ * Cashed for hour, so every visitor in that hour sees the same set
+ */
+export const getShowcase = (): Promise<IShowcase> => {
+  return cached(SHOWCASE_CACHED_NAME, SHOWCASE_TTL_SECONDS, async (): Promise<IShowcase> => {
+    const rows = await prisma.item.findMany({
+      where: { asset: { iconFile: { not: null } } },
+      select: SHOWCASE_SELECT,
+    });
+
+    const items: IShowcaseItem[] = shuffle(rows)
+      .slice(0, SHOWCASE_SIZE)
+      .flatMap((row): IShowcaseItem[] =>
+        row.asset?.iconFile ? [{ id: row.id, iconFile: row.asset.iconFile }] : [],
+      );
+
+    return { items };
+  });
 };
 
 // ============================================ INVALIDATION ============================================

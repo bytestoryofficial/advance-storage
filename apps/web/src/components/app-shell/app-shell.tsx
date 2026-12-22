@@ -1,54 +1,65 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { type ReactNode } from 'react';
-import { List } from '@mui/material';
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
-import { Brand, Main, ShellRoot, Sidebar, TagLine } from './app-shell.styles';
-import { UserPanel } from './user-panel';
-import { NavItem } from './nav-item';
+import { APP_SIGNATURE } from '@/lib/app-info';
 
-import { INavLink, NAV_LINKS } from './app-shell.constants';
+import { ThemeModeToggle } from '../theme-mode-toggle/theme-mode-toggle';
+import { LocaleSwitcher } from '../locale-switcher/locale-switcher';
+import { AccountMenu } from './account-menu/account-menu';
+import { CaseTicker } from './case-ticker/case-ticker';
+import { Logo } from '../logo/logo';
 
-// ============================================ HELPERS ============================================
+import {
+  HeaderBar,
+  HeaderEnd,
+  ShellFooter,
+  ShellHeader,
+  ShellMain,
+  ShellRoot,
+} from './app-shell.styles';
+import { PillNav } from './pill-nav';
 
-const isActiveLink = (link: INavLink, pathname: string): boolean => {
-  const prefixes: readonly string[] = link.href === '/' ? [] : [link.href];
-  const isOwnPage: boolean = link.href === '/' ? pathname === '/' : false;
-
-  return (
-    isOwnPage ||
-    [...prefixes, ...(link.matches ?? [])].some((prefix: string) => pathname.startsWith(prefix))
-  );
-};
-
-// ============================================ COMPONENT ============================================
+// ============================================ TYPES ============================================
 
 interface IAppShellProps {
   children: ReactNode;
 }
 
-export const AppShell = ({ children }: IAppShellProps) => {
-  const pathname: string = usePathname();
+// ============================================ COMPONENT ============================================
 
-  const navItems = NAV_LINKS.map((link: INavLink) => (
-    <NavItem key={link.href} link={link} active={isActiveLink(link, pathname)} />
-  ));
+/**
+ * The frame around every signed-in page: header (logo, sections, language, theme, account),
+ * the page itself in a centred column, and a footer.
+ */
+export const AppShell = ({ children }: IAppShellProps) => {
+  const t = useTranslations('common');
 
   return (
     <ShellRoot>
-      <Sidebar>
-        <Brand>Advance Storage</Brand>
-        <TagLine>Inventory & Clan Market</TagLine>
+      <HeaderBar>
+        <ShellHeader>
+          <Logo />
 
-        <List disablePadding component="nav" aria-label="Main">
-          {navItems}
-        </List>
+          <PillNav />
 
-        <UserPanel />
-      </Sidebar>
+          <HeaderEnd>
+            <LocaleSwitcher />
+            <ThemeModeToggle />
+            <AccountMenu />
+          </HeaderEnd>
+        </ShellHeader>
 
-      <Main>{children}</Main>
+        <CaseTicker />
+      </HeaderBar>
+
+      <ShellMain>{children}</ShellMain>
+
+      <ShellFooter>
+        <span>{APP_SIGNATURE}</span>
+        <span>{t('footerSections')}</span>
+      </ShellFooter>
     </ShellRoot>
   );
 };

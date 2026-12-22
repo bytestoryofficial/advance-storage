@@ -1,0 +1,270 @@
+{
+  "common": {
+    "appName": "Advance Storage",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "footer": "Invite only - Item Storage",
+    "footerSections": "Cases · Items · Sapphires · Matix"
+  },
+  "notFound": {
+    "eyebrow": "( 404 ) — Page not found",
+    "title": "This page",
+    "titleAccent": "got lost.",
+    "subtitle": "The link may be wrong, or the page has moved. Your items are safe.",
+    "action": "Back to the catalog"
+  },
+  "nav": {
+    "label": "Main",
+    "catalog": "Catalog",
+    "inventory": "Inventory",
+    "market": "Market",
+    "soonBadge": "V2",
+    "comingSoon": "Coming in version 2",
+    "collections": "Collections",
+    "logout": "Log out"
+  },
+  "account": {
+    "open": "Account menu",
+    "signedInAs": "Signed in as",
+    "admin": "Admin"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "auth": {
+    "login": {
+      "eyebrow": "( 01 ) — Sign in",
+      "title": "Welcome",
+      "titleAccent": "back.",
+      "subtitle": "Sign in to your storage.",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Sign in",
+      "noAccount": "Got an invite?",
+      "createAccount": "Create an account",
+      "invalidCredentials": "Wrong username or password.",
+      "locked": "Too many attempts. Try again in",
+      "unavailable": "Sign-in is temporarily unavailable. Try again later.",
+      "usernamePlaceholder": "Your nickname",
+      "forgotPassword": "Forgot it? Ask an admin.",
+      "rememberMe": "Keep me signed in"
+    },
+    "register": {
+      "eyebrow": "( 02 ) — Create account",
+      "title": "Join the",
+      "titleAccent": "platform.",
+      "subtitle": "You need an invite code from a admin.",
+      "code": "Invite code",
+      "codeHint": "The code an admin sent you",
+      "codeFromLink": "Invite code from your link",
+      "username": "Minecraft nickname",
+      "usernamePlaceholder": "Your in-game nickname",
+      "usernameHint": "3–16 characters: letters, numbers and _",
+      "password": "Password",
+      "confirmPassword": "Repeat password",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "usernameTaken": "This nickname is already taken.",
+      "codeInvalid": "This invite code is invalid, used or expired.",
+      "length": {
+        "empty": "At least {min} characters. A long phrase works best.",
+        "short": "Too short: {count} of {min} characters",
+        "ok": "Long enough",
+        "good": "Good length",
+        "strong": "Great length"
+      }
+    }
+  },
+  "preloader": {
+    "label": "Loading your storage",
+    "status": "( Ready )",
+    "eyebrow": "( 100% ) — Loaded",
+    "title": "Your storage",
+    "titleAccent": "is ready.",
+    "subtitle": "Welcome back, {username}. Your inventory and prices are up to date.",
+    "open": "Open catalog",
+    "done": "Done",
+    "steps": {
+      "cases": "Opening cases",
+      "icons": "Baking item icons",
+      "currency": "Counting sapphires & matix",
+      "inventory": "Syncing your inventory"
+    },
+    "error": {
+      "eyebrow": "( ! ) — Connection lost",
+      "title": "We couldn’t",
+      "titleAccent": "reach storage.",
+      "subtitle": "The server didn’t answer. Check your connection and try again.",
+      "retry": "Try again",
+      "retrying": "Retrying…"
+    }
+  },
+  "validation": {
+    "required": "This field is required.",
+    "usernameFormat": "Use your Minecraft nickname: 3–16 letters, digits or _.",
+    "passwordTooShort": "Use at least {min} characters.",
+    "tooLong": "This is too long.",
+    "passwordsMismatch": "Passwords don't match."
+  },
+  "catalog": {
+    "eyebrow": "( 03 ) — Catalog",
+    "title": "All",
+    "titleAccent": "items",
+    "emptyHint": "No items match these filters. Try another search or category.",
+    "search": "Search",
+    "searchPlaceholder": "Name or item ID",
+    "case": "Case",
+    "allCases": "All cases",
+    "add": "Add {name} to inventory",
+    "owned": "In your inventory: {count}",
+    "emptyTitle": "Nothing found",
+    "clearFilters": "Clear filters"
+  },
+  "item": {
+    "model3d": "3D",
+    "rarity": {
+      "unknown": "Unknown",
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "elite": "Elite",
+      "epic": "Epic",
+      "secret": "Secret",
+      "legendary": "Legendary"
+    },
+    "kind": {
+      "weapon": "Weapon",
+      "tool": "Tool",
+      "armor": "Armor",
+      "shield": "Shield",
+      "key": "Key",
+      "voucher": "Voucher",
+      "case_container": "Case",
+      "cosmetic": "Cosmetic",
+      "decor": "Decor",
+      "event_item": "Event item",
+      "trophy": "Trophy",
+      "other": "Other"
+    },
+    "model3dLabel": "3D model of {name}",
+    "model3dUnavailable": "3D preview isn’t available."
+  },
+  "itemPage": {
+    "eyebrow": "( 07 ) — Item",
+    "breadcrumb": "Breadcrumb",
+    "catalog": "Catalog",
+    "from": "from",
+    "notFound": "This item doesn't exist.",
+    "rarity": "Rarity",
+    "rarityTier": "{position} / {total}",
+    "owned": {
+      "label": "In your inventory",
+      "copies": "{count, plural, one {copy} other {copies}}",
+      "add": "Add a copy",
+      "open": "Open in inventory"
+    },
+    "drops": {
+      "title": "Drops from",
+      "edition": "edition {number}",
+      "none": "Doesn't drop from any case."
+    },
+    "facts": {
+      "nexoId": "Nexo ID",
+      "eiId": "EI ID",
+      "render": "Render",
+      "aliases": "Aliases",
+      "none": "None"
+    },
+    "render": {
+      "flat": "Flat icon",
+      "three_d": "3D model",
+      "unknown": "Unknown model",
+      "animated": "{render} · animated",
+      "missing": "Not in the current pack"
+    },
+    "viewer": {
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "hint": "Drag to rotate",
+      "hintZoom": "Drag to rotate · Scroll to zoom",
+      "noModel": "No model in the current pack"
+    },
+    "related": {
+      "title": "More from",
+      "seeAll": "See all"
+    }
+  },
+  "progress": {
+    "eyebrow": "( 05 ) — Progress",
+    "title": "Your",
+    "titleAccent": "collection",
+    "count": "{owned} / {total}",
+    "filterBy": "Show items of {name}",
+    "empty": "Add items from the catalog to see your progress here.",
+    "showAll": "Show all ({count})",
+    "showLess": "Show less"
+  },
+  "inventory": {
+    "eyebrow": "( 04 ) — Inventory",
+    "title": "My",
+    "titleAccent": "inventory",
+    "search": "Search",
+    "searchPlaceholder": "Item name or ID",
+    "statusLabel": "Status",
+    "status": {
+      "all": "All",
+      "for_sale": "For sale",
+      "kept": "Not listed"
+    },
+    "forSale": "For sale",
+    "edition": "{case} · ed. {edition}",
+    "emptyAction": "Open catalog",
+    "emptyTitle": "Nothing here yet",
+    "clearFilters": "Clear filters",
+    "emptyHint": "Add items from the catalog with the + button.",
+    "emptyFilteredHint": "No items match this search or status.",
+    "listedForSale": "Listed for sale",
+    "notListed": "Not listed",
+    "added": "Added",
+    "inspectEmpty": "Select an item to see it here.",
+    "listForSale": "List for sale",
+    "unlist": "Unlist",
+    "remove": "Remove from inventory",
+    "removeTitle": "Remove {name}?",
+    "removeBody": "One copy leaves your inventory. This can’t be undone.",
+    "removeListed": "It’s listed for sale, so the listing goes too.",
+    "cancel": "Cancel",
+    "removeConfirm": "Remove",
+    "actionFailed": "Couldn’t save the change. Try again.",
+    "copies": "Copies owned",
+    "openItemPage": "Open the page of {name}"
+  },
+  "rarityFilter": {
+    "eyebrow": "( 06 ) — Rarity",
+    "label": "Filter by rarity"
+  },
+  "kindFilter": {
+    "label": "Filter by item type",
+    "all": "All",
+    "group": {
+      "weapon": "Weapons",
+      "armor": "Armor",
+      "tool": "Tools",
+      "cosmetic": "Cosmetics",
+      "key": "Keys",
+      "voucher": "Vouchers",
+      "case_container": "Cases",
+      "decor": "Decor",
+      "event_item": "Event items",
+      "trophy": "Trophies",
+      "other": "Other"
+    }
+  }
+}

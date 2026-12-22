@@ -1,0 +1,11 @@
+[Unit]
+Description=advance-storage: nightly prod database backup
+
+[Timer]
+# Before the 04:00 automatic-update reboot window. Persistent: a missed run (server off) runs at boot
+OnCalendar=*-*-* 03:15:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

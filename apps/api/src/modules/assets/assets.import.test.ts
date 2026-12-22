@@ -44,7 +44,13 @@ describe('importAssets', () => {
       manifest({ 'nexo:fairy_sword': flat(ICON_A), 'nexo:gui_icon': flat(ICON_B) }),
     );
 
-    expect(result).toEqual({ upserted: 2, removed: 0, linked: 1 });
+    expect(result).toEqual({
+      upserted: 2,
+      removed: 0,
+      linked: 1,
+      linkedByAlias: 0,
+      linkedVanilla: 0,
+    });
     expect((await prisma.item.findUniqueOrThrow({ where: { id: item.id } })).assetKey).toBe(
       'nexo:fairy_sword',
     );
@@ -55,7 +61,13 @@ describe('importAssets', () => {
 
     await importAssets(data);
 
-    expect(await importAssets(data)).toEqual({ upserted: 0, removed: 0, linked: 0 });
+    expect(await importAssets(data)).toEqual({
+      upserted: 0,
+      removed: 0,
+      linked: 0,
+      linkedByAlias: 0,
+      linkedVanilla: 0,
+    });
   });
 
   it('removes assets that left the pack and unlinks their items', async () => {
@@ -91,5 +103,98 @@ describe('importAssets', () => {
       'nexo:nexo_tools/forest_axe',
     );
     expect((await prisma.item.findUniqueOrThrow({ where: { id: shield.id } })).assetKey).toBeNull();
+  });
+
+  it('links items without a nexoId through an alias, including custom-model-data variants', async () => {
+    const compass = await prisma.item.create({
+      data: {
+        eiId: 'Lumi_Bastion_Compass',
+        kind: 'tool',
+        aliases: {
+          create: [{ alias: 'ei:Lumi_Bastion_Compass' }, { alias: 'elypack:bastion_compass' }],
+        },
+      },
+    });
+    const key = await prisma.item.create({
+      data: { kind: 'key', aliases: { create: [{ alias: 'minecraft:tripwire_hook#1017' }] } },
+    });
+
+    const result = await importAssets(
+      manifest({
+        'elypack:bastion_compass': flat(ICON_A),
+        'minecraft:tripwire_hook#cmd=1017': flat(ICON_B),
+      }),
+    );
+
+    expect(result.linkedByAlias).toBe(2);
+    expect((await prisma.item.findUniqueOrThrow({ where: { id: compass.id } })).assetKey).toBe(
+      'elypack:bastion_compass',
+    );
+    expect((await prisma.item.findUniqueOrThrow({ where: { id: key.id } })).assetKey).toBe(
+      'minecraft:tripwire_hook#cmd=1017',
+    );
+  });
+
+  it('leaves an item whose aliases match two assets for a manual decision', async () => {
+    const item = await prisma.item.create({
+      data: {
+        kind: 'tool',
+        aliases: { create: [{ alias: 'elypack:first' }, { alias: 'elypack:second' }] },
+      },
+    });
+
+    const result = await importAssets(
+      manifest({ 'elypack:first': flat(ICON_A), 'elypack:second': flat(ICON_B) }),
+    );
+
+    expect(result.linkedByAlias).toBe(0);
+    expect((await prisma.item.findUniqueOrThrow({ where: { id: item.id } })).assetKey).toBeNull();
+  });
+
+  it("gives items with no custom icon their base item's vanilla icon, shared by several items", async () => {
+    const blocks = await Promise.all(
+      [10, 50].map((amount: number) =>
+        prisma.item.create({
+          data: {
+            eiId: `daily_case_blocks_${amount}`,
+            kind: 'other',
+            baseItem: 'minecraft:grass_block',
+          },
+        }),
+      ),
+    );
+
+    const result = await importAssets(manifest({ 'minecraft:grass_block': flat(ICON_A) }));
+
+    expect(result.linkedVanilla).toBe(2);
+
+    for (const block of blocks) {
+      expect((await prisma.item.findUniqueOrThrow({ where: { id: block.id } })).assetKey).toBe(
+        'minecraft:grass_block',
+      );
+    }
+  });
+
+  it('replaces a vanilla fallback once the pack has a custom icon for the item', async () => {
+    const key = await prisma.item.create({
+      data: {
+        kind: 'key',
+        baseItem: 'minecraft:purple_candle',
+        aliases: { create: [{ alias: 'excellentcrates:mythical1' }] },
+      },
+    });
+
+    await importAssets(manifest({ 'minecraft:purple_candle': flat(ICON_A) }));
+    const result = await importAssets(
+      manifest({
+        'minecraft:purple_candle': flat(ICON_A),
+        'excellentcrates:mythical1': flat(ICON_B),
+      }),
+    );
+
+    expect(result.linkedByAlias).toBe(1);
+    expect((await prisma.item.findUniqueOrThrow({ where: { id: key.id } })).assetKey).toBe(
+      'excellentcrates:mythical1',
+    );
   });
 });

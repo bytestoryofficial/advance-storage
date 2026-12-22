@@ -1,0 +1,1 @@
+ALTER TABLE inventory_item DROP CONSTRAINT IF EXISTS inventory_item_for_sale_has_price_chk;

@@ -18,20 +18,23 @@ model User {
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   sessions       Session[]
-  invitesCreated Invite[]        @relation("InviteCreatedBy")
-  inviteUsed     Invite?         @relation("InviteUsedBy")
-  inventory      InventoryItem[]
+  invitesCreated Invite[]  @relation("InviteCreatedBy")
+  inviteUsed     Invite?   @relation("InviteUsedBy")
+
+  inventory InventoryItem[]
+  settings  UserSettings?
 
   @@map("user")
 }
 
 /// A logged-in device. The cookie holds a random token;
 model Session {
-  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tokenHash String   @unique @map("token_hash")
-  userId    String   @map("user_id") @db.Uuid
-  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  userId     String   @map("user_id") @db.Uuid
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  persistent Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
