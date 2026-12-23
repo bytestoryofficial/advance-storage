@@ -126,6 +126,7 @@
     "owned": "In your inventory: {count}",
     "emptyTitle": "Nothing found",
     "clearFilters": "Clear filters",
+    "clearSearch": "Clear search",
     "sort": {
       "label": "Order by",
       "recommended": "Recommended",

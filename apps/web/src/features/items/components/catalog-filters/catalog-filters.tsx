@@ -1,24 +1,21 @@
 'use client';
 
-import { type ChangeEvent, type ReactNode, useEffect, useEffectEvent, useState } from 'react';
+import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
+import CheckRounded from '@mui/icons-material/CheckRounded';
+import { type ChangeEvent, type ReactNode } from 'react';
 import { MenuItem, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import { type TItemSort } from '@advance-storage/shared/schemas/item-sort';
 
-import { SearchField } from '@/components/search-field/search-field';
-import { FiltersRoot } from './catalog-filters.styles';
-import { SortTabs } from '../sort-tabs/sort-tabs';
-
 import { collectionQueries } from '@/features/collections';
 
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { CASE_MENU_PROPS, CaseCount, CaseOption, FiltersRoot } from './catalog-filters.styles';
+import { SearchField } from '@/components/search-field/search-field';
+import { SortTabs } from '../sort-tabs/sort-tabs';
 
 // ============================================ CONSTANTS ============================================
-
-/** How long typing must pause before the search is applied. */
-const SEARCH_DEBOUNCE_MS: number = 300;
 
 /** Labels always sit above the field, as in the design (and placeholders stay visible). */
 const LABEL_PROPS = { inputLabel: { shrink: true } } as const;
@@ -28,7 +25,7 @@ const LABEL_PROPS = { inputLabel: { shrink: true } } as const;
 interface ICatalogFiltersProps {
   // The search in the URL.
   search: string;
-  //  The case slug in the URL.
+  // The case slug in the URL.
   collection: string;
   // The sort order in the URL (the default when it's missing).
   sort: TItemSort;
@@ -43,10 +40,7 @@ interface ICatalogFiltersProps {
 // ============================================ COMPONENT ============================================
 
 /**
- * The catalog's search field, collection select and sort select.
- *
- * The search input keep its own text so typing stays instant and reports it upward
- * only after a pause.
+ * The catalog's search field, case select and order tabs.
  */
 export const CatalogFilters = ({
   search,
@@ -59,46 +53,42 @@ export const CatalogFilters = ({
   const t = useTranslations('catalog');
   const { data } = useQuery(collectionQueries.list());
 
-  const [text, setText] = useState<string>(search);
-  const debouncedText: string = useDebouncedValue(text, SEARCH_DEBOUNCE_MS);
-
-  const [syncedSearch, setSyncedSearch] = useState<string>(search);
-
-  if (search !== syncedSearch) {
-    setSyncedSearch(search);
-    if (search !== debouncedText) setText(search);
-  }
-
-  const reportSearch = useEffectEvent((value: string): void => {
-    if (value !== search) onSearchChange(value);
-  });
-
   // Handlers ----------------------------------------------
 
-  const handleCollectionChange = (event: ChangeEvent<HTMLInputElement>) =>
+  const handleCollectionChange = (event: ChangeEvent<HTMLInputElement>): void =>
     onCollectionChange(event.target.value);
-
-  useEffect(() => {
-    reportSearch(debouncedText);
-  }, [debouncedText]);
 
   // Renders ---------------------------------------------------
 
   const collections = data?.collections ?? [];
 
   const isKnownCollection: boolean = collections.some((entry) => entry.slug === collection);
+  const selectedSlug: string = isKnownCollection ? collection : '';
+
+  const check: ReactNode = <CheckRounded aria-hidden />;
 
   const caseOptions: ReactNode = collections.map((entry) => (
     <MenuItem key={entry.slug} value={entry.slug}>
-      {entry.nameRu ?? entry.slug} ({entry.itemCount})
+      <CaseOption>
+        {entry.slug === selectedSlug && check}
+        <span>{entry.nameRu ?? entry.slug}</span>
+        <CaseCount>{entry.itemCount}</CaseCount>
+      </CaseOption>
     </MenuItem>
   ));
+
+  const renderCase = (slug: unknown): ReactNode => {
+    const entry = collections.find((item) => item.slug === slug);
+
+    return entry ? (entry.nameRu ?? entry.slug) : t('allCases');
+  };
 
   return (
     <FiltersRoot>
       <SearchField
         label={t('search')}
         placeholder={t('searchPlaceholder')}
+        clearLabel={t('clearSearch')}
         value={search}
         onChange={onSearchChange}
       />
@@ -107,12 +97,25 @@ export const CatalogFilters = ({
         select
         variant="standard"
         label={t('case')}
-        value={isKnownCollection ? collection : ''}
+        value={selectedSlug}
         disabled={!data}
         onChange={handleCollectionChange}
-        slotProps={{ ...LABEL_PROPS, select: { displayEmpty: true } }}
+        slotProps={{
+          ...LABEL_PROPS,
+          select: {
+            displayEmpty: true,
+            renderValue: renderCase,
+            IconComponent: ExpandMoreRounded,
+            MenuProps: CASE_MENU_PROPS,
+          },
+        }}
       >
-        <MenuItem value="">{t('allCases')}</MenuItem>
+        <MenuItem value="">
+          <CaseOption>
+            {selectedSlug === '' && check}
+            <span>{t('allCases')}</span>
+          </CaseOption>
+        </MenuItem>
         {caseOptions}
       </TextField>
 
