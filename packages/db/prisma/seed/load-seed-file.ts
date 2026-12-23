@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import {
   dumpCasesFileSchema,
   itemKindOverridesSchema,
+  pageCasesFileSchema,
   seedFileSchema,
   vanillaNamesSchema,
   type IDumpCase,
   type ISeedFile,
   type TItemKindOverrides,
+  type TPageCases,
   type TVanillaNames,
 } from './contract';
 
@@ -81,4 +83,13 @@ export function loadVanillaNames(fileUrl: URL): TVanillaNames {
  */
 export function loadItemKindOverrides(fileUrl: URL): TItemKindOverrides {
   return itemKindOverridesSchema.parse(JSON.parse(readFileSync(fileUrl, 'utf8')));
+}
+
+/**
+ * Reads the page lists of pack-set cases.
+ *
+ * @throws {z.ZodError} If the file is malformed.
+ */
+export function loadPageCases(fileUrl: URL): TPageCases {
+  return pageCasesFileSchema.parse(JSON.parse(readFileSync(fileUrl, 'utf8')));
 }

@@ -92,6 +92,7 @@ export const dumpCaseSchema = z.object({
   nameRu: z.string().min(1),
   kind: collectionKindSchema.default('case'),
   file: z.string().min(1),
+  partial: z.boolean().default(false),
 });
 
 /**
@@ -106,6 +107,21 @@ export const dumpCasesFileSchema = z.object({
   retiredCollections: z.array(z.string().min(1)).default([]),
   visibleCollections: z.array(z.string().min(1)).default([]),
 });
+
+/**
+ * `seed/page-cases.json`: pack-set cases without a dump. `items` = the case's real contents in
+ * the order of its page (the pack set also holds the key, the chest and unused models);
+ * `names` = names for models the pack couldn't name. Key: the pack set's slug.
+ */
+export const pageCasesFileSchema = z.record(
+  z.string().min(1),
+  z.object({
+    names: z.record(z.string().min(1), z.string().min(1)).default({}),
+    items: z.array(z.string().min(1)).min(1),
+  }),
+);
+
+export type TPageCases = z.infer<typeof pageCasesFileSchema>;
 
 /**
  * `seed/vanilla-names.json`: Russian names for vanilla items that drop without a custom name

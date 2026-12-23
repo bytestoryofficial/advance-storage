@@ -1,9 +1,10 @@
 import { prisma } from '../../src/client.js';
 
-import type { ILegacyItem, IPackItem, ISeedCase, ISeedFile } from './contract';
+import type { ILegacyItem, IPackItem, ISeedCase, ISeedFile, TPageCases } from './contract';
 import {
   loadDumpCases,
   loadItemKindOverrides,
+  loadPageCases,
   loadSeedFile,
   loadVanillaNames,
   type IDumpCasesConfig,
@@ -12,6 +13,7 @@ import {
   DUMP_CASES_FILE_URL,
   DUMPS_DIR_URL,
   ITEM_KINDS_FILE_URL,
+  PAGE_CASES_FILE_URL,
   SEED_FILE_URL,
   VANILLA_NAMES_FILE_URL,
 } from './slugs';
@@ -34,10 +36,24 @@ const TRANSACTION_TIMEOUT = 60_000;
 // ========================================== VARS ===================================================
 
 const seed: ISeedFile = loadSeedFile(SEED_FILE_URL);
+const pageCases: TPageCases = loadPageCases(PAGE_CASES_FILE_URL);
+
+/** Every name the page file gives, by nexo id. */
+const pageNames: ReadonlyMap<string, string> = new Map(
+  Object.values(pageCases).flatMap((pageCase): [string, string][] =>
+    Object.entries(pageCase.names),
+  ),
+);
+
+/** Names from the page file fill in the ones the pack couldn't give. */
 const packItems: IPackItem[] = [
   ...seed.cases.flatMap((seedCase: ISeedCase): IPackItem[] => seedCase.items),
   ...seed.nonCaseItems,
-];
+].map((item: IPackItem): IPackItem => ({
+  ...item,
+  nameRu: item.nameRu || (pageNames.get(item.nexoId) ?? ''),
+}));
+
 const legacyItems: ILegacyItem[] = dedupeByAlias(seed.legacyItems);
 const {
   cases: allDumpCases,
@@ -57,6 +73,34 @@ const itemKindOverrides = loadItemKindOverrides(ITEM_KINDS_FILE_URL);
 
 const startedAt: number = performance.now();
 
+// ========================================== HELPERS ===================================================
+
+/**
+ * A pack set narrowed to the case's real contents, in page order.
+ * A set without a page list keeps all its models, as before.
+ *
+ * @throws If the page list names a model that isn't in the set (a typo would drop it silently).
+ */
+const toCase = (seedCase: ISeedCase): ISeedCase => {
+  const pageCase = pageCases[seedCase.slug];
+
+  if (!pageCase) return seedCase;
+
+  const byNexoId: ReadonlyMap<string, IPackItem> = new Map(
+    seedCase.items.map((item: IPackItem): [string, IPackItem] => [item.nexoId, item]),
+  );
+
+  const items: IPackItem[] = pageCase.items.map((nexoId: string): IPackItem => {
+    const item: IPackItem | undefined = byNexoId.get(nexoId);
+
+    if (!item) throw new Error(`page-cases.json: ${nexoId} is not in pack set ${seedCase.slug}`);
+
+    return item;
+  });
+
+  return { ...seedCase, items };
+};
+
 // ========================================== TRANSACTION API ===================================================
 
 /**
@@ -67,12 +111,13 @@ const startedAt: number = performance.now();
 try {
   const { legacy, extra } = await prisma.$transaction(
     async (tx: TTx): Promise<{ legacy: ILegacyUpsertResult; extra: IDumpCasesResult }> => {
+      // Every model becomes an item, even ones outside a case's page list: icons and aliases need them
       const itemIds: Map<string, string> = await upsertPackItems(tx, packItems);
 
       // Sequential on purpose: an interactive transaction has one connection
       // Hidden and retired pack sets keep their items (upserted above) but get no collection
       for (const seedCase of seed.cases) {
-        if (isShown(seedCase.slug)) await upsertCollection(tx, seedCase, itemIds);
+        if (isShown(seedCase.slug)) await upsertCollection(tx, toCase(seedCase), itemIds);
       }
 
       await tx.collection.deleteMany({

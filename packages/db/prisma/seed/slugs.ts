@@ -17,3 +17,6 @@ export const VANILLA_NAMES_FILE_URL: URL = new URL(
   '../../seed/vanilla-names.json',
   import.meta.url,
 );
+
+/** Real contents and missing names for pack-set cases that have no dump. */
+export const PAGE_CASES_FILE_URL: URL = new URL('../../seed/page-cases.json', import.meta.url);
