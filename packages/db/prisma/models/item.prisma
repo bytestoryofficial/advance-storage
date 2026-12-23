@@ -30,6 +30,7 @@ enum ItemRarity {
   epic
   secret
   legendary
+  prismatic
 }
 
 // =========================== MODELS =========================== //

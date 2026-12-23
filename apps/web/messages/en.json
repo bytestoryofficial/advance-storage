@@ -125,7 +125,18 @@
     "add": "Add {name} to inventory",
     "owned": "In your inventory: {count}",
     "emptyTitle": "Nothing found",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "clearSearch": "Clear search",
+    "sort": {
+      "label": "Order by",
+      "recommended": "Recommended",
+      "rarity": "Rarity",
+      "newest": "Newest",
+      "price": "Price",
+      "soon": "soon"
+    },
+    "reset": "Reset ({count})",
+    "resetLabel": "Reset all filters ({count})"
   },
   "item": {
     "model3d": "3D",
@@ -137,7 +148,8 @@
       "elite": "Elite",
       "epic": "Epic",
       "secret": "Secret",
-      "legendary": "Legendary"
+      "legendary": "Legendary",
+      "prismatic": "Prismatic"
     },
     "kind": {
       "weapon": "Weapon",
@@ -244,7 +256,8 @@
     "removeConfirm": "Remove",
     "actionFailed": "Couldn’t save the change. Try again.",
     "copies": "Copies owned",
-    "openItemPage": "Open the page of {name}"
+    "openItemPage": "Open the page of {name}",
+    "clearSearch": "Clear search"
   },
   "rarityFilter": {
     "eyebrow": "( 06 ) — Rarity",

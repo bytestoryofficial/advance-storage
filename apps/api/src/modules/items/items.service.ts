@@ -1,8 +1,10 @@
-import { Prisma, prisma } from '@advance-storage/db';
+import { ItemRarity, Prisma, prisma } from '@advance-storage/db';
 import { nameStyleSchema } from '@advance-storage/shared/schemas/item-name';
+import type { TItemSort } from '@advance-storage/shared/schemas/item-sort';
 
 import { cached, invalidate } from '../../lib/cache.js';
 import { bpToPercent } from '../../lib/drop-chance.js';
+import { shuffle } from '../../lib/shuffle.js';
 
 import {
   LIST_SELECT,
@@ -18,7 +20,7 @@ import {
 } from './items.types.js';
 
 import type { IKindCountsQuery, IListItemsQuery } from './items.schemas.js';
-import { shuffle } from '../../lib/shuffle.js';
+import { encodeCursor, type ICursor } from './item.cursor.js';
 
 // ============================================ CONSTANTS ============================================
 
@@ -37,10 +39,38 @@ const SHOWCASE_CACHED_NAME: string = 'items:showcase';
 
 type TItemFilter = Pick<IListItemsQuery, 'q' | 'kind' | 'rarity' | 'collection'>;
 
-// ============================================ HELPERS ============================================
+// ============================================ SORTING ============================================
 
-const getMore = (items: IItemListEntry[], hasMore: boolean): string | null =>
-  hasMore ? (items.at(-1)?.id ?? null) : null;
+/** Lowest to highest, as declared in the enum; Postgres sorts the enum in this order too. */
+const RARITY_ORDER: readonly ItemRarity[] = Object.values(ItemRarity);
+
+/**
+ * Every order ends with `id`, so it's total: no two rows tie, and no item can land
+ * on two pages or fall between them.
+ */
+const ORDER_BY: Readonly<Record<TItemSort, Prisma.ItemOrderByWithRelationInput[]>> = {
+  // The seed's order, case by case: ids are UUID v7, ordered by creation time
+  recommended: [{ id: 'asc' }],
+  newest: [{ id: 'desc' }],
+  rarity: [{ rarity: 'desc' }, { id: 'asc' }],
+};
+
+/**
+ * Rows that come after the cursor in the same order as `ORDER_BY`.
+ * Prisma can't compare enums with `lt`, so "a lower rarity" is `in` the tiers below it.
+ *
+ * @param cursor - The last item of the previous page, already checked by `decodeCursor`.
+ */
+const afterCursor = (cursor: ICursor): Prisma.ItemWhereInput => {
+  if (cursor.sort === 'newest') return { id: { lt: cursor.id } };
+  if (cursor.sort !== 'rarity' || !cursor.rarity) return { id: { gt: cursor.id } };
+
+  const below: ItemRarity[] = RARITY_ORDER.slice(0, RARITY_ORDER.indexOf(cursor.rarity));
+
+  return {
+    OR: [{ rarity: { in: below } }, { rarity: cursor.rarity, id: { gt: cursor.id } }],
+  };
+};
 
 // ============================================= FILTER ======================================================
 
@@ -98,7 +128,8 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
 
   if (!row) return null;
 
-  const { aliases, editions, nameStyle, ...item } = row;
+  const { aliases, editions, nameStyle, _count, ...item } = row;
+  const first = editions[0]?.edition.collection;
 
   return {
     ...item,
@@ -106,6 +137,8 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
     nameStyle: nameStyleSchema.safeParse(nameStyle).data ?? null,
     primaryAlias: aliases[0]?.alias ?? null,
     aliases: aliases.map((entry: { alias: string }): string => entry.alias),
+    caseName: first ? (first.nameRu ?? first.slug) : null,
+    moreCases: Math.max(0, _count.editions - 1),
     drops: editions.map((entry: (typeof editions)[number]): IItemDrop => ({
       collectionSlug: entry.edition.collection.slug,
       collectionNameRu: entry.edition.collection.nameRu,
@@ -126,41 +159,55 @@ type TListRow = Prisma.ItemGetPayload<{ select: typeof LIST_SELECT }>;
  *
  * @param row - One item as selected with `LIST_SELECT`.
  */
-const toListEntry = ({ aliases, ...row }: TListRow): IItemListEntry => ({
-  ...row,
-  primaryAlias: aliases[0]?.alias ?? null,
-});
+const toListEntry = ({ aliases, editions, _count, ...row }: TListRow): IItemListEntry => {
+  const collection = editions[0]?.edition.collection;
+
+  return {
+    ...row,
+    primaryAlias: aliases[0]?.alias ?? null,
+    caseName: collection ? (collection.nameRu ?? collection.slug) : null,
+    moreCases: Math.max(0, _count.editions - 1),
+  };
+};
 
 // ============================================ QUERIES (cached) ============================================
 
 /**
- * Lists catalog items with filters and keyset pagination.
+ * Lists catalog items with filters, a sort order and keyset pagination.
  *
- * Keyset ("cursor") pagination: `WHERE id > :cursor ORDER BY id LIMIT n`.
- * Unlike `OFFSET`, page 50 costs the same as page 1, and rows inserted meanwhile
- * never shift the pages. It works because ids are UUID v7, ordered by creation time.
- * Sorting by another column later would need a composite cursor (`value + id`).
+ * Keyset ("cursor") pagination: the next page is "rows after the last one, in this order",
+ * not `OFFSET`. Page 50 costs the same as page 1, and rows added meanwhile never shift
+ * the pages. The cursor holds the sort value and the id of the last row (see `items.cursor.ts`).
  *
  * Asks for `limit + 1` rows: the extra row only tells whether a next page exists.
  * `q` matches the Russian name, `nexoId` or any alias (case-insensitive).
+ *
+ * @param query - The validated list query.
+ * @param cursor - The decoded cursor, or `null` for the first page.
  */
 export const listItems = async (query: IListItemsQuery): Promise<IItemsPage> => {
   const filter: Prisma.ItemWhereInput = buildFilter(query);
+  const { cursor } = query;
 
   const [rows, total] = await Promise.all([
     prisma.item.findMany({
-      where: { ...filter, id: query.cursor ? { gt: query.cursor } : undefined },
-      orderBy: { id: 'asc' },
+      // AND, not a spread: the filter's own OR (the search) must not be overwritten
+      where: cursor ? { AND: [filter, afterCursor(cursor)] } : filter,
+      orderBy: ORDER_BY[query.sort],
       take: query.limit + 1,
       select: LIST_SELECT,
     }),
-    query.cursor ? Promise.resolve(null) : prisma.item.count({ where: filter }),
+    cursor ? Promise.resolve(null) : prisma.item.count({ where: filter }),
   ]);
 
   const hasMore: boolean = rows.length > query.limit;
   const items: IItemListEntry[] = (hasMore ? rows.slice(0, query.limit) : rows).map(toListEntry);
+  const last: IItemListEntry | undefined = items.at(-1);
 
-  return { items, nextCursor: getMore(items, hasMore), total };
+  const nextCursor: string | null =
+    hasMore && last ? encodeCursor({ sort: query.sort, id: last.id, rarity: last.rarity }) : null;
+
+  return { items, nextCursor, total };
 };
 
 export const countItemsByKind = async (query: IKindCountsQuery): Promise<IKindCounts> => {

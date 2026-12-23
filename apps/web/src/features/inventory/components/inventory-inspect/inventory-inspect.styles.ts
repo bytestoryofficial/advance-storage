@@ -3,7 +3,7 @@ import { Button } from '@mui/material';
 import * as m from 'motion/react-m';
 
 import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
-import { rarityVariables } from '@/theme/theme.rarity';
+import { rarityFill, rarityVariables } from '@/theme/theme.rarity';
 import Link from 'next/link';
 
 // ============================================ CONSTANTS ============================================
@@ -78,13 +78,14 @@ export const StageKind = styled('span')(({ theme }) => ({
   color: theme.vars.palette.text.secondary,
 }));
 
-export const StageLine = styled('span')({
+export const StageLine = styled('span')(({ theme }) => ({
   position: 'absolute',
   insetInline: 0,
   bottom: 0,
   height: 3,
   backgroundColor: 'var(--rarity)',
-});
+  ...rarityFill(theme),
+}));
 
 // ============================================ DETAILS ============================================
 

@@ -132,7 +132,18 @@
     "case": "Кейс",
     "allCases": "Все кейсы",
     "add": "Добавить {name} в инвентарь",
-    "owned": "В вашем инвентаре: {count}"
+    "owned": "В вашем инвентаре: {count}",
+    "clearSearch": "Очистить поиск",
+    "sort": {
+      "label": "Сортировка",
+      "recommended": "Рекомендуемые",
+      "rarity": "По редкости",
+      "newest": "Новые",
+      "price": "Цена",
+      "soon": "скоро"
+    },
+    "reset": "Сбросить ({count})",
+    "resetLabel": "Сбросить все фильтры ({count})"
   },
   "item": {
     "model3d": "3D",
@@ -144,7 +155,8 @@
       "elite": "Элитное",
       "epic": "Эпическое",
       "secret": "Тайное",
-      "legendary": "Легендарное"
+      "legendary": "Легендарное",
+      "prismatic": "Призматическое"
     },
     "kind": {
       "weapon": "Оружие",
@@ -251,7 +263,8 @@
     "removeConfirm": "Убрать",
     "actionFailed": "Не удалось сохранить изменение. Попробуйте ещё раз.",
     "copies": "Копий в инвентаре",
-    "openItemPage": "Открыть страницу «{name}»"
+    "openItemPage": "Открыть страницу «{name}»",
+    "clearSearch": "Очистить поиск"
   },
   "rarityFilter": {
     "eyebrow": "( 06 ) — Редкость",

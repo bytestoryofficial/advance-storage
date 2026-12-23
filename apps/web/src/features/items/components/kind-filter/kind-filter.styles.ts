@@ -17,7 +17,6 @@ export const KindRow = styled('div')(({ theme }) => ({
   flexWrap: 'wrap',
   gap: theme.spacing(1),
   minHeight: CHIP_HEIGHT_PX,
-  marginTop: theme.spacing(2.75),
   ...pageEntrance(rise, 5),
 }));
 

@@ -1,0 +1,35 @@
+{
+  "valentine": {
+    "names": {},
+    "items": [
+      "valentine_shield",
+      "valentine_shovel",
+      "valentine_greatsword",
+      "valentine_scythe",
+      "valentineset_helmet",
+      "valentineset_chestplate",
+      "valentineset_leggings",
+      "valentineset_boots",
+      "valentine_axe",
+      "valentine_hoe",
+      "valentine_staff",
+      "valentine_fishing_rod"
+    ]
+  },
+  "easter_bunny": {
+    "names": {
+      "easterbunny_animated_weapon_set_v4_bow": "Пасхальный Стрелок"
+    },
+    "items": [
+      "easterbunny_animated_weapon_set_v4_hoe",
+      "easterbunny_animated_weapon_set_v4_hammer",
+      "easterbunny_animated_weapon_set_v4_spear",
+      "easterbunnyv4_leggings",
+      "easterbunny_animated_weapon_set_v4_fishing_rod",
+      "easterbunny_animated_weapon_set_v4_shield",
+      "easterbunny_animated_weapon_set_v4_shovel",
+      "easterbunny_animated_weapon_set_v4_axe",
+      "easterbunny_animated_weapon_set_v4_bow"
+    ]
+  }
+}

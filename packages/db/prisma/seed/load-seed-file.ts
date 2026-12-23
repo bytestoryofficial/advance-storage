@@ -3,11 +3,15 @@ import { readFileSync } from 'node:fs';
 import {
   dumpCasesFileSchema,
   itemKindOverridesSchema,
+  itemRarityOverridesSchema,
+  pageCasesFileSchema,
   seedFileSchema,
   vanillaNamesSchema,
   type IDumpCase,
   type ISeedFile,
   type TItemKindOverrides,
+  type TItemRarityOverrides,
+  type TPageCases,
   type TVanillaNames,
 } from './contract';
 
@@ -81,4 +85,22 @@ export function loadVanillaNames(fileUrl: URL): TVanillaNames {
  */
 export function loadItemKindOverrides(fileUrl: URL): TItemKindOverrides {
   return itemKindOverridesSchema.parse(JSON.parse(readFileSync(fileUrl, 'utf8')));
+}
+
+/**
+ * Reads the hand-picked rarities (overrides for the lore's rarity line).
+ *
+ * @throws {z.ZodError} If the file is malformed or names an unknown rarity.
+ */
+export function loadItemRarityOverrides(fileUrl: URL): TItemRarityOverrides {
+  return itemRarityOverridesSchema.parse(JSON.parse(readFileSync(fileUrl, 'utf8')));
+}
+
+/**
+ * Reads the page lists of pack-set cases.
+ *
+ * @throws {z.ZodError} If the file is malformed.
+ */
+export function loadPageCases(fileUrl: URL): TPageCases {
+  return pageCasesFileSchema.parse(JSON.parse(readFileSync(fileUrl, 'utf8')));
 }

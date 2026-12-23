@@ -27,6 +27,7 @@ export interface IDumpItem {
 
 /** Russian rarity names by stem, so both `Эпический` and `Эпическое` match. */
 const RARITY_BY_STEM: readonly (readonly [string, TItemRarity])[] = [
+  ['призмат', 'prismatic'],
   ['легендар', 'legendary'],
   ['тайн', 'secret'],
   ['эпич', 'epic'],

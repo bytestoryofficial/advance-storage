@@ -2,8 +2,8 @@ import { styled } from '@mui/material/styles';
 import { ButtonBase } from '@mui/material';
 import Link from 'next/link';
 
+import { prismaticFrame, rarityFill, rarityVariables } from '@/theme/theme.rarity';
 import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
-import { rarityVariables } from '@/theme/theme.rarity';
 
 // ============================================ CARD ============================================
 
@@ -39,6 +39,7 @@ export const CardRoot = styled('article')(({ theme }) => ({
   },
 
   ...rarityVariables(theme),
+  ...prismaticFrame(theme),
 
   '@media (prefers-reduced-motion: reduce)': {
     transition: `border-color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
@@ -97,10 +98,11 @@ export const AddButton = styled(ButtonBase)(({ theme }) => ({
     `transform ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
   ].join(', '),
 
-  'article:hover &, article:focus-within &': { opacity: 1, transform: 'none' },
+  'article:hover &': { opacity: 1, transform: 'none' },
   '@media (hover: none)': { opacity: 1, transform: 'none' },
 
   '&:active': { transform: 'scale(0.9)' },
+
   '&.Mui-focusVisible': {
     outline: `2px solid ${theme.vars.palette.accentText}`,
     outlineOffset: 2,
@@ -143,6 +145,20 @@ export const ForSaleMark = styled('span')(({ theme }) => ({
   '& svg': { fontSize: 13 },
 }));
 
+export const CaseName = styled('span')(({ theme }) => ({
+  overflow: 'hidden',
+  fontSize: 12,
+  lineHeight: 1.3,
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  color: theme.vars.palette.text.secondary,
+}));
+
+export const MoreCases = styled('span')(({ theme }) => ({
+  marginLeft: 4,
+  color: theme.vars.palette.text.disabled,
+}));
+
 // ============================================ ICON AREA ============================================
 
 export const IconArea = styled('div')({
@@ -158,14 +174,15 @@ export const TagSlot = styled('div')({
   left: 10,
 });
 
-export const RarityLine = styled('span')({
+export const RarityLine = styled('span')(({ theme }) => ({
   position: 'absolute',
   insetInline: 12,
   bottom: 0,
   height: 2,
   borderRadius: 2,
-  backgroundColor: 'var(--rarity)',
-});
+
+  ...rarityFill(theme),
+}));
 
 // ============================================ BODY ============================================
 

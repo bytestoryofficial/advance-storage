@@ -1,0 +1,90 @@
+VERSION [1.1.0]
+
+ххх. `Prismatic` Rarity for special items. (Catalog Page)
+ххх. `Order by`: ['!price', 'rarity', 'newest', 'recommended']. (Catalog Page)
+ххх. Update styles for `Case` Select (Catalog Page).
+ххх. Update styles for `Search` (add search icon, clear icon)  (Catalog Page)
+
+5. Add `reset` all filters logic.  (Catalog Page)
+6. `Progress` - Set only last 5 progress collection (almost done)  (Catalog Page)
+7. NEW PAGE: Collections:
+  - Cards of all Collections
+  - Items counts
+  - User's progress
+  - Price of keys (matix / (usd / eur / uah / rub))
+  - Cases timelane (legacy / available / edition No)
+  - Search / OrderBy / Sort
+  - Inifinite pagination (by cursor)
+
+ххх. Fix: add button after click in `ItemCard` (Catalog Page)
+ххх. Add name of case under item name in `ItemCard` (Catalog Page)
+ххх. Fix: `Rate Limit` for catalog (Catalog Page)
+
+11. NEW SECTIONS [ITEM LORE & ITEM TIPS]
+  - minecraft:enchantments –Each enchantment with its exact level - `sharpness: 8, mending: 1, unbreaking: 5` (with +N over max)
+  - minecraft:equippable – Armor slot (head / chest / legs / feet) and asset_id – `slot: chest, asset_id: nexo:starlight`
+  - minecraft:attribute_modifiers – Exact armor, toughness and knockback resistance – `armor +8, toughness +3`
+  - base item - material and type - `netherite_chestplate`
+  - ITEM_LORE:
+    [story text]
+    [abilities] - list of abilities without names / a named ability with a description
+    [effects] -  potion effects / on-hit effects
+    [advice] - gameplay tip
+    [case] - name of case
+    [rarity]
+    [drop chance]
+
+    {EXAMPLE} =============================================
+
+      Перчатка «Хватка Шляпника»
+      Острота V
+      Починка
+      Прочность III
+
+      Механическая перчатка, идеально
+      сбалансированная для темпового боя. Она
+      заставляет вашу руку двигаться со
+      сверхчеловеческой скоростью, повышая темп
+      атак на 15%. А когда ритм ударов достигает
+      пика, перчатка выпускает во врага
+      сокрушительный поток энергии.
+
+      Способность: Железный хват
+      Пока перчатка в руке (основной или
+      второй), скорость атаки повышается на 15%.
+      Каждый 5-й удар подряд по одной цели
+      выпускает призрачный клинок, наносящий 2
+      единицы чистого урона (игнорируя броню).
+
+      Предмет из кейса Безумный Шляпник
+
+      Легендарный ┃┃ 0.833%
+
+    {EXAMPLE} =============================================
+
+  - in-game tooltip – lore with its colours + the enchantment lines:
+    The lore lines are styled exactly like names (colours, gradients), so the same approach as ItemName works.
+    Drawing the enchantment lines ("Острота V") with Russian names.
+  - armot_stats: attribute_modifiers where present, otherwise vanilla defaults per material - A netherite chestplate is 8 armor, 3 toughness and 10% knockback resistance by default
+
+
+VERSION [1.2.0]:
+
+1. NEW PAGE: ADMIN
+
+  1.1. Invites:
+    - Form for invite: note (who it's for), expires in (1d-30d)
+    - All invites list: [note, status (active/used/expired), created by, when (expires / used by nickname - date)], revoke invite action
+    - Sort by (all / active / used / expired)
+  1.2. Users:
+    - Search for User
+    - User counts by roles
+    - User list: [user, role, status (active / unactive / suspended), items count, last seen]
+    - Actions: reset password, promote to admin, block / unblock (suspense)
+  1.3. Audit Log:
+    - Audit table: [time (lastest first), who, action (invite created, password reset, user blocked ...), target (to who), details (notes)]
+
+
+VERSION 2.0:
+
+1. FABRIC MOD (Item-To-Inventory)

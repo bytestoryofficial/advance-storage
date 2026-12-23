@@ -132,7 +132,18 @@
     "case": "Кейс",
     "allCases": "Усі кейси",
     "add": "Додати {name} до інвентаря",
-    "owned": "У вашому інвентарі: {count}"
+    "owned": "У вашому інвентарі: {count}",
+    "clearSearch": "Очистити пошук",
+    "sort": {
+      "label": "Сортування",
+      "recommended": "Рекомендовані",
+      "rarity": "За рідкістю",
+      "newest": "Нові",
+      "price": "Ціна",
+      "soon": "скоро"
+    },
+    "reset": "Скинути ({count})",
+    "resetLabel": "Скинути всі фільтри ({count})"
   },
   "item": {
     "model3d": "3D",
@@ -144,7 +155,8 @@
       "elite": "Елітне",
       "epic": "Епічне",
       "secret": "Таємне",
-      "legendary": "Легендарне"
+      "legendary": "Легендарне",
+      "prismatic": "Призматичне"
     },
     "kind": {
       "weapon": "Зброя",
@@ -251,7 +263,8 @@
     "removeConfirm": "Прибрати",
     "actionFailed": "Не вдалося зберегти зміну. Спробуйте ще раз.",
     "copies": "Копій в інвентарі",
-    "openItemPage": "Відкрити сторінку «{name}»"
+    "openItemPage": "Відкрити сторінку «{name}»",
+    "clearSearch": "Очистити пошук"
   },
   "rarityFilter": {
     "eyebrow": "( 06 ) — Рідкість",

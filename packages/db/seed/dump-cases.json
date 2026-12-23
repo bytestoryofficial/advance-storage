@@ -35,8 +35,10 @@
       "nameRu": "Черный Бахамут",
       "kind": "case",
       "file": "dumps/bahamut.txt"
-    }
+    },
+    { "slug": "valentine", "nameRu": "Кейс Святого Валентина", "kind": "case", "file": "dumps/valentine.txt", "partial": true },
+    { "slug": "easter_bunny", "nameRu": "Пасхальный кролик", "kind": "case", "file": "dumps/easter_bunny.txt", "partial": true }
   ],
   "retiredCollections": ["beats", "starlight"],
-  "visibleCollections": ["daily", "mystic", "three_elements", "fairy", "mad_hatter", "bahamut"]
+  "visibleCollections": ["daily", "mystic", "three_elements", "fairy", "mad_hatter", "bahamut", "valentine", "easter_bunny"]
 }

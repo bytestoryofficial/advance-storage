@@ -38,6 +38,55 @@ const pruneOrphanItems = (tx: TTx): Promise<number> => tx.$executeRaw`
     AND NOT EXISTS (SELECT 1 FROM inventory_item v WHERE v.item_id = i.id)
 `;
 
+/**
+ * Partial dumps: updates the case's items in place and adds items that aren't listed yet
+ * at the end. Never removes anything: the rest of the list comes from `page-cases.json`.
+ *
+ * @throws If the case has no edition yet (it must be a shown pack set in `page-cases.json`).
+ */
+const mergeIntoCase = async (
+  tx: TTx,
+  dumpCase: IParsedDumpCase,
+  caseSlots: ISlotInput[],
+): Promise<number> => {
+  const edition = await tx.collectionEdition.findFirst({
+    where: { editionNo: DUMP_EDITION_NO, collection: { slug: dumpCase.slug } },
+    select: { id: true, items: { select: { itemId: true, slotOrder: true } } },
+  });
+
+  if (!edition) throw new Error(`${dumpCase.file}: case ${dumpCase.slug} doesn't exist yet`);
+
+  const listed: Set<string> = new Set(edition.items.map((row) => row.itemId));
+  let nextSlot: number = Math.max(0, ...edition.items.map((row) => row.slotOrder)) + 1;
+
+  for (const slot of caseSlots) {
+    if (listed.has(slot.itemId)) {
+      if (slot.dropChanceBp !== null) {
+        await tx.editionItem.updateMany({
+          where: { editionId: edition.id, itemId: slot.itemId },
+          data: { dropChanceBp: slot.dropChanceBp },
+        });
+      }
+
+      continue;
+    }
+
+    await tx.editionItem.create({
+      data: {
+        editionId: edition.id,
+        itemId: slot.itemId,
+        slotOrder: nextSlot,
+        dropChanceBp: slot.dropChanceBp,
+      },
+    });
+
+    listed.add(slot.itemId);
+    nextSlot += 1;
+  }
+
+  return listed.size;
+};
+
 // ============================================ PUBLIC API ============================================
 
 /**
@@ -74,6 +123,11 @@ export const seedDumpCases = async (
       });
 
       caseSlots.push({ itemId, dropChanceBp: item.dropChanceBp });
+    }
+
+    if (dumpCase.partial) {
+      slots += await mergeIntoCase(tx, dumpCase, caseSlots);
+      continue;
     }
 
     slots += await syncCollection(

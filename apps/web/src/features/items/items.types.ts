@@ -1,5 +1,7 @@
 import type { InferResponseType } from 'hono/client';
 
+import { TItemSort } from '@advance-storage/shared/schemas/item-sort';
+
 import type { apiRouter } from '@/lib/api';
 
 export type TItemDetails = InferResponseType<(typeof apiRouter.items)[':id']['$get'], 200>;
@@ -19,13 +21,14 @@ export interface IItemFilters {
   kind?: readonly TItemKind[];
   rarity?: TItemRarity;
   collection?: string;
+  sort?: TItemSort;
 }
 
 /**
  * The filters the kind counts are computed with: every filter except `kind` itself,
  * so picking «Оружие» doesn't make the other chips' counts drop to 0.
  */
-export type TKindFacetFilters = Omit<IItemFilters, 'kind'>;
+export type TKindFacetFilters = Omit<IItemFilters, 'kind' | 'sort'>;
 
 /** Items per kind; kinds with no items are absent. Mirrors the API's `IKindCounts['counts']`. */
 export type TKindCounts = Partial<Record<TItemKind, number>>;

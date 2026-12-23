@@ -2,9 +2,10 @@ import { styled } from '@mui/material/styles';
 
 import { pageEntrance } from '@/lib/motion/page-entrance';
 import { rise } from '@/lib/motion/motion-entrance';
-import { rarityVariables } from '@/theme/theme.rarity';
 
 import { ITEM_ENTRANCE_SLOT } from '../item-details.constants';
+
+import { rarityFill, rarityText, rarityVariables } from '@/theme/theme.rarity';
 
 // ============================================ CONSTANTS ============================================
 
@@ -27,7 +28,7 @@ export const MeterHeader = styled('p')(({ theme }) => ({
   color: theme.vars.palette.text.secondary,
 }));
 
-export const MeterValue = styled('span')({ color: 'var(--rarity)' });
+export const MeterValue = styled('span')(({ theme }) => rarityText(theme));
 
 export const Bars = styled('div')(({ theme }) => ({
   display: 'flex',
@@ -44,8 +45,8 @@ export const Bar = styled('span')(({ theme }) => ({
   flex: 1,
   height: 'calc(8px + var(--step) * 1.5px)',
   borderRadius: 3,
-  backgroundColor: 'var(--rarity)',
   ...rarityVariables(theme),
+  ...rarityFill(theme),
 
   '&[data-state="below"]': { opacity: 0.45 },
   '&[data-state="above"]': { opacity: 0.18 },

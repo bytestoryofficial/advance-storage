@@ -63,6 +63,7 @@ export const upsertPackItems = async (tx: TTx, items: IPackItem[]): Promise<TNex
     ) AS t(nexo_id, name_ru, kind, model_ref, model_kind, animated)
     ON CONFLICT (nexo_id) DO UPDATE SET
       kind       = EXCLUDED.kind,
+      name_ru    = COALESCE(item.name_ru, EXCLUDED.name_ru),
       model_ref  = EXCLUDED.model_ref,
       model_kind = EXCLUDED.model_kind,
       animated   = EXCLUDED.animated,

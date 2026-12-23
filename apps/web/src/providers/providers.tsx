@@ -34,10 +34,25 @@ const DEFAULT_TRANSITION = { duration: 0.5, ease: EASE_OUT } as const;
 const isClientError = (error: unknown): boolean =>
   error instanceof ApiError && error.status >= 400 && error.status < 500;
 
+const isRateLimited = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 429;
+
 /** Retries only failures that can pass: network errors and 5xx. */
 const shouldRetry = (failureCount: number, error: unknown): boolean => {
+  if (isRateLimited(error)) return failureCount < 1;
+
   if (isClientError(error)) return false;
+
   return failureCount < MAX_RETRIES;
+};
+
+/** A 429 waits as long as `Retry-After` says (capped) */
+const retryDelay = (failureCount: number, error: unknown): number => {
+  if (error instanceof ApiError && error.retryAfterSeconds) {
+    return Math.min(error.retryAfterSeconds, 30) * 1000;
+  }
+
+  return Math.min(1000 * 2 ** failureCount, 10_000);
 };
 
 /** Animations + gestures + layout (`layoutId`), loaded after the first render. */
@@ -60,6 +75,7 @@ const createQueryClient = (): QueryClient => {
       queries: {
         staleTime: STALE_TIME_MS,
         retry: shouldRetry,
+        retryDelay,
       },
     },
   });

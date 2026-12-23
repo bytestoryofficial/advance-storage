@@ -1,5 +1,7 @@
 import { styled } from '@mui/material/styles';
 
+import { rarityText } from '@/theme/theme.rarity';
+
 // ============================================ SEGMENT ============================================
 
 /**
@@ -35,4 +37,4 @@ export const SpokenName = styled('span')({
 });
 
 /** The fallback for names without in-game colours: the last word in the rarity colour. */
-export const Accent = styled('span')({ color: 'var(--rarity)' });
+export const Accent = styled('span')(({ theme }) => rarityText(theme));
