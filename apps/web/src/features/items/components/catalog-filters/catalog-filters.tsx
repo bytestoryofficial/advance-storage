@@ -5,8 +5,11 @@ import { MenuItem, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
+import { type TItemSort } from '@advance-storage/shared/schemas/item-sort';
+
 import { SearchField } from '@/components/search-field/search-field';
 import { FiltersRoot } from './catalog-filters.styles';
+import { SortTabs } from '../sort-tabs/sort-tabs';
 
 import { collectionQueries } from '@/features/collections';
 
@@ -27,16 +30,20 @@ interface ICatalogFiltersProps {
   search: string;
   //  The case slug in the URL.
   collection: string;
+  // The sort order in the URL (the default when it's missing).
+  sort: TItemSort;
   // Called once typing pauses, with the new search text.
   onSearchChange: (value: string) => void;
   // Called right away when a collection is picked; `''` = all.
   onCollectionChange: (slug: string) => void;
+  // Called right away when a sort order is picked.
+  onSortChange: (sort: TItemSort) => void;
 }
 
 // ============================================ COMPONENT ============================================
 
 /**
- * The catalog's search field and collection select.
+ * The catalog's search field, collection select and sort select.
  *
  * The search input keep its own text so typing stays instant and reports it upward
  * only after a pause.
@@ -44,8 +51,10 @@ interface ICatalogFiltersProps {
 export const CatalogFilters = ({
   search,
   collection,
+  sort,
   onSearchChange,
   onCollectionChange,
+  onSortChange,
 }: ICatalogFiltersProps) => {
   const t = useTranslations('catalog');
   const { data } = useQuery(collectionQueries.list());
@@ -106,6 +115,8 @@ export const CatalogFilters = ({
         <MenuItem value="">{t('allCases')}</MenuItem>
         {caseOptions}
       </TextField>
+
+      <SortTabs value={sort} onChange={onSortChange} />
     </FiltersRoot>
   );
 };

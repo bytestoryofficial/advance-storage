@@ -13,6 +13,7 @@ const toQuery = (filters: IItemFilters, cursor: string | null = null) => ({
   ...(filters.rarity ? { rarity: filters.rarity } : {}),
   ...(filters.kind?.length ? { kind: filters.kind.join(',') } : {}),
   ...(filters.collection ? { collection: filters.collection } : {}),
+  ...(filters.sort ? { sort: filters.sort } : {}),
 });
 
 // ============================================ CONSTANTS ============================================

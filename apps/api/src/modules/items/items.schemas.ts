@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { DEFAULT_ITEM_SORT, itemSortSchema } from '@advance-storage/shared/schemas/item-sort';
 import { ItemKind, ItemRarity } from '@advance-storage/db';
 
 /**
@@ -25,7 +26,8 @@ export const listItemsQuerySchema = z.object({
   kind: kindListSchema.optional(),
   rarity: z.enum(ItemRarity).optional(),
   collection: z.string().trim().min(1).max(100).optional(),
-  cursor: z.uuid().optional(),
+  sort: itemSortSchema.default(DEFAULT_ITEM_SORT),
+  cursor: z.string().min(1).max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(24),
 });
 

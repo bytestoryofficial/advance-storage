@@ -2,6 +2,12 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 
+import {
+  DEFAULT_ITEM_SORT,
+  itemSortSchema,
+  TItemSort,
+} from '@advance-storage/shared/schemas/item-sort';
+
 import { IItemFilters, TItemRarity, TKindFacetFilters } from '../items.types';
 import {
   isItemKindGroup,
@@ -18,6 +24,7 @@ export const CATALOG_PARAMS = {
   collection: 'case',
   rarity: 'rarity',
   type: 'type',
+  sort: 'sort',
 } as const;
 
 /** Shorter searches aren't sent. */
@@ -36,6 +43,7 @@ interface ICatalogFilters {
   collection: string;
   rarity: TItemRarity | '';
   type: TItemKindGroup | '';
+  sort: TItemSort;
   // Sets one parameter (or removes it when empty) w/o a server round-trip
   setParam: (name: TCatalogParam, value: string) => void;
   clearAll: () => void;
@@ -53,6 +61,8 @@ export const useCatalogFilters = (): ICatalogFilters => {
   const rarity: TItemRarity | '' = isItemRarity(rawRarity) ? rawRarity : '';
   const rawType: string = searchParams.get(CATALOG_PARAMS.type) ?? '';
   const type: TItemKindGroup | '' = isItemKindGroup(rawType) ? rawType : '';
+  const rawSort: string = searchParams.get(CATALOG_PARAMS.sort) ?? '';
+  const sort: TItemSort = itemSortSchema.safeParse(rawSort).data ?? DEFAULT_ITEM_SORT;
 
   const query: string = search.trim();
 
@@ -65,6 +75,7 @@ export const useCatalogFilters = (): ICatalogFilters => {
   const filters: IItemFilters = {
     ...facetFilters,
     ...(type ? { kind: ITEM_KIND_GROUPS[type] } : {}),
+    ...(sort !== DEFAULT_ITEM_SORT ? { sort } : {}),
   };
 
   const setParam = (name: TCatalogParam, value: string): void => {
@@ -82,5 +93,5 @@ export const useCatalogFilters = (): ICatalogFilters => {
     window.history.replaceState(null, '', pathname);
   };
 
-  return { filters, facetFilters, search, collection, rarity, type, setParam, clearAll };
+  return { filters, facetFilters, search, collection, rarity, type, sort, setParam, clearAll };
 };

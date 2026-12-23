@@ -1,5 +1,7 @@
 'use client';
 
+import { DEFAULT_ITEM_SORT, type TItemSort } from '@advance-storage/shared/schemas/item-sort';
+
 import { CollectionProgress } from '@/features/inventory';
 
 import { RarityFilter } from '@/components/rarity-filter/rarity-filter';
@@ -21,10 +23,13 @@ import { CATALOG_PARAMS, TCatalogParam, useCatalogFilters } from '../../hooks/us
  * so the title's count, the filter bar and the grid always show the same filters.
  */
 export const CatalogView = () => {
-  const { filters, facetFilters, search, collection, setParam, rarity, type, clearAll } =
+  const { filters, facetFilters, search, collection, sort, setParam, rarity, type, clearAll } =
     useCatalogFilters();
 
-  const handleParam = (search: TCatalogParam) => (value: string) => setParam(search, value);
+  const handleParam = (name: TCatalogParam) => (value: string) => setParam(name, value);
+
+  const handleSort = (next: TItemSort): void =>
+    setParam(CATALOG_PARAMS.sort, next === DEFAULT_ITEM_SORT ? '' : next);
 
   return (
     <ColumnsRoot>
@@ -33,8 +38,10 @@ export const CatalogView = () => {
         <CatalogFilters
           search={search}
           collection={collection}
+          sort={sort}
           onSearchChange={handleParam(CATALOG_PARAMS.search)}
           onCollectionChange={handleParam(CATALOG_PARAMS.collection)}
+          onSortChange={handleSort}
         />
 
         <KindFilter

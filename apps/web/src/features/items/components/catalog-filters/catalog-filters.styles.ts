@@ -14,5 +14,5 @@ export const FiltersRoot = styled('div')(({ theme }) => ({
   ...pageEntrance(rise, 4),
 
   '& > :first-of-type': { flex: '1 1 280px' },
-  '& > :last-of-type': { minWidth: 220 },
+  '& > :nth-of-type(2)': { minWidth: 220 },
 }));

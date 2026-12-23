@@ -125,7 +125,15 @@
     "add": "Add {name} to inventory",
     "owned": "In your inventory: {count}",
     "emptyTitle": "Nothing found",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "sort": {
+      "label": "Order by",
+      "recommended": "Recommended",
+      "rarity": "Rarity",
+      "newest": "Newest",
+      "price": "Price",
+      "soon": "soon"
+    }
   },
   "item": {
     "model3d": "3D",
