@@ -98,6 +98,7 @@ export const ItemCard = ({ item, ownedCount, onAdd }: IItemCardProps) => {
 
         <Footer>
           <Meta>{meta}</Meta>
+
           <AddButton aria-label={tCatalog('add', { name })} onClick={onAdd}>
             <AddRounded aria-hidden />
           </AddButton>

@@ -97,10 +97,11 @@ export const AddButton = styled(ButtonBase)(({ theme }) => ({
     `transform ${DURATION_MS.state}ms ${EASE_OUT_CSS}`,
   ].join(', '),
 
-  'article:hover &, article:focus-within &': { opacity: 1, transform: 'none' },
+  'article:hover &': { opacity: 1, transform: 'none' },
   '@media (hover: none)': { opacity: 1, transform: 'none' },
 
   '&:active': { transform: 'scale(0.9)' },
+
   '&.Mui-focusVisible': {
     outline: `2px solid ${theme.vars.palette.accentText}`,
     outlineOffset: 2,
