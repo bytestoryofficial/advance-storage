@@ -11,9 +11,15 @@ Catalog, resource pack pipeline, 3D viewer, invite-only accounts, inventory.
 - Collection progress: owned vs. missing items per case
 - Deployment: Contabo VPS, Docker, Nginx, TLS, CI/CD, backups
 
-## v2.0.0 — planned
+## v1.1.0 ✅
 
-- Clan market
-- Admin: invites page, catalog editing
-- Item-dump parsers
-- Item suggestions from members
+- Catalog: order by, reset filters, case name on cards, better search and case select
+- Prismatic rarity tier
+- New cases: Valentine, Easter
+- Domain, favicon, off-site backups, Sentry
+
+## v1.2.0 — next
+
+- Collections page: progress, key prices, timeline
+- Item lore and tips on the item page
+- ? Admin: invites, users, audit log

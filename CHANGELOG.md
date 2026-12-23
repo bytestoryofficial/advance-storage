@@ -6,27 +6,35 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-22
+## [1.1.0] - 2026-12-23
 
 ### Added
 
-- Redesign: new dark and light themes, design tokens, preloader, page transitions, designed 404 page
-- English, Russian and Ukrainian, with theme and language saved per account
-- Catalog: infinite scroll, search, case, rarity and type filters, empty states
-- Item page: 3D stage with full screen, names in their in-game colours, rarity meter, drops, more from the case
-- Inventory: quick add from the catalog, listing for sale, removal, inspect panel with the 3D model
-- Collection progress per case
-- Seeds from in-game `/give` dumps: cases, items, drop chances, rarities, name colours
-- 3D view for flat items, vanilla icons as a fallback
-- "Remember me" sign-in
-- Deployment: Docker images, Nginx with TLS for the server IP, separate prod and dev stacks on one VPS
-- CI/CD: every push to `dev` deploys dev, every merge to `main` deploys prod, through a locked-down deploy key
-- Nightly database backups, copying prod data to dev without sessions or invites
+- Prismatic rarity: a ninth tier above Legendary, with an iridescent tag, border and glow
+- Catalog order: Recommended, Rarity and Newest, kept in the URL;
+- "Reset (N)" button that clears search, case, rarity, type and order at once
+- Case name on item cards, with "+N" when an item drops from more than one case
+- Search field with an icon, a clear button, Esc to clear and `/` to focus
+- Cases: Кейс Святого Валентина and Пасхальный кролик
+- Hand-picked rarities and case contents in the seed (`item-rarities.json`, `page-cases.json`)
+- Domain: https://advance-storage.live with its own certificate; the bare IP redirects to it
+- Favicon and app icon
+- Off-server backups to Backblaze B2 with restic
+- Error tracking with Sentry for the API and the web app
 
 ### Changed
 
-- Item rarities follow the server's eight tiers, from Unknown to Legendary
+- Rate limits: separate limits for reads (600 a minute) and writes (60 a minute)
+- Case select: check mark on the current case, item counts in the menu
+- Item details load when the pointer rests on a card, not when it passes over
 
-[Unreleased]: https://github.com/bytestoryofficial/advance-storage/compare/v1.0.0...HEAD
+### Fixed
+
+- The add button on item cards now shows its loading and "Added" states, and a double click adds one copy
+- The search box clears when filters are reset
+- Infinite scroll keeps the order when sorting by rarity
+
+[Unreleased]: https://github.com/bytestoryofficial/advance-storage/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/bytestoryofficial/advance-storage/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bytestoryofficial/advance-storage/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/bytestoryofficial/advance-storage/releases/tag/v0.1.0
