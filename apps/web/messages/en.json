@@ -134,7 +134,9 @@
       "newest": "Newest",
       "price": "Price",
       "soon": "soon"
-    }
+    },
+    "reset": "Reset ({count})",
+    "resetLabel": "Reset all filters ({count})"
   },
   "item": {
     "model3d": "3D",

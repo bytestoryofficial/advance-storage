@@ -4,6 +4,7 @@ import { DEFAULT_ITEM_SORT, type TItemSort } from '@advance-storage/shared/schem
 
 import { CollectionProgress } from '@/features/inventory';
 
+import { ResetFilters } from '@/components/reset-filters/reset-filters';
 import { RarityFilter } from '@/components/rarity-filter/rarity-filter';
 import {
   ColumnsRoot,
@@ -15,6 +16,7 @@ import { CatalogFilters } from '../catalog-filters/catalog-filters';
 import { CatalogHeader } from '../catalog-header/catalog-header';
 import { CatalogGrid } from '../catalog-grid/catalog-grid';
 import { KindFilter } from '../kind-filter/kind-filter';
+import { ChipsRow } from './catalog-view.styles';
 
 import { CATALOG_PARAMS, TCatalogParam, useCatalogFilters } from '../../hooks/use-catalog-filters';
 
@@ -23,8 +25,18 @@ import { CATALOG_PARAMS, TCatalogParam, useCatalogFilters } from '../../hooks/us
  * so the title's count, the filter bar and the grid always show the same filters.
  */
 export const CatalogView = () => {
-  const { filters, facetFilters, search, collection, sort, setParam, rarity, type, clearAll } =
-    useCatalogFilters();
+  const {
+    filters,
+    facetFilters,
+    search,
+    collection,
+    sort,
+    setParam,
+    rarity,
+    type,
+    activeCount,
+    clearAll,
+  } = useCatalogFilters();
 
   const handleParam = (name: TCatalogParam) => (value: string) => setParam(name, value);
 
@@ -44,11 +56,16 @@ export const CatalogView = () => {
           onSortChange={handleSort}
         />
 
-        <KindFilter
-          filters={facetFilters}
-          active={type}
-          onChange={handleParam(CATALOG_PARAMS.type)}
-        />
+        <ChipsRow>
+          <KindFilter
+            filters={facetFilters}
+            active={type}
+            onChange={handleParam(CATALOG_PARAMS.type)}
+          />
+
+          <ResetFilters count={activeCount} onReset={clearAll} />
+        </ChipsRow>
+
         <CatalogGrid filters={filters} onClearFilters={clearAll} />
       </MainColumn>
 

@@ -85,7 +85,10 @@ export const itemRaritySchema = z.enum([
 /**
  * `seed/item-rarities.json`: hand-picked rarities, keyed by a dump item's ref (`ei:<id>`).
  */
-export const itemRarityOverridesSchema = z.record(z.string().min(1), itemRaritySchema);
+export const itemRarityOverridesSchema = z.record(
+  z.string().regex(/^(ei|nexo):.+$/),
+  itemRaritySchema,
+);
 export type TItemRarityOverrides = z.infer<typeof itemRarityOverridesSchema>;
 
 /** Collection kinds and edition statuses, matching `CollectionKind` and `EditionStatus`. */

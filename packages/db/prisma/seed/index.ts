@@ -25,11 +25,12 @@ import {
   upsertLegacyItems,
   type ILegacyUpsertResult,
 } from './steps/upsert-legacy-items';
+import { seedDumpCases, type IDumpCasesResult } from './steps/seed-dump-cases';
 import { upsertCollection } from './steps/upsert-collections';
 import { upsertPackItems } from './steps/upsert-pack-items';
-import { seedDumpCases, type IDumpCasesResult } from './steps/seed-dump-cases';
 
 import type { TTx } from './types';
+import { applyRarityOverrides } from './steps/apply-rarity-overrides.js';
 
 // ========================================== CONSTANT ===================================================
 
@@ -136,8 +137,8 @@ try {
         dumpCases,
         vanillaNames,
         itemKindOverrides,
-        itemRarityOverrides,
       );
+      await applyRarityOverrides(tx, itemRarityOverrides);
 
       return { legacy, extra };
     },

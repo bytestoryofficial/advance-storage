@@ -141,7 +141,9 @@
       "newest": "Новые",
       "price": "Цена",
       "soon": "скоро"
-    }
+    },
+    "reset": "Сбросить ({count})",
+    "resetLabel": "Сбросить все фильтры ({count})"
   },
   "item": {
     "model3d": "3D",
