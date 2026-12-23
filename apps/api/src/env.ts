@@ -11,8 +11,6 @@ const envSchema = z.object({
   CORS_ORIGIN: z
     .url({ protocol: /^https?$/ })
     .transform((value: string): string => new URL(value).origin),
-  /** Requests per IP per minute on `/api/*`. */
-  RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(100),
   /** `true` only behind our Nginx, which overwrites `X-Real-IP` with the real client IP. */
   TRUST_PROXY: z.stringbool().default(false),
   /** Folder with the exported pack files (pack-tools `export`). Relative paths resolve from the API's working directory. */
@@ -21,6 +19,10 @@ const envSchema = z.object({
     .string()
     .regex(/^[\w-]+$/)
     .optional(),
+  /** Reads (GET/HEAD) per IP per minute */
+  RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(600),
+  /** Writes (POST/PUT/PATCH/DELETE) per IP per minute. */
+  RATE_LIMIT_WRITE_MAX: z.coerce.number().int().min(1).default(60),
 });
 
 export type TEnv = z.infer<typeof envSchema>;

@@ -2,8 +2,8 @@ VERSION [1.1.0]
 
 ххх. `Prismatic` Rarity for special items. (Catalog Page)
 ххх. `Order by`: ['!price', 'rarity', 'newest', 'recommended']. (Catalog Page)
-3. Update styles for `Case` Select (Catalog Page).
-4. Update styles for `Search` (add search icon, clear icon)  (Catalog Page)
+ххх. Update styles for `Case` Select (Catalog Page).
+ххх. Update styles for `Search` (add search icon, clear icon)  (Catalog Page)
 5. Add `reset` all filters logic.  (Catalog Page)
 6. `Progress` - Set only last 5 progress collection (almost done)  (Catalog Page)
 7. NEW PAGE: Collections:
@@ -14,9 +14,9 @@ VERSION [1.1.0]
   - Cases timelane (legacy / available / edition No)
   - Search / OrderBy / Sort
   - Inifinite pagination (by cursor)
-8. Fix: add button after click in `ItemCard` (Catalog Page)
-9. Add name of case under item name in `ItemCard` (Catalog Page)
-10. Fix: `Rate Limit` for catalog (Catalog Page)
+ххх. Fix: add button after click in `ItemCard` (Catalog Page)
+ххх. Add name of case under item name in `ItemCard` (Catalog Page)
+ххх. Fix: `Rate Limit` for catalog (Catalog Page)
 11. NEW SECTIONS [ITEM LORE & ITEM TIPS]
   - minecraft:enchantments –Each enchantment with its exact level - `sharpness: 8, mending: 1, unbreaking: 5` (with +N over max)
   - minecraft:equippable – Armor slot (head / chest / legs / feet) and asset_id – `slot: chest, asset_id: nexo:starlight`

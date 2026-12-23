@@ -38,6 +38,7 @@ export interface ICreateAppOptions {
   rateLimitStore?: IRateLimitStore;
   rateLimitMax?: number;
   loginRateLimitMax?: number;
+  writeRateLimitMax?: number;
   assetsDir?: string;
 }
 
@@ -48,6 +49,9 @@ const RATE_LIMIT_WINDOW_SECONDS: number = 60;
 const REQUEST_ID_HEADER = 'X-Request-Id';
 const API_V1 = '/api/v1';
 const API_BASE_ALL = '/api/*';
+
+const READ_METHODS: readonly string[] = ['GET', 'HEAD'];
+const WRITE_METHODS: readonly string[] = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
 // ============================================ APP ============================================
 
@@ -104,10 +108,22 @@ export const createApp = (options: ICreateAppOptions = {}) => {
   app.use(
     API_BASE_ALL,
     rateLimit({
-      name: 'api',
+      name: 'api-read',
       limit: options.rateLimitMax ?? env.RATE_LIMIT_MAX,
       windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
       store: rateLimitStore,
+      methods: READ_METHODS,
+    }),
+  );
+
+  app.use(
+    API_BASE_ALL,
+    rateLimit({
+      name: 'api-write',
+      limit: options.writeRateLimitMax ?? env.RATE_LIMIT_WRITE_MAX,
+      windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+      store: rateLimitStore,
+      methods: WRITE_METHODS,
     }),
   );
 

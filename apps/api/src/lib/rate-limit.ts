@@ -39,6 +39,8 @@ export interface IRateLimitOptions {
   windowSeconds: number;
   store: IRateLimitStore;
   failClosed?: boolean;
+  /** Only these HTTP methods count; others pass untouched. Omit: every method. */
+  methods?: readonly string[];
 }
 
 // ============================================ STORES ============================================
@@ -104,6 +106,8 @@ const clientIp = (context: Context<IAppEnv>): string => {
  */
 export const rateLimit = (options: IRateLimitOptions) => {
   return createMiddleware<IAppEnv>(async (context: Context<IAppEnv>, next: Next) => {
+    if (options.methods && !options.methods.includes(context.req.method)) return next();
+
     const nowSeconds: number = Math.floor(Date.now() / 1000);
     const window: number = Math.floor(nowSeconds / options.windowSeconds);
     const resetSeconds: number = options.windowSeconds - (nowSeconds % options.windowSeconds);
