@@ -9,6 +9,7 @@ export interface IRarityTokens {
   epic: string;
   secret: string;
   legendary: string;
+  prismatic: string;
 }
 
 export interface IColorTokens {
@@ -30,6 +31,7 @@ export interface IColorTokens {
   rarity: IRarityTokens;
   placeholder: string;
   success: string;
+  prismatic: string;
 }
 
 // ============================================ MUI AUGMENTATION ============================================
@@ -45,6 +47,7 @@ declare module '@mui/material/styles' {
     currency: ICurrencyTokens;
     rarity: IRarityTokens;
     placeholder: string;
+    prismatic?: string;
   }
 
   interface PaletteOptions {
@@ -54,6 +57,7 @@ declare module '@mui/material/styles' {
     currency?: ICurrencyTokens;
     rarity?: IRarityTokens;
     placeholder?: string;
+    prismatic?: string;
   }
 }
 

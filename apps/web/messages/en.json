@@ -137,7 +137,8 @@
       "elite": "Elite",
       "epic": "Epic",
       "secret": "Secret",
-      "legendary": "Legendary"
+      "legendary": "Legendary",
+      "prismatic": "Prismatic"
     },
     "kind": {
       "weapon": "Weapon",

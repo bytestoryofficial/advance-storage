@@ -79,6 +79,7 @@ export const itemRaritySchema = z.enum([
   'epic',
   'secret',
   'legendary',
+  'prismatic',
 ]);
 
 /** Collection kinds and edition statuses, matching `CollectionKind` and `EditionStatus`. */

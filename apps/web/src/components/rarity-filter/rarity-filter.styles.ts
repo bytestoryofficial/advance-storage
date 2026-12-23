@@ -2,7 +2,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import { styled } from '@mui/material/styles';
 
 import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
-import { rarityVariables } from '@/theme/theme.rarity';
+import { rarityFill, rarityVariables } from '@/theme/theme.rarity';
 
 // ============================================ LAYOUT ============================================
 
@@ -48,9 +48,13 @@ export const Chip = styled(ButtonBase)(({ theme }) => ({
 
   '&[data-active="true"]': {
     color: theme.vars.palette.background.default,
-    backgroundColor: 'var(--rarity)',
+    ...rarityFill(theme),
   },
-
+  '&[data-active="true"][data-rarity="prismatic"]': {
+    ...rarityFill(theme),
+    color: '#2A1F3D',
+    ...theme.applyStyles('light', { color: '#FFFFFF' }),
+  },
   '[data-has-active="true"] > &:not([data-active="true"])': { opacity: 0.55 },
   '[data-has-active="true"] > &:not([data-active="true"]):hover': { opacity: 1 },
 

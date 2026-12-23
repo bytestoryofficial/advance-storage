@@ -26,6 +26,7 @@ const toPalette = (tokens: IColorTokens): PaletteOptions => ({
   rarity: tokens.rarity,
   placeholder: tokens.placeholder,
   success: { main: tokens.success },
+  prismatic: tokens.prismatic,
 });
 
 // ============================================ THEME ============================================

@@ -1,5 +1,21 @@
 import type { IColorTokens } from './theme.types';
 
+/** =============================== PRISMATIC GENERATE =========================================== */
+
+const PRISMATIC_DEEP: readonly string[] = ['#9F67F5', '#C254C6', '#8B7CF6', '#6F7FF2'];
+
+const PRISMATIC_LIGHT_BG: readonly string[] = ['#8B4FE8', '#B03FB5', '#7564F0', '#5A6AE6'];
+
+/** Two identical cycles plus the first stop again, 10% apart. */
+const prismaticGradient = (stops: readonly string[]): string => {
+  const cycle: string[] = [...stops, ...stops, ...stops.slice(0, 1)];
+  const step: number = 100 / (cycle.length - 1);
+
+  return `linear-gradient(135deg, ${cycle.map((color: string, i: number) => `${color} ${i * step}%`).join(', ')})`;
+};
+
+/** =============================== TOKENS =========================================== */
+
 export const darkTokens: IColorTokens = {
   bg: '#0F1013',
   panel: '#17181C',
@@ -25,9 +41,11 @@ export const darkTokens: IColorTokens = {
     epic: '#D946EF',
     secret: '#F0524F',
     legendary: '#E4AE39',
+    prismatic: '#D9C2FF',
   },
   placeholder: '#585964',
   success: '#3DDC6E',
+  prismatic: prismaticGradient(PRISMATIC_DEEP),
 };
 
 export const lightTokens: IColorTokens = {
@@ -55,9 +73,11 @@ export const lightTokens: IColorTokens = {
     epic: '#A21CAF',
     secret: '#C62828',
     legendary: '#A16207',
+    prismatic: '#7C3AED',
   },
   placeholder: '#9A9CA6',
   success: '#15803D',
+  prismatic: prismaticGradient(PRISMATIC_LIGHT_BG),
 };
 
 export interface ISurfaceTokens {

@@ -70,6 +70,7 @@ export const ITEM_RARITIES: readonly TItemRarity[] = [
   'epic',
   'secret',
   'legendary',
+  'prismatic',
 ] as const;
 
 /**

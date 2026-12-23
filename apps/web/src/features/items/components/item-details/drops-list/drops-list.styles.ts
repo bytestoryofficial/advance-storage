@@ -5,6 +5,8 @@ import { grow, rise } from '@/lib/motion/motion-entrance';
 
 import { ITEM_ENTRANCE_SLOT } from '../item-details.constants';
 
+import { rarityFill } from '@/theme/theme.rarity';
+
 // ============================================ LIST ============================================
 
 export const DropsRoot = styled('section')(({ theme }) => ({
@@ -61,13 +63,14 @@ export const Track = styled('div')(({ theme }) => ({
 }));
 
 /** Grows in from the left with the section's entrance. */
-export const Fill = styled('div')({
+export const Fill = styled('div')(({ theme }) => ({
   height: '100%',
   borderRadius: 2,
   backgroundColor: 'var(--rarity)',
   transformOrigin: 'left',
   ...pageEntrance(grow, ITEM_ENTRANCE_SLOT.drops),
-});
+  ...rarityFill(theme, false),
+}));
 
 export const Empty = styled('p')(({ theme }) => ({
   margin: theme.spacing(1, 0, 0),

@@ -2,8 +2,8 @@ import { styled } from '@mui/material/styles';
 import { ButtonBase } from '@mui/material';
 import Link from 'next/link';
 
+import { prismaticFrame, rarityFill, rarityVariables } from '@/theme/theme.rarity';
 import { DURATION_MS, EASE_OUT_CSS } from '@/theme/theme.motion';
-import { rarityVariables } from '@/theme/theme.rarity';
 
 // ============================================ CARD ============================================
 
@@ -39,6 +39,7 @@ export const CardRoot = styled('article')(({ theme }) => ({
   },
 
   ...rarityVariables(theme),
+  ...prismaticFrame(theme),
 
   '@media (prefers-reduced-motion: reduce)': {
     transition: `border-color ${DURATION_MS.hover}ms ${EASE_OUT_CSS}`,
@@ -159,14 +160,15 @@ export const TagSlot = styled('div')({
   left: 10,
 });
 
-export const RarityLine = styled('span')({
+export const RarityLine = styled('span')(({ theme }) => ({
   position: 'absolute',
   insetInline: 12,
   bottom: 0,
   height: 2,
   borderRadius: 2,
-  backgroundColor: 'var(--rarity)',
-});
+
+  ...rarityFill(theme),
+}));
 
 // ============================================ BODY ============================================
 
