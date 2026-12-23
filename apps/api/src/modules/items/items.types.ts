@@ -11,6 +11,8 @@ export interface IItemListEntry {
   rarity: ItemRarity;
   modelKind: ModelKind;
   animated: boolean;
+  caseName: string | null;
+  moreCases: number;
   asset: { iconFile: string | null } | null;
 }
 
@@ -53,6 +55,12 @@ export const LIST_SELECT = {
   asset: { select: { iconFile: true } },
   // One alias is enough for a name; ordered, so it's the same one every time
   aliases: { select: { alias: true }, orderBy: { alias: 'asc' }, take: 1 },
+  editions: {
+    select: { edition: { select: { collection: { select: { slug: true, nameRu: true } } } } },
+    orderBy: [{ edition: { collection: { slug: 'asc' } } }, { edition: { editionNo: 'asc' } }],
+    take: 1,
+  },
+  _count: { select: { editions: true } },
 } as const satisfies Prisma.ItemSelect;
 
 // ============================================ SHOWCASE ============================================

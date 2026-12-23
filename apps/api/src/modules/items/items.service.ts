@@ -128,7 +128,8 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
 
   if (!row) return null;
 
-  const { aliases, editions, nameStyle, ...item } = row;
+  const { aliases, editions, nameStyle, _count, ...item } = row;
+  const first = editions[0]?.edition.collection;
 
   return {
     ...item,
@@ -136,6 +137,8 @@ const loadItemById = async (id: string): Promise<IItemDetails | null> => {
     nameStyle: nameStyleSchema.safeParse(nameStyle).data ?? null,
     primaryAlias: aliases[0]?.alias ?? null,
     aliases: aliases.map((entry: { alias: string }): string => entry.alias),
+    caseName: first ? (first.nameRu ?? first.slug) : null,
+    moreCases: Math.max(0, _count.editions - 1),
     drops: editions.map((entry: (typeof editions)[number]): IItemDrop => ({
       collectionSlug: entry.edition.collection.slug,
       collectionNameRu: entry.edition.collection.nameRu,
@@ -156,10 +159,16 @@ type TListRow = Prisma.ItemGetPayload<{ select: typeof LIST_SELECT }>;
  *
  * @param row - One item as selected with `LIST_SELECT`.
  */
-const toListEntry = ({ aliases, ...row }: TListRow): IItemListEntry => ({
-  ...row,
-  primaryAlias: aliases[0]?.alias ?? null,
-});
+const toListEntry = ({ aliases, editions, _count, ...row }: TListRow): IItemListEntry => {
+  const collection = editions[0]?.edition.collection;
+
+  return {
+    ...row,
+    primaryAlias: aliases[0]?.alias ?? null,
+    caseName: collection ? (collection.nameRu ?? collection.slug) : null,
+    moreCases: Math.max(0, _count.editions - 1),
+  };
+};
 
 // ============================================ QUERIES (cached) ============================================
 

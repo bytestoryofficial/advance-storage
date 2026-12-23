@@ -145,6 +145,20 @@ export const ForSaleMark = styled('span')(({ theme }) => ({
   '& svg': { fontSize: 13 },
 }));
 
+export const CaseName = styled('span')(({ theme }) => ({
+  overflow: 'hidden',
+  fontSize: 12,
+  lineHeight: 1.3,
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  color: theme.vars.palette.text.secondary,
+}));
+
+export const MoreCases = styled('span')(({ theme }) => ({
+  marginLeft: 4,
+  color: theme.vars.palette.text.disabled,
+}));
+
 // ============================================ ICON AREA ============================================
 
 export const IconArea = styled('div')({

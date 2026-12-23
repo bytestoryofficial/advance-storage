@@ -261,7 +261,8 @@
     "removeConfirm": "Убрать",
     "actionFailed": "Не удалось сохранить изменение. Попробуйте ещё раз.",
     "copies": "Копий в инвентаре",
-    "openItemPage": "Открыть страницу «{name}»"
+    "openItemPage": "Открыть страницу «{name}»",
+    "clearSearch": "Очистить поиск"
   },
   "rarityFilter": {
     "eyebrow": "( 06 ) — Редкость",

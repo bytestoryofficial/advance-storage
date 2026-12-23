@@ -74,6 +74,7 @@ export const InventoryToolbar = ({
       <SearchField
         label={t('search')}
         placeholder={t('searchPlaceholder')}
+        clearLabel={t('clearSearch')}
         value={search}
         onChange={onSearchChange}
       />

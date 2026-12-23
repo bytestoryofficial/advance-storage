@@ -261,7 +261,8 @@
     "removeConfirm": "Прибрати",
     "actionFailed": "Не вдалося зберегти зміну. Спробуйте ще раз.",
     "copies": "Копій в інвентарі",
-    "openItemPage": "Відкрити сторінку «{name}»"
+    "openItemPage": "Відкрити сторінку «{name}»",
+    "clearSearch": "Очистити пошук"
   },
   "rarityFilter": {
     "eyebrow": "( 06 ) — Рідкість",

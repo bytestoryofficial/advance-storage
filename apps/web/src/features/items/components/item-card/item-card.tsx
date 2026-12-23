@@ -16,9 +16,11 @@ import {
   AddButton,
   Body,
   CardRoot,
+  CaseName,
   Footer,
   IconArea,
   Meta,
+  MoreCases,
   NameLink,
   NameText,
   OwnedBadge,
@@ -80,6 +82,13 @@ export const ItemCard = ({ item, ownedCount, onAdd }: IItemCardProps) => {
     <NameText title={name}>{name}</NameText>
   );
 
+  const caseLine = item.caseName && (
+    <CaseName title={item.caseName}>
+      {item.caseName}
+      {item.moreCases > 0 && <MoreCases>+{item.moreCases}</MoreCases>}
+    </CaseName>
+  );
+
   return (
     <CardRoot data-rarity={item.rarity}>
       <IconArea>
@@ -95,6 +104,7 @@ export const ItemCard = ({ item, ownedCount, onAdd }: IItemCardProps) => {
 
       <Body>
         {nameElement}
+        {caseLine}
 
         <Footer>
           <Meta>{meta}</Meta>
