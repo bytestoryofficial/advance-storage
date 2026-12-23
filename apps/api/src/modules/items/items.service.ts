@@ -176,11 +176,9 @@ const toListEntry = ({ aliases, ...row }: TListRow): IItemListEntry => ({
  * @param query - The validated list query.
  * @param cursor - The decoded cursor, or `null` for the first page.
  */
-export const listItems = async (
-  query: IListItemsQuery,
-  cursor: ICursor | null,
-): Promise<IItemsPage> => {
+export const listItems = async (query: IListItemsQuery): Promise<IItemsPage> => {
   const filter: Prisma.ItemWhereInput = buildFilter(query);
+  const { cursor } = query;
 
   const [rows, total] = await Promise.all([
     prisma.item.findMany({

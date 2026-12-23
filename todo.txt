@@ -1,7 +1,7 @@
 VERSION [1.1.0]
 
-1. `Prismatic` Rarity for special items. (Catalog Page)
-2. `Order by`: ['!price', 'rarity', 'newest', 'recommended']. (Catalog Page)
+ххх. `Prismatic` Rarity for special items. (Catalog Page)
+ххх. `Order by`: ['!price', 'rarity', 'newest', 'recommended']. (Catalog Page)
 3. Update styles for `Case` Select (Catalog Page).
 4. Update styles for `Search` (add search icon, clear icon)  (Catalog Page)
 5. Add `reset` all filters logic.  (Catalog Page)

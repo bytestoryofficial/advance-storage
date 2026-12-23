@@ -11,7 +11,6 @@ import { countItemsByKind, getItemById, getShowcase, listItems } from './items.s
 import { validate } from '../../lib/validate.js';
 
 import type { IItemDetails, IItemsPage, IKindCounts, IShowcase } from './items.types.js';
-import { decodeCursor, type ICursor } from './item.cursor.js';
 import type { IAppEnv } from '../../types.js';
 
 /**
@@ -22,12 +21,7 @@ import type { IAppEnv } from '../../types.js';
  */
 export const itemRoutes = new Hono<IAppEnv>()
   .get('/', validate('query', listItemsQuerySchema), async (context) => {
-    const query = context.req.valid('query');
-    const cursor: ICursor | null = query.cursor ? decodeCursor(query.cursor, query.sort) : null;
-
-    if (query.cursor && !cursor) throw new HTTPException(400, { message: 'Invalid cursor' });
-
-    const page: IItemsPage = await listItems(query, cursor);
+    const page: IItemsPage = await listItems(context.req.valid('query'));
     return context.json(page);
   })
   .get('/showcase', async (context) => {
