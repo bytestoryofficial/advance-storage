@@ -4,6 +4,7 @@ import type { ILegacyItem, IPackItem, ISeedCase, ISeedFile, TPageCases } from '.
 import {
   loadDumpCases,
   loadItemKindOverrides,
+  loadItemRarityOverrides,
   loadPageCases,
   loadSeedFile,
   loadVanillaNames,
@@ -13,6 +14,7 @@ import {
   DUMP_CASES_FILE_URL,
   DUMPS_DIR_URL,
   ITEM_KINDS_FILE_URL,
+  ITEM_RARITIES_FILE_URL,
   PAGE_CASES_FILE_URL,
   SEED_FILE_URL,
   VANILLA_NAMES_FILE_URL,
@@ -70,6 +72,7 @@ const isShown = (slug: string): boolean =>
 const dumpCases = allDumpCases.filter((dumpCase) => isShown(dumpCase.slug));
 const vanillaNames = loadVanillaNames(VANILLA_NAMES_FILE_URL);
 const itemKindOverrides = loadItemKindOverrides(ITEM_KINDS_FILE_URL);
+const itemRarityOverrides = loadItemRarityOverrides(ITEM_RARITIES_FILE_URL);
 
 const startedAt: number = performance.now();
 
@@ -133,6 +136,7 @@ try {
         dumpCases,
         vanillaNames,
         itemKindOverrides,
+        itemRarityOverrides,
       );
 
       return { legacy, extra };

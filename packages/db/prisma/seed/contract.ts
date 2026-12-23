@@ -82,6 +82,12 @@ export const itemRaritySchema = z.enum([
   'prismatic',
 ]);
 
+/**
+ * `seed/item-rarities.json`: hand-picked rarities, keyed by a dump item's ref (`ei:<id>`).
+ */
+export const itemRarityOverridesSchema = z.record(z.string().min(1), itemRaritySchema);
+export type TItemRarityOverrides = z.infer<typeof itemRarityOverridesSchema>;
+
 /** Collection kinds and edition statuses, matching `CollectionKind` and `EditionStatus`. */
 export const collectionKindSchema = z.enum(['case', 'set', 'event', 'other']);
 export const editionStatusSchema = z.enum(['active', 'legacy']);

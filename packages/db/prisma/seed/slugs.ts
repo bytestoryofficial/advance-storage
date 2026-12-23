@@ -20,3 +20,8 @@ export const VANILLA_NAMES_FILE_URL: URL = new URL(
 
 /** Real contents and missing names for pack-set cases that have no dump. */
 export const PAGE_CASES_FILE_URL: URL = new URL('../../seed/page-cases.json', import.meta.url);
+
+export const ITEM_RARITIES_FILE_URL: URL = new URL(
+  '../../seed/item-rarities.json',
+  import.meta.url,
+);
