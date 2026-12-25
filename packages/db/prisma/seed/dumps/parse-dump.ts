@@ -1,8 +1,14 @@
 import type { TNameSegment, TNameStyle } from '@advance-storage/shared/schemas/item-name';
+import type {
+  TItemEnchantment,
+  TItemLore,
+  TItemLoreLines,
+} from '@advance-storage/shared/schemas/item-lore';
 
 import type { TItemKind, TItemRarity } from '../contract';
 
 import { parseGiveCommand, type IGiveCommand, type ISnbtCompound, type TSnbt } from './snbt';
+import { parseEnchantments, parseLore, parseLoreLines } from './parse-lore';
 
 // ============================================ TYPES ============================================
 
@@ -21,6 +27,11 @@ export interface IDumpItem {
   model: string | null;
   /** Drop chance in basis points (1% = 100), from the lore's `Редкое ┃┃ 1.25%` line. */
   dropChanceBp: number | null;
+  /** Story, abilities, effects and tip; `null` when the lore has none. */
+  lore: TItemLore | null;
+  /** The lore line by line with its colours, for the in-game tooltip. */
+  loreLines: TItemLoreLines | null;
+  enchantments: TItemEnchantment[] | null;
 }
 
 // ============================================ CONSTANTS ============================================
@@ -276,6 +287,9 @@ export const toDumpItem = ({ itemId, components }: IGiveCommand): IDumpItem => {
         : kindFromBaseItem(itemId),
     model,
     ...readRarityLine(components['minecraft:lore']),
+    lore: parseLore(components['minecraft:lore']),
+    loreLines: parseLoreLines(components['minecraft:lore']),
+    enchantments: parseEnchantments(components['minecraft:enchantments']),
   };
 };
 

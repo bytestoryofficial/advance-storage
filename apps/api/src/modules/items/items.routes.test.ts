@@ -187,6 +187,54 @@ describe('GET /items/:id', () => {
     ]);
   });
 
+  it('returns the lore, its coloured lines and the enchantments', async () => {
+    const lore = {
+      story: 'Клинок из льда.',
+      abilities: [{ name: 'Холод', text: 'Замедляет цель.' }],
+      effects: [],
+      effectsTrigger: null,
+      tip: null,
+    };
+    const loreLines = [
+      [
+        {
+          text: 'Клинок из льда.',
+          color: '#AAAAAA',
+          bold: false,
+          italic: false,
+          underlined: false,
+          strikethrough: false,
+        },
+      ],
+      [],
+    ];
+    const enchantments = [{ id: 'sharpness', level: 5 }];
+
+    await prisma.item.update({
+      where: { id: fixture.swordId },
+      data: { lore, loreLines, enchantments },
+    });
+
+    const { body } = await getJson<IItemDetails>(`${BASE}/${fixture.swordId}`);
+
+    expect(body.lore).toEqual(lore);
+    expect(body.loreLines).toEqual(loreLines);
+    expect(body.enchantments).toEqual(enchantments);
+  });
+
+  it('sends null for malformed lore instead of passing it through', async () => {
+    await prisma.item.update({
+      where: { id: fixture.swordId },
+      data: { lore: { story: 42 }, enchantments: [{ id: 'Bad Id', level: 0 }] },
+    });
+
+    const { body } = await getJson<IItemDetails>(`${BASE}/${fixture.swordId}`);
+
+    expect(body.lore).toBeNull();
+    expect(body.enchantments).toBeNull();
+    expect(body.loreLines).toBeNull();
+  });
+
   it('returns null for an unknown drop chance', async () => {
     const { body } = await getJson<IItemDetails>(`${BASE}/${fixture.helmetId}`);
     expect(body.drops[0]?.dropChancePercent).toBeNull();

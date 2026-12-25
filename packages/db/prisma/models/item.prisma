@@ -36,21 +36,27 @@ enum ItemRarity {
 // =========================== MODELS =========================== //
 
 model Item {
-  id        String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  nexoId    String?    @unique @map("nexo_id")
-  eiId      String?    @unique @map("ei_id")
-  nameRu    String?    @map("name_ru")
+  id           String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  nexoId       String?    @unique @map("nexo_id")
+  eiId         String?    @unique @map("ei_id")
+  nameRu       String?    @map("name_ru")
   /// The name as the server draws it: colour and gradient segments, see `nameStyleSchema`
-  nameStyle Json?      @map("name_style")
-  kind      ItemKind
-  rarity    ItemRarity @default(unknown)
-  modelRef  String?    @map("model_ref")
-  modelKind ModelKind  @default(unknown) @map("model_kind")
-  animated  Boolean    @default(false)
-  baseItem  String?    @map("base_item")
-  assetKey  String?    @map("asset_key")
-  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  nameStyle    Json?      @map("name_style")
+  /// Story, abilities, effects and tip from the lore, see `itemLoreSchema`
+  lore         Json?
+  /// The lore line by line with its colours, for the in-game tooltip, see `itemLoreLinesSchema`
+  loreLines    Json?      @map("lore_lines")
+  /// `[{ id: 'sharpness', level: 5 }, …]`, see `itemEnchantmentsSchema`
+  enchantments Json?
+  kind         ItemKind
+  rarity       ItemRarity @default(unknown)
+  modelRef     String?    @map("model_ref")
+  modelKind    ModelKind  @default(unknown) @map("model_kind")
+  animated     Boolean    @default(false)
+  baseItem     String?    @map("base_item")
+  assetKey     String?    @map("asset_key")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
   aliases        ItemAlias[]
   editions       EditionItem[]

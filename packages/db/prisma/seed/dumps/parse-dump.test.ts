@@ -87,6 +87,16 @@ describe('toDumpItem', () => {
       rarity: 'secret',
       model: 'elypack:bastion_compass',
       dropChanceBp: 100,
+      lore: {
+        story: 'Охотник за головами',
+        abilities: [],
+        effects: [],
+        effectsTrigger: null,
+        tip: null,
+      },
+      // Covered in detail by the parse-lore tests
+      loreLines: expect.any(Array) as unknown,
+      enchantments: null,
     });
   });
 

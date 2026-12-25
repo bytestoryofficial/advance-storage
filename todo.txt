@@ -5,7 +5,7 @@ VERSION [1.1.0]
 ххх. Update styles for `Case` Select (Catalog Page).
 ххх. Update styles for `Search` (add search icon, clear icon)  (Catalog Page)
 
-5. Add `reset` all filters logic.  (Catalog Page)
+ххх. Add `reset` all filters logic.  (Catalog Page)
 6. `Progress` - Set only last 5 progress collection (almost done)  (Catalog Page)
 7. NEW PAGE: Collections:
   - Cards of all Collections

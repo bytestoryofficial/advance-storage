@@ -1,4 +1,9 @@
 import type { TNameStyle } from '@advance-storage/shared/schemas/item-name';
+import type {
+  TItemEnchantment,
+  TItemLore,
+  TItemLoreLines,
+} from '@advance-storage/shared/schemas/item-lore';
 
 import type { TItemKind, TItemRarity } from '../contract';
 import { normalizeName } from '../dumps/parse-dump';
@@ -23,6 +28,12 @@ export interface ICatalogItemInput {
   rarity: TItemRarity | null;
   /** The vanilla item it's built on (`minecraft:grass_block`): the fallback icon. `null` keeps it. */
   baseItem: string | null;
+  /** Story, abilities, effects and tip. `null` keeps the current lore. */
+  lore: TItemLore | null;
+  /** The coloured lore lines for the tooltip. `null` keeps them. */
+  loreLines: TItemLoreLines | null;
+  /** `null` keeps the current enchantments. */
+  enchantments: TItemEnchantment[] | null;
   /** More aliases for the same item, e.g. its pack model (`elypack:x`), used to link the icon. */
   aliases: string[];
   nameMatch: TNameMatch;
@@ -118,7 +129,8 @@ const findItem = async (tx: TTx, input: ICatalogItemInput): Promise<IItemRow | n
  * - `eiId` only fills an empty field.
  * - `nameRu` only fills an empty field too, unless the dump has the name's colours: then the
  *   in-game name replaces it, since the colours are drawn over exactly that text.
- * - `nameStyle`, `kind`, `rarity` and `baseItem` are overwritten when given: the dump is the source of truth.
+ * - `nameStyle`, `kind`, `rarity`, `baseItem`, `lore`, `loreLines` and `enchantments` are overwritten
+ *   when given: the dump is the source of truth.
  * - Aliases that point at another item are moved to this one.
  *
  * Must run inside a transaction.
@@ -141,6 +153,9 @@ export const upsertCatalogItem = async (tx: TTx, input: ICatalogItemInput): Prom
             ...(input.kind ? { kind: input.kind } : {}),
             ...(input.rarity ? { rarity: input.rarity } : {}),
             ...(input.baseItem ? { baseItem: input.baseItem } : {}),
+            ...(input.lore ? { lore: input.lore } : {}),
+            ...(input.loreLines ? { loreLines: input.loreLines } : {}),
+            ...(input.enchantments ? { enchantments: input.enchantments } : {}),
           },
           select: { id: true },
         })
@@ -154,6 +169,9 @@ export const upsertCatalogItem = async (tx: TTx, input: ICatalogItemInput): Prom
             kind: input.kind ?? 'other',
             rarity: input.rarity ?? 'unknown',
             baseItem: input.baseItem,
+            lore: input.lore ?? undefined,
+            loreLines: input.loreLines ?? undefined,
+            enchantments: input.enchantments ?? undefined,
           },
           select: { id: true },
         })

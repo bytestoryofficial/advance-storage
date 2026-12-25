@@ -118,6 +118,9 @@ export const seedDumpCases = async (
         kind: kindOverrides[item.ref] ?? (item.kind === 'other' ? null : item.kind),
         rarity: item.rarity,
         baseItem: item.baseItem,
+        lore: item.lore,
+        loreLines: item.loreLines,
+        enchantments: item.enchantments,
         aliases: item.model ? [item.model] : [],
         nameMatch: 'nameOnly',
       });

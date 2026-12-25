@@ -10,6 +10,7 @@ import { itemQueries } from '../../items.queries';
 import type { TItemDrop } from '../../items.types';
 
 import { ItemBreadcrumbs } from './item-breadcrumbs/item-breadcrumbs';
+import { ItemLore } from './item-lore/item-lore';
 import { ItemPanel } from './item-panel/item-panel';
 import { ItemStage } from './item-stage/item-stage';
 import { RelatedItems } from './related-items/related-items';
@@ -30,7 +31,8 @@ interface IItemDetailsProps {
 // ============================================ COMPONENT ============================================
 
 /**
- * The item page: a big 3D stage beside the item's facts, then more items from its case.
+ * The item page: a big 3D stage beside the item's facts, its lore under them,
+ * then more items from its case.
  * While loading, skeletons keep the layout's shape, so nothing jumps when the data arrives.
  */
 export const ItemDetails = ({ id }: IItemDetailsProps) => {
@@ -67,6 +69,8 @@ export const ItemDetails = ({ id }: IItemDetailsProps) => {
         <ItemStage item={item} />
         <ItemPanel item={item} />
       </Hero>
+
+      <ItemLore item={item} />
 
       {mainDrop && (
         <RelatedItems

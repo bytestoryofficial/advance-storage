@@ -10,5 +10,6 @@ export const ITEM_ENTRANCE_SLOT = {
   owned: 4,
   drops: 5,
   facts: 6,
-  related: 7,
+  lore: 7,
+  related: 8,
 } as const;

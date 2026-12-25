@@ -1,5 +1,10 @@
 import type { ItemKind, ItemRarity, ModelKind, Prisma } from '@advance-storage/db';
 import type { TNameStyle } from '@advance-storage/shared/schemas/item-name';
+import type {
+  TItemEnchantment,
+  TItemLore,
+  TItemLoreLines,
+} from '@advance-storage/shared/schemas/item-lore';
 
 export interface IItemListEntry {
   id: string;
@@ -34,6 +39,11 @@ export interface IItemDetails extends IItemListEntry {
   eiId: string | null;
   /** The name with its in-game colours; `null` when the dumps have none or it's malformed. */
   nameStyle: TNameStyle | null;
+  /** Story, abilities, effects and tip; `null` when the dumps have none or it's malformed. */
+  lore: TItemLore | null;
+  /** The lore line by line with its colours, for the in-game tooltip. */
+  loreLines: TItemLoreLines | null;
+  enchantments: TItemEnchantment[] | null;
   aliases: string[];
   drops: IItemDrop[];
   asset: {

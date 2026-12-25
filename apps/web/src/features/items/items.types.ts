@@ -3,6 +3,10 @@ import type { InferResponseType } from 'hono/client';
 import { TItemSort } from '@advance-storage/shared/schemas/item-sort';
 
 import type { apiRouter } from '@/lib/api';
+import type enMessages from '../../../messages/en.json';
+
+/** Enchantment ids the messages have a name for. */
+export type TEnchantmentKey = keyof (typeof enMessages)['item']['enchantment'];
 
 export type TItemDetails = InferResponseType<(typeof apiRouter.items)[':id']['$get'], 200>;
 type TListResponse = InferResponseType<typeof apiRouter.items.$get, 200>;
